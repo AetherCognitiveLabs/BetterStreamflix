@@ -259,3 +259,33 @@ mobile+TV reader UI, progress store — then the 40 manga sites.
 - sekai.one: auth-gated (login wall, /connexion) — deferred.
 - yablom.com -> dokimov.com: parked/under-construction — dead.
 - vostfree.ws search uses DLE index.php?do=search&story= endpoint.
+
+## Registry reality check (2025-02)
+
+The pre-existing registry is much larger than earlier tallies suggested:
+~95 provider entries already exist including StreamingCommunityProvider
+(it+en, domain-rotating, VixcloudExtractor), AnimeUnity, AnimeSaturn,
+Altadefinizione*/CB01/GuardaSerie/Eurostreaming/StreamingIta (IT region
+largely covered), plus FrenchStream/Wiflix/Otakufr/FrenchAnime/FrenchManga.
+Always check for an existing *Provider.kt file before writing a new one —
+a name collision with the 741-line StreamingCommunityProvider was caught
+and reverted (git reset, original restored).
+
+## IT notes
+
+- streamingcommunityz.build verified working against the existing provider's
+  model: Inertia data-page props (sliders/titles/loadedSeason.episodes with
+  scws_id), /it/iframe/{titleId}?episode_id={ep} -> signed vixcloud.cc/embed
+  URL, embed page masterPlaylist {url,params{token,expires,asn}} ->
+  playlist/{id}?token&expires&asn = multi-audio HLS + subtitle tracks.
+  Season routes: /it/titles/{id}-{slug}/season-{n}. Search: /it/search?q=.
+  api/tv/* endpoints need auth; data-page parsing needs none.
+
+## Next high-value work
+
+- **Manga reader subsystem** (still unbuilt): MangaProvider interface,
+  chapter/page models, mobile + TV reader UI, manga providers.
+- Provider domain updates: many existing providers point at rotated/dead
+  domains (verify + update domain lists, e.g. streamingunity.fun vs
+  streamingcommunityz.build).
+- Android compile verification still outstanding.
