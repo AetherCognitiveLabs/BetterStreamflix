@@ -17,6 +17,7 @@ import com.betterstreamflix.app.R
 import com.betterstreamflix.app.models.Manga
 import com.betterstreamflix.app.models.MangaCategory
 import com.betterstreamflix.app.providers.MangaProvider
+import com.betterstreamflix.app.utils.MangaFavoritesStore
 import com.betterstreamflix.app.utils.MangaProgressStore
 import com.betterstreamflix.app.utils.ThemeManager
 import com.betterstreamflix.app.utils.UserPreferences
@@ -114,7 +115,17 @@ class MangaBrowserActivity : AppCompatActivity() {
                 providerName = entry.provider,
             )
         }
-        adapter.submit(resume + categories.flatMap { it.list })
+        val resumeKeys = resume.map { "${it.providerName}|${it.id}" }.toSet()
+        val favs = MangaFavoritesStore.list(this).mapNotNull { f ->
+            val key = "${f.provider}|${f.mangaId}"
+            if (key in resumeKeys) null else Manga(
+                id = f.mangaId,
+                title = "★ ${f.title}",
+                cover = f.cover,
+                providerName = f.provider,
+            )
+        }
+        adapter.submit(resume + favs + categories.flatMap { it.list })
     }
 
     private fun spanCount(): Int {

@@ -16,6 +16,7 @@ import com.betterstreamflix.app.R
 import com.betterstreamflix.app.models.Manga
 import com.betterstreamflix.app.models.MangaChapter
 import com.betterstreamflix.app.providers.MangaProvider
+import com.betterstreamflix.app.utils.MangaFavoritesStore
 import com.betterstreamflix.app.utils.MangaProgressStore
 import com.betterstreamflix.app.utils.ThemeManager
 import com.betterstreamflix.app.utils.UserPreferences
@@ -61,8 +62,12 @@ class MangaChaptersActivity : AppCompatActivity() {
         mangaId = intent.getStringExtra(EXTRA_MANGA_ID).orEmpty()
         progress = MangaProgressStore.get(this, provider.name, mangaId)
 
-        findViewById<TextView>(R.id.manga_detail_title).text =
-            intent.getStringExtra(EXTRA_MANGA_TITLE).orEmpty()
+        findViewById<TextView>(R.id.manga_detail_title).apply {
+            text = intent.getStringExtra(EXTRA_MANGA_TITLE).orEmpty()
+            isFocusable = true
+            isClickable = true
+            setOnClickListener { toggleFavorite() }
+        }
         val coverView = findViewById<ImageView>(R.id.manga_detail_cover)
         intent.getStringExtra(EXTRA_MANGA_COVER)?.takeIf { it.isNotBlank() }
             ?.let { Glide.with(coverView).load(it).into(coverView) }
@@ -70,6 +75,7 @@ class MangaChaptersActivity : AppCompatActivity() {
         val list = findViewById<RecyclerView>(R.id.manga_chapters)
         list.layoutManager = LinearLayoutManager(this)
         list.adapter = adapter
+        refreshFavStar()
 
         lifecycleScope.launch {
             try {
@@ -80,12 +86,34 @@ class MangaChaptersActivity : AppCompatActivity() {
                     ?.let { Glide.with(coverView).load(it).into(coverView) }
                 findViewById<TextView>(R.id.manga_detail_overview).text =
                     manga.overview.orEmpty()
+                refreshFavStar()
                 adapter.submit(manga.chapters)
             } catch (e: Exception) {
                 adapter.submit(emptyList())
             }
         }
     }
+
+    private fun toggleFavorite() {
+        val titleView = findViewById<TextView>(R.id.manga_detail_title)
+        val fav = MangaFavoritesStore.toggle(
+            this, provider.name, mangaId,
+            titleView.text?.toString().orEmpty().removePrefix("★ "),
+            intent.getStringExtra(EXTRA_MANGA_COVER),
+        )
+        refreshFavStar()
+        if (fav) toast(R.string.manga_fav_added) else toast(R.string.manga_fav_removed)
+    }
+
+    private fun refreshFavStar() {
+        val titleView = findViewById<TextView>(R.id.manga_detail_title)
+        val base = titleView.text?.toString().orEmpty().removePrefix("★ ")
+        val fav = MangaFavoritesStore.isFavorite(this, provider.name, mangaId)
+        titleView.text = if (fav) "★ $base" else base
+    }
+
+    private fun toast(res: Int) =
+        android.widget.Toast.makeText(this, res, android.widget.Toast.LENGTH_SHORT).show()
 
     private fun chapterLabel(chapter: MangaChapter): String =
         chapter.title ?: getString(
