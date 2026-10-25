@@ -38,6 +38,7 @@ interface MangaProvider {
             MangaFreakProvider,
             FlameComicsProvider,
             WeebCentralProvider,
+            MangahereProvider,
             MadaraMangaProvider(
                 name = "ManhuaPlus",
                 baseUrl = "https://manhuaplus.com",
