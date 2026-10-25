@@ -152,6 +152,7 @@ interface Provider {
             KinoGerProvider to ProviderSupport(movies = true, tvShows = true),
             ArdMediathekProvider to ProviderSupport(movies = true, tvShows = true),
             SportschauProvider to ProviderSupport(movies = true, tvShows = true),
+            ZdfMediathekProvider to ProviderSupport(movies = true, tvShows = true),
             FilmoProvider to ProviderSupport(movies = true, tvShows = false),
             NetPrimeProvider to ProviderSupport(movies = true, tvShows = true),
             VavooProvider("de") to ProviderSupport(movies = false, tvShows = true),
