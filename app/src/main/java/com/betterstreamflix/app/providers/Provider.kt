@@ -150,6 +150,7 @@ interface Provider {
             MEGAKinoProvider to ProviderSupport(movies = true, tvShows = true),
             KellerKinoProvider to ProviderSupport(movies = true, tvShows = false),
             KinoGerProvider to ProviderSupport(movies = true, tvShows = true),
+            ArdMediathekProvider to ProviderSupport(movies = true, tvShows = true),
             FilmoProvider to ProviderSupport(movies = true, tvShows = false),
             NetPrimeProvider to ProviderSupport(movies = true, tvShows = true),
             VavooProvider("de") to ProviderSupport(movies = false, tvShows = true),
