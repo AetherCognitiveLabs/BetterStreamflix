@@ -35,7 +35,7 @@ class MangaBrowserActivity : AppCompatActivity() {
             Intent(context, MangaBrowserActivity::class.java)
     }
 
-    private val provider: MangaProvider get() = MangaProvider.list.first()
+    private var provider: MangaProvider = MangaProvider.list.first()
     private val adapter = GridAdapter()
     private var categories: List<MangaCategory> = emptyList()
     private var searched = false
@@ -45,7 +45,11 @@ class MangaBrowserActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_manga_browser)
 
-        findViewById<TextView>(R.id.manga_provider_name).text = provider.name
+        val providerName = findViewById<TextView>(R.id.manga_provider_name)
+        providerName.setOnClickListener { showProviderPicker() }
+        providerName.isFocusable = true
+        providerName.isClickable = true
+        updateProviderTitle()
         val search = findViewById<EditText>(R.id.manga_search)
         val grid = findViewById<RecyclerView>(R.id.manga_grid)
         grid.layoutManager = GridLayoutManager(this, spanCount())
@@ -60,6 +64,32 @@ class MangaBrowserActivity : AppCompatActivity() {
             true
         }
 
+        loadHome()
+    }
+
+    private fun updateProviderTitle() {
+        findViewById<TextView>(R.id.manga_provider_name).text =
+            if (MangaProvider.list.size > 1) "${provider.name} ▾" else provider.name
+    }
+
+    private fun showProviderPicker() {
+        val providers = MangaProvider.list
+        if (providers.size <= 1) return
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(provider.name)
+            .setItems(providers.map { it.name }.toTypedArray()) { _, which ->
+                val picked = providers[which]
+                if (picked.name != provider.name) {
+                    provider = picked
+                    searched = false
+                    updateProviderTitle()
+                    loadHome()
+                }
+            }
+            .show()
+    }
+
+    private fun loadHome() {
         lifecycleScope.launch {
             try {
                 categories = provider.getHome()
