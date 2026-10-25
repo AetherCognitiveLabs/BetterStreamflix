@@ -230,7 +230,9 @@ class ProvidersMobileFragment : Fragment() {
     }
 
     private fun applyProviderFilter() {
+        val activeName = UserPreferences.currentProvider?.name
         val filtered = ProvidersSearch.filter(allProviders, searchQuery)
+            .sortedByDescending { it.name == activeName }
         binding.tvProvidersSubtitle.text = getString(
             R.string.providers_choose_subtitle
         ) + " · " + resources.getQuantityString(
