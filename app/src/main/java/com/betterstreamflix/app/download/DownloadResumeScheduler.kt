@@ -9,8 +9,10 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.betterstreamflix.app.utils.UserPreferences
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 
 /**
@@ -19,12 +21,15 @@ import java.util.concurrent.TimeUnit
 object DownloadResumeScheduler {
     private const val TAG = "DownloadResumeScheduler"
 
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     /**
      * Schedule a deferred download-service start.
      *
      * @param probeRoom when true (cold start / wifi toggle), skip enqueue if Room
      * has no active/queued work. Boot must pass false so the main thread never
-     * blocks on Room — the worker idle-checks instead.
+     * blocks on Room — the worker idle-checks instead. The Room probe itself runs
+     * asynchronously so callers on the main thread never block either.
      */
     fun enqueue(
         context: Context,
@@ -33,17 +38,21 @@ object DownloadResumeScheduler {
     ) {
         val app = context.applicationContext
         if (probeRoom) {
-            val hasActive = runCatching {
-                runBlocking(Dispatchers.IO) {
+            scope.launch {
+                val hasActive = runCatching {
                     DownloadRepository.get(app).getAllOnce().any { item ->
                         val state = DownloadItemState.fromKey(item.state)
                         state.isActive || state == DownloadItemState.QUEUED
                     }
-                }
-            }.getOrDefault(false)
-            if (!hasActive) return
+                }.getOrDefault(false)
+                if (hasActive) enqueueWork(app, replace)
+            }
+            return
         }
+        enqueueWork(app, replace)
+    }
 
+    private fun enqueueWork(app: Context, replace: Boolean) {
         runCatching {
             val networkType = if (UserPreferences.downloadWifiOnly) {
                 NetworkType.UNMETERED
