@@ -11,6 +11,33 @@ Realistic video providers: ~171.
 - SportschauProvider    — ArdGatewayProvider(channel="sportschau") ✅ committed
 - ZdfMediathekProvider  — ZdfApiProvider(api.zdf.de)             ✅ committed
 - DreisatProvider       — ZdfApiProvider(api.3sat.de)            ✅ committed
+- StreamcloudProvider   — streamcloud.date DLE + devideosrc.co   ✅ committed
+
+## StreamCloud notes (StreamcloudProvider.kt)
+- Base: https://streamcloud.date — Datalife Engine (DLE), NO Cloudflare
+- Lists: /filme-stream/page/N/, /serien/page/N/, /neue-filme/, /{genre}/page/N/
+- Items: #dle-content .item → .thumb a[href] (detail /{id}-{slug}.html),
+  .thumb[title], img[src], .f_year
+- Search: GET /index.php?do=search&subaction=search&search_start=N&story=Q
+- Detail: iframe src https://devideosrc.co/{movie|tv}/{imdbId} (+ YT trailer,
+  /player/player.php = ads, ignore)
+- Streams: fetch devideosrc embed page → token: "..." (+ type: 'movie')
+  → POST https://devideosrc.co/api/embed-links {type,id,token}
+  → sources[] {name,url} = standard hoster embeds (dropload, doodstream,
+  mixdrop, voe, supervideo) → resolved by shared Extractor.extract()
+- NOTE: TBCPL listed streamcloud.eu = PARKED domain; real site is
+  streamcloud.date (WordPress-style DLE clone)
+
+## DE batch — final status
+- DONE: ARD, Sportschau, ZDF, 3sat, StreamCloud (5/10)
+- DEFERRED: Netzkino (YouTube backend, see below)
+- UNREACHABLE from dev environment (retest from another network):
+  - StreamKiste: .taxi→.bid chain, .bid SSL cert invalid, all mirrors 000
+  - Kinox/Kinoz: kinoz.to/kinox.to/kinox.am down; kinox.me = SCAM redirect
+    chain (lands on fake tageschau.co article — do NOT use that mirror)
+  - BurningSeries: burningseries.ac down, .co JS-challenge loop,
+    .domains parked (parklogic)
+  - VIPBox: vipbox.lc → vipbox.fm times out
 
 ## Verified API notes
 
