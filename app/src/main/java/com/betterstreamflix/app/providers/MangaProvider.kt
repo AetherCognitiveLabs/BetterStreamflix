@@ -37,6 +37,7 @@ interface MangaProvider {
         val list: List<MangaProvider> = listOf(
             MangaFreakProvider,
             FlameComicsProvider,
+            WeebCentralProvider,
         )
 
         fun find(name: String?): MangaProvider? =
