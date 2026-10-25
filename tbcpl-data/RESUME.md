@@ -307,3 +307,21 @@ New self-contained manga stack, separate from the video Provider registry:
 - NOT YET: nav-graph/main-UI entry point (launch via MangaBrowserActivity
   intent), progress persistence, more providers (MangaDex unreachable from
   probe network; asuracomic/flamecomics reachable for future batches)
+
+## Manga subsystem follow-ups (2025-02)
+
+- faa9427b FlameComicsProvider (flamecomics.xyz): __NEXT_DATA__ SSR JSON —
+  home latestEntries.blocks/popularEntries/staffPicks, /series/{id} detail,
+  /series/{id}/{token} chapters with chapter.images dict -> CDN page URLs
+  (cdn.flamecomics.xyz/uploads/images/series/{id}/{token}/{file}?{editTime}).
+  /browse route for catalog. All live-verified.
+- Asura Scans (asuracomic.net): NOT implemented — every route/asset returns
+  the same Astro SPA shell, api.asurascans.com 404s; needs in-app WebView
+  or runtime XHR capture to find the real API. Deferred, documented.
+- 89f2fde5 Manga entry point: top-level MANGA_OPEN preference on both
+  settings roots (settings_mobile.xml + settings_tv.xml) launching
+  MangaBrowserActivity — bound via bindMangaEntry() in
+  SettingsSectionFragment + SettingsTvSectionFragment renderScreen().
+  No nav-graph changes; manga stays fully separate from video providers.
+- Still open: reading-progress persistence, Android compile check,
+  more manga providers (MangaDex unreachable from probe network).
