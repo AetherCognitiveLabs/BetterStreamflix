@@ -150,6 +150,22 @@
             android:excludeFromRecents="true" />
 
         <activity
+            android:name=".activities.manga.MangaBrowserActivity"
+            android:exported="false"
+            android:theme="@style/AppTheme.Mobile" />
+
+        <activity
+            android:name=".activities.manga.MangaChaptersActivity"
+            android:exported="false"
+            android:theme="@style/AppTheme.Mobile" />
+
+        <activity
+            android:name=".activities.manga.MangaReaderActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false"
+            android:theme="@style/Theme.AppCompat.NoActionBar" />
+
+        <activity
             android:name=".telegram.TelegramJoinGateActivity"
             android:exported="false"
             android:excludeFromRecents="false"

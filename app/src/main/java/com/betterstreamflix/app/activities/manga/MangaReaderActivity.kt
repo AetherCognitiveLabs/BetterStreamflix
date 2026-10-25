@@ -1,0 +1,179 @@
+package com.betterstreamflix.app.activities.manga
+
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.betterstreamflix.app.R
+import com.betterstreamflix.app.models.MangaPage
+import com.betterstreamflix.app.providers.MangaProvider
+import com.betterstreamflix.app.utils.ThemeManager
+import com.betterstreamflix.app.utils.UserPreferences
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.model.GlideUrl
+import com.bumptech.glide.load.model.LazyHeaders
+import kotlinx.coroutines.launch
+
+/**
+ * Vertical-scroll manga reader. Works on phone and TV: the RecyclerView
+ * scrolls with touch/swipe and D-pad alike. Previous/next chapter buttons
+ * appear when the caller passes the full chapter id list.
+ */
+class MangaReaderActivity : AppCompatActivity() {
+
+    companion object {
+        const val EXTRA_PROVIDER = "extra_provider"
+        const val EXTRA_CHAPTER_ID = "extra_chapter_id"
+        const val EXTRA_CHAPTER_TITLE = "extra_chapter_title"
+        const val EXTRA_CHAPTER_IDS = "extra_chapter_ids"
+
+        fun intent(
+            context: Context,
+            provider: MangaProvider,
+            chapterId: String,
+            chapterTitle: String? = null,
+            chapterIds: List<String> = emptyList(),
+        ): Intent = Intent(context, MangaReaderActivity::class.java).apply {
+            putExtra(EXTRA_PROVIDER, provider.name)
+            putExtra(EXTRA_CHAPTER_ID, chapterId)
+            putExtra(EXTRA_CHAPTER_TITLE, chapterTitle)
+            putStringArrayListExtra(EXTRA_CHAPTER_IDS, ArrayList(chapterIds))
+        }
+    }
+
+    private lateinit var recycler: RecyclerView
+    private lateinit var counter: TextView
+    private lateinit var titleView: TextView
+    private lateinit var btnPrev: View
+    private lateinit var btnNext: View
+
+    private val adapter = PageAdapter()
+    private var chapterIds: List<String> = emptyList()
+    private var chapterId: String = ""
+    private lateinit var provider: MangaProvider
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(ThemeManager.mobileThemeRes(UserPreferences.selectedTheme))
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_manga_reader)
+
+        provider = MangaProvider.find(intent.getStringExtra(EXTRA_PROVIDER))
+            ?: run { finish(); return }
+        chapterId = intent.getStringExtra(EXTRA_CHAPTER_ID).orEmpty()
+        chapterIds = intent.getStringArrayListExtra(EXTRA_CHAPTER_IDS).orEmpty()
+
+        recycler = findViewById(R.id.manga_pages)
+        counter = findViewById(R.id.manga_page_counter)
+        titleView = findViewById(R.id.manga_reader_title)
+        btnPrev = findViewById(R.id.manga_prev_chapter)
+        btnNext = findViewById(R.id.manga_next_chapter)
+
+        titleView.text = intent.getStringExtra(EXTRA_CHAPTER_TITLE)
+            ?: getString(R.string.manga_chapter_fallback)
+
+        recycler.layoutManager = LinearLayoutManager(this)
+        recycler.adapter = adapter
+        recycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
+                val first = (rv.layoutManager as LinearLayoutManager)
+                    .findFirstVisibleItemPosition()
+                val total = adapter.itemCount
+                if (total > 0 && first >= 0) {
+                    counter.text = getString(R.string.manga_page_counter, first + 1, total)
+                }
+            }
+        })
+
+        fun nav(delta: Int) {
+            val idx = chapterIds.indexOf(chapterId)
+            val target = chapterIds.getOrNull(idx + delta) ?: return
+            chapterId = target
+            adapter.submit(emptyList())
+            recycler.scrollToPosition(0)
+            loadChapter()
+        }
+        btnPrev.setOnClickListener { nav(-1) }
+        btnNext.setOnClickListener { nav(1) }
+        refreshNavButtons()
+        loadChapter()
+    }
+
+    private fun refreshNavButtons() {
+        val idx = chapterIds.indexOf(chapterId)
+        // Chapter lists arrive ascending; "previous" = lower index.
+        btnPrev.isEnabled = idx > 0
+        btnNext.isEnabled = idx in 0 until chapterIds.size - 1
+        btnPrev.alpha = if (btnPrev.isEnabled) 1f else 0.35f
+        btnNext.alpha = if (btnNext.isEnabled) 1f else 0.35f
+    }
+
+    private fun loadChapter() {
+        lifecycleScope.launch {
+            try {
+                val pages = provider.getPages(chapterId)
+                adapter.submit(pages)
+                counter.text = getString(R.string.manga_page_counter, 1, pages.size)
+                if (pages.isEmpty()) toast(R.string.manga_pages_empty)
+            } catch (e: Exception) {
+                toast(R.string.manga_pages_error)
+            }
+            refreshNavButtons()
+        }
+    }
+
+    private fun toast(res: Int) =
+        Toast.makeText(this, res, Toast.LENGTH_SHORT).show()
+
+    private inner class PageAdapter :
+        RecyclerView.Adapter<PageAdapter.VH>() {
+
+        private val items = mutableListOf<MangaPage>()
+
+        fun submit(list: List<MangaPage>) {
+            items.clear()
+            items.addAll(list)
+            notifyDataSetChanged()
+        }
+
+        inner class VH(view: View) : RecyclerView.ViewHolder(view) {
+            val image: ImageView = view.findViewById(R.id.manga_page_image)
+        }
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH = VH(
+            LayoutInflater.from(parent.context)
+                .inflate(R.layout.item_manga_page, parent, false)
+        )
+
+        override fun getItemCount() = items.size
+
+        override fun onBindViewHolder(holder: VH, position: Int) {
+            val page = items[position]
+            val model: Any = if (page.headers.isEmpty()) {
+                page.imageUrl
+            } else {
+                GlideUrl(
+                    page.imageUrl,
+                    LazyHeaders.Builder().apply {
+                        page.headers.forEach { (k, v) -> addHeader(k, v) }
+                    }.build(),
+                )
+            }
+            Glide.with(holder.image)
+                .load(model)
+                .into(holder.image)
+        }
+
+        override fun onViewRecycled(holder: VH) {
+            Glide.with(holder.image).clear(holder.image)
+        }
+    }
+}
