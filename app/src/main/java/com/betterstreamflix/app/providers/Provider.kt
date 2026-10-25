@@ -204,6 +204,13 @@ interface Provider {
                 baseUrl = "https://egybest.la",
                 host = "egybest.la",
             ) to ProviderSupport(movies = true, tvShows = true),
+            CfGenericProvider(
+                name = "DoramasFlix",
+                language = "es",
+                baseUrl = "https://doramasflix.co",
+                host = "doramasflix.co",
+                seriesUrlHints = listOf("/doramas/", "/capitulos/"),
+            ) to ProviderSupport(movies = false, tvShows = true),
             FlixiumProvider to ProviderSupport(movies = true, tvShows = true),
             ArteDeProvider to ProviderSupport(movies = true, tvShows = true),
             ArteFrProvider to ProviderSupport(movies = true, tvShows = true),
