@@ -189,3 +189,37 @@ mobile+TV reader UI, progress store — then the 40 manga sites.
 - **EgyBest** (egybest.la): renders behind Cloudflare (title present but CF
   markers); needs WebView bypass + per-site stream analysis. BLOCKED.
 - **WeCima** (wecima.cx): 403. **Cartoony** (cartoony.net): CF markers, SSR title.
+
+## Blocked-site rollout (WebView bypass phase)
+
+- **Shared infra**: CloudflareDocumentFetch now bridges WebView cookies into
+  OkHttp via public WebViewCookieJar (cf_clearance flows into provider
+  requests incl. third-party API hosts), plus CfGenericProvider — a
+  rendered-DOM scraper with broad card/embed selectors for CF sites whose
+  markup cannot be probed statically.
+- **Movy (movy.sx) IMPLEMENTED**: __NEXT_DATA__ catalog/search/detail SSR;
+  stream API api.wecollege.net: GET /seed?mediaId={tmdbId} -> {seed,ttlMs},
+  then GET /{city}/sources?enc=2&seed=...&title&mediaType&year&tmdbId&imdbId
+  (&seasonId,&episodeId,&totalSeasons,&altTitle for TV). Response = custom
+  encrypted blob, decrypted by MovyCipher port (FNV-1a seed hash + 61-slot
+  PRNG + XOR + "mvm1" magic). Cities: miami,portland,austin,dallas (EN),
+  munich,berlin (DE), paris (FR), delhi (HI), cancun (ES). Catalog API on
+  db.wecollege.net/3 is TMDb-proxy. NOTE: api.wecollege.net is CF-blocked for
+  plain curl — in-app the bypass warms cookies; decrypt port untested against
+  a live payload.
+- **Shahid4u IMPLEMENTED**: SSR catalog via fetcher; watch page at
+  /watch/{slug} renders real embeds only post-JS (human-beacon +
+  scraper-content /m/ decoys filtered); real iframes -> Extractor.
+- **CfGenericProvider instances**: Nepu (nepu.cc,en), Netplayz (netplayz.top,en),
+  CinemaCity (cinemacity.cc,en), WeCima (wecima.cx,ar), Cartoony
+  (cartoony.net,ar), BurningSeries (burningseries.co,de; tvShows-only),
+  EgyBest (egybest.la,ar; vebto SaaS SPA + CF).
+- **Cartoony**: SPA, API /api/tvshows + /api/sp/* needs token from obfuscated
+  bundle ("Access denied" plain); rendered DOM path via fetcher as fallback.
+- **EgyBest**: vebto.com SaaS template; catalog API unverifiable statically;
+  rendered-DOM fallback.
+- **BurningSeries**: custom JS anti-bot interstitial (cookie-set + reload),
+  NOT CF — WebView executes it transparently.
+- Remaining honest caveat: CF-challenged sites could not be live-verified
+  from this environment (no WebView/device); selectors are broad by design
+  and degrade to empty results rather than crashes.
