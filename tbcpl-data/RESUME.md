@@ -323,5 +323,8 @@ New self-contained manga stack, separate from the video Provider registry:
   MangaBrowserActivity — bound via bindMangaEntry() in
   SettingsSectionFragment + SettingsTvSectionFragment renderScreen().
   No nav-graph changes; manga stays fully separate from video providers.
-- Still open: reading-progress persistence, Android compile check,
-  more manga providers (MangaDex unreachable from probe network).
+- (HEAD) Reading progress: MangaProgressStore (SharedPrefs+JSON, recency
+  index cap 40); reader saves chapter+page on scroll/nav and resumes on
+  open; chapters dim read rows; browser prepends continue-reading items.
+- Still open: Android compile check, more manga providers (MangaDex
+  unreachable from probe network).
