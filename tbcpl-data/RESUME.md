@@ -223,3 +223,22 @@ mobile+TV reader UI, progress store — then the 40 manga sites.
 - Remaining honest caveat: CF-challenged sites could not be live-verified
   from this environment (no WebView/device); selectors are broad by design
   and degrade to empty results rather than crashes.
+
+## FR region (2025-02)
+
+- **Flixium (flixium.top) IMPLEMENTED**: Next.js SSR catalog (/movie/{tmdbId},
+  /series/{id}); playback behind Cloudflare Turnstile on /movie/{id}/watch ->
+  after verify page fetches /api/blinkflux-cached/movie/{id} (proxy to upstream
+  zen.blink-n3.site, which is CF-blocked and deliberately fetch-blocked in the
+  page's own JS). Provider drives the real watch page in WebView until a
+  playable .mp4/.m3u8 URL lands in the DOM; interactive Turnstile solve works
+  on mobile + TV via the existing challenge UI. Supabase (zgvyawjcmcplnsxayzdw)
+  is user-data only (favorites), not streams.
+- **Movix (movix.cash)**: SPA, catalog = pure TMDb; streams = multi-source
+  embed aggregator (wiflix, j1f, swiftflow, viper, coflix, frembed, vox, vostfr
+  + hosters vidmoly/sibnet/seekstreaming). Source URL templates live in lazy
+  chunks — largely overlaps FrembedProvider/TMDb; deferred, documented.
+- **purstream.wiki**: portal/landing page only — no catalog markup; deferred.
+- **anime-sama.to**: 403. **tv5mondeplus.com**: 403. **arte.tv**: reachable,
+  has public API (arte.tv/api/rproxy) — candidate for legal provider like
+  ARD/ZDF.
