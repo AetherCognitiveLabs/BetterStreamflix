@@ -338,3 +338,15 @@ New self-contained manga stack, separate from the video Provider registry:
   derived from ULID (temp.compsci88.com/cover/normal/{ulid}.webp).
   All verified live (159-chapter series OK).
 - No Android SDK on this machine -> compile verification still blocked.
+
+## Manga batch 3
+
+- Provider switcher: MangaBrowserActivity header title is a picker
+  (AlertDialog, D-pad safe) across MangaProvider.list; switch reloads
+  home categories.
+- MadaraMangaProvider: parametrized class for WP Madara-theme sites;
+  ManhuaPlus instance registered (verified: .page-item-detail cards,
+  li.wp-manga-chapter list inline, .reading-content img data-src pages,
+  ?s=&post_type=wp-manga search). More Madara sites = 4-line registry
+  entry once their baseUrl is confirmed live + same-theme.
+  (mangaread.org bot-blocks curl; mgeko.cc empty; mangahere.cc != madara)
