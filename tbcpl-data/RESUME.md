@@ -367,3 +367,12 @@ New self-contained manga stack, separate from the video Provider registry:
   (toonily.com uses /serie/{slug}, chapter-{n} pages confirmed).
   Probed: aquamanga/harimanga/zinmanga CF-shells, nightcomic/
   madarascans/mangaeffect dead.
+
+## ES/LA probe (blocked)
+
+- pelisplushd.nz: reachable but JS shell, no SSR card markup -> needs
+  runtime XHR capture or CfGenericProvider approach.
+- doramasflix.co: reachable, unanalyzed.
+- Dead: ww3.cuevana.pro, animeflv.net, repelis24.homes. CF: jkanime.net.
+- Manga favorites committed (MangaFavoritesStore + chapters star toggle
+  + browser favorites shelf, deduped vs continue-reading).
