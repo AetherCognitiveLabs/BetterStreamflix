@@ -45,6 +45,13 @@ interface MangaProvider {
                 language = "en",
                 logo = "https://manhuaplus.com/wp-content/uploads/2017/10/logo-1-1.png",
             ),
+            MadaraMangaProvider(
+                name = "Toonily",
+                baseUrl = "https://toonily.com",
+                language = "en",
+                logo = "https://toonily.com/favicon.ico",
+                mangaPath = "/serie",
+            ),
         )
 
         fun find(name: String?): MangaProvider? =

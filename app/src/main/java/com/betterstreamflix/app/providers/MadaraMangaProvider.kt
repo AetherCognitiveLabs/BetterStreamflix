@@ -34,6 +34,7 @@ open class MadaraMangaProvider(
     override val baseUrl: String,
     override val language: String,
     override val logo: String,
+    private val mangaPath: String = "/manga",
 ) : MangaProvider {
 
     private val ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
@@ -77,16 +78,16 @@ open class MadaraMangaProvider(
         val out = mutableListOf<Manga>()
         val seen = mutableSetOf<String>()
         d.select(".page-item-detail, .c-tabs-item__content, .manga").forEach { card ->
-            val a = card.selectFirst("a[href*='/manga/']")
+            val a = card.selectFirst("a[href*='$mangaPath/']")
                 ?: return@forEach
-            val href = Regex("""/manga/[^"'?#\s]+/?""").find(a.attr("href"))?.value
+            val href = Regex("""$mangaPath/[^"'?#\s]+/?""").find(a.attr("href"))?.value
                 ?: return@forEach
             val url = absolute(href.trimEnd('/') + "/")
             if (!seen.add(url)) return@forEach
             val title = card.selectFirst(".post-title, .manga-name, h3, h4")?.text()
                 ?.trim()?.takeIf { it.isNotBlank() }
                 ?: a.attr("title").trim().takeIf { it.isNotBlank() }
-                ?: url.substringAfter("/manga/").trim('/')
+                ?: url.substringAfter("$mangaPath/").trim('/')
                     .replace('-', ' ').replaceFirstChar { it.uppercase() }
             out.add(
                 Manga(
@@ -112,14 +113,15 @@ open class MadaraMangaProvider(
         return parseCards(doc("$baseUrl/?s=$q&post_type=wp-manga"))
     }
 
-    private val chapterPath = Regex("""/manga/[^"'?#\s]*/chapter-[^"'?#\s]+/?""")
+    private val chapterPath
+        get() = Regex("""$mangaPath/[^"'?#\s]*/chapter-[^"'?#\s]+/?""")
     private val numRegex = Regex("""chapter-(\d+(?:[.-]\d+)?)""", RegexOption.IGNORE_CASE)
 
     override suspend fun getManga(id: String): Manga {
         var d = doc(id)
         val title = d.selectFirst(".post-title h1, h1")?.text()?.trim()
             ?.takeIf { it.isNotBlank() }
-            ?: id.substringAfter("/manga/").trim('/').replace('-', ' ')
+            ?: id.substringAfter("$mangaPath/").trim('/').replace('-', ' ')
         val cover = imgOf(d.selectFirst(".summary_image img, .thumb img"))
         val overview = d.selectFirst(
             ".summary__content, .description-summary, .summary_content",
