@@ -115,6 +115,26 @@ Realistic video providers: ~171.
   - Episodes: action=mcs_home_hero_tv_episodes&show_id=X&nonce=Y
   - Search: /page/N/?s=Q ; archives /movies/page/N/, /series/page/N/
 - streamed.pk — unreachable (000), retest later
+
+## REA-style JS bundle analysis (SPA shells)
+Method: fetch /assets/index-*.js, grep for api hosts + fetch() template paths.
+- cinelite.xyz — catalog = plain TMDb (trending/discover/search/genre via
+  api.themoviedb.org; duplicates TmdbProvider). Streams = FebBox backend:
+  api.cinelite.xyz + /api/febbox/validate?token=, embed.cinelite.wtf.
+  Only worth building as a stream-source layer, not a catalog provider.
+- movy.sx — backend.movy.sx exists; stream URLs behind CF Turnstile
+  (r2.dev Verify_JQN.html interstitial on Play click). Needs WebView
+  challenge-solving (KinoGer getDocumentWithCloudflareBypass pattern).
+- rivo.st — Next.js SSR; playback via client API + layla.wtf embed script;
+  mom.rivo.st/api/script.js analytics. API paths still undiscovered.
+- Remaining SPA candidates for same pass: meowtv.ru, flickystream.mov,
+  atlantic.st, hollymoviehd.cc, cinema.army, streamingunity.fun
+  (streamingunity = Vite SPA, check /build/assets/titles-*.js for API)
+- WEBVIEW-BYPASS WORK ITEM (option 1): port KinoGerProvider's
+  getDocument-with-CF-bypass into a shared helper so CF-protected sites
+  (movy.sx, nepu.cc, netplayz.top, cinemacity.cc, burningseries.co) can
+  reuse it — see KinoGerProvider.kt ~L300-370 for the pattern
+  (WebView load + cf_clearance cookie + shouldAllowNavigation whitelist).
   - SSR catalog /movies/view/{id}-{slug}; play page /movies/play/{id}-{slug}
     embeds window['movie_storage'] {id_movie, hash, expires}
   - GET /api/v1/security/movie-access?id_movie=X&hash=Y&expires=Z&step=1
