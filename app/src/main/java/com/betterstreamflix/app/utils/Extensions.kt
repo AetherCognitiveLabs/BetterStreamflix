@@ -119,6 +119,7 @@ suspend fun <T> retry(retries: Int, predicate: suspend (attempt: Int) -> T): T {
         try {
             return predicate(attempt)
         } catch (e: Throwable) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
             throwable = e
         }
     }

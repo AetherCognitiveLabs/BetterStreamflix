@@ -147,6 +147,7 @@ class SearchMobileFragment : Fragment() {
                     }
                 }
                 } catch (t: Throwable) {
+                    if (t is kotlinx.coroutines.CancellationException) throw t
                     android.util.Log.e("SearchMobileFragment", "search render failed", t)
                 }
             }

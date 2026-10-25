@@ -121,6 +121,7 @@ class SearchTvFragment : Fragment(), SearchInputBridge.Target {
                 try {
                     renderSearchState(ui, state)
                 } catch (t: Throwable) {
+                    if (t is kotlinx.coroutines.CancellationException) throw t
                     Log.e(TAG, "search render failed", t)
                     runCatching { clearSearchGrid() }
                     runCatching { hideSearchLoading(ui) }

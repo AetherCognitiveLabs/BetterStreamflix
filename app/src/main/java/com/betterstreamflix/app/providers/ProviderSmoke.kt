@@ -2,6 +2,7 @@ package com.betterstreamflix.app.providers
 
 import android.util.Log
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.job
 import kotlinx.coroutines.withTimeout
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
@@ -154,7 +155,14 @@ object ProviderSmoke {
         block: suspend () -> T,
     ): T {
         return try {
-            withTimeout(timeoutMs) { block() }
+            withTimeout(timeoutMs) {
+                val result = block()
+                // Provider/extractor code often swallows CancellationException inside
+                // `catch (Exception)` blocks; re-assert it here so a swallowed cancel
+                // can't return stale work past the caller's timeout/cancel budget.
+                coroutineContext.job.ensureActive()
+                result
+            }
         } catch (e: TimeoutCancellationException) {
             runCatching { Log.e(TAG, "$label timed out after ${timeoutMs}ms") }
             // Wrap so ViewModel `catch (e: Exception)` paths surface FailedLoading

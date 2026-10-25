@@ -50,6 +50,7 @@ class BackupRestoreManager(
             providers.forEach { buildCacheForProvider(it) }
             true
         } catch (t: Throwable) {
+            if (t is kotlinx.coroutines.CancellationException) throw t
             Log.e(TAG, "Error refreshing caches from database", t)
             false
         }
@@ -76,6 +77,7 @@ class BackupRestoreManager(
             restoreDatabaseZip(ByteArrayInputStream(zipBytes))
             true
         } catch (t: Throwable) {
+            if (t is kotlinx.coroutines.CancellationException) throw t
             Log.e(TAG, "Error importing database zip", t)
             false
         }
