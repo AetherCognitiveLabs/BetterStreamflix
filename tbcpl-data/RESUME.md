@@ -289,3 +289,21 @@ and reverted (git reset, original restored).
   domains (verify + update domain lists, e.g. streamingunity.fun vs
   streamingcommunityz.build).
 - Android compile verification still outstanding.
+
+## Manga subsystem (2025-02, ce54a233)
+
+New self-contained manga stack, separate from the video Provider registry:
+- models/Manga.kt: Manga/MangaChapter/MangaPage (@Parcelize) + MangaCategory
+- providers/MangaProvider.kt: interface + registry (MangaProvider.list/find)
+- providers/MangaFreakProvider.kt (ww1.mangafreak.me): .latest_item cards,
+  /Find/{q} search, /Manga/{slug} -> /Read1_{slug}_{ch} chapters, read pages
+  embed ALL page images inline (images.mangafreak.me/mangas/...) — single
+  request per chapter
+- activities/manga/: MangaBrowserActivity (search+cover grid), 
+  MangaChaptersActivity (detail+chapter list), MangaReaderActivity
+  (vertical page reader, D-pad safe, prev/next chapter via chapter id list)
+- Manifest entries added; themes via ThemeManager.mobileThemeRes
+- Verified live: mangafreak catalog/detail/chapter/pages all scraped OK.
+- NOT YET: nav-graph/main-UI entry point (launch via MangaBrowserActivity
+  intent), progress persistence, more providers (MangaDex unreachable from
+  probe network; asuracomic/flamecomics reachable for future batches)
