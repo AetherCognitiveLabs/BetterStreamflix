@@ -23,7 +23,9 @@ object ProvidersSearch {
         val folded = fold(needle)
         return providers.filter { provider ->
             val name = provider.name
-            name.lowercase(Locale.ROOT).contains(plain) || fold(name).contains(folded)
+            name.lowercase(Locale.ROOT).contains(plain) ||
+                fold(name).contains(folded) ||
+                provider.language.lowercase(Locale.ROOT).contains(plain)
         }
     }
 

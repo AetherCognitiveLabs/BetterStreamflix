@@ -2824,6 +2824,10 @@
     <string name="settings_manga_entry_summary">Manga, Manhwa und Manhua durchsuchen und lesen</string>
     <string name="manga_fav_added">Zu Favoriten hinzugefügt</string>
     <string name="manga_fav_removed">Aus Favoriten entfernt</string>
+    <plurals name="providers_results_count">
+        <item quantity="one">%1$d Anbieter</item>
+        <item quantity="other">%1$d Anbieter</item>
+    </plurals>
     <string name="manga_prev">◀ Zurück</string>
     <string name="manga_next">Weiter ▶</string>
     <string name="manga_page_counter">%1$d/%2$d</string>

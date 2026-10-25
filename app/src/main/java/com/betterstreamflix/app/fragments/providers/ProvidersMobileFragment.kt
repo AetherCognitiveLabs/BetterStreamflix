@@ -231,6 +231,11 @@ class ProvidersMobileFragment : Fragment() {
 
     private fun applyProviderFilter() {
         val filtered = ProvidersSearch.filter(allProviders, searchQuery)
+        binding.tvProvidersSubtitle.text = getString(
+            R.string.providers_choose_subtitle
+        ) + " · " + resources.getQuantityString(
+            R.plurals.providers_results_count, filtered.size, filtered.size,
+        )
         appAdapter.submitList(filtered.onEach {
             it.itemType = AppAdapter.Type.PROVIDER_MOBILE_ITEM
         })
