@@ -130,11 +130,25 @@ Method: fetch /assets/index-*.js, grep for api hosts + fetch() template paths.
 - Remaining SPA candidates for same pass: meowtv.ru, flickystream.mov,
   atlantic.st, hollymoviehd.cc, cinema.army, streamingunity.fun
   (streamingunity = Vite SPA, check /build/assets/titles-*.js for API)
-- WEBVIEW-BYPASS WORK ITEM (option 1): port KinoGerProvider's
-  getDocument-with-CF-bypass into a shared helper so CF-protected sites
-  (movy.sx, nepu.cc, netplayz.top, cinemacity.cc, burningseries.co) can
-  reuse it — see KinoGerProvider.kt ~L300-370 for the pattern
-  (WebView load + cf_clearance cookie + shouldAllowNavigation whitelist).
+- WEBVIEW-BYPASS: DONE — utils/CloudflareDocumentFetch.kt (committed
+  811927c3). Shared helper: OkHttp+Jsoup fast-path, WebViewResolver
+  fallback on CF markers/403/503, cf_clearance wait, cookie flush,
+  serialized via mutex, capped at SEARCH_TIMEOUT+5s.
+  Usage: CloudflareDocumentFetch(host="movy.sx").get(url) → Document.
+  Consumers still need per-site stream-API verification (see below).
+
+## movy.sx backend (from JS chunks)
+- API base: https://backend.movy.sx/v1 (+ /ws websocket)
+- Account/player settings under /account/{user}/player — NOT streams
+- Stream URLs flow through the post-CF-challenge session (Turnstile on
+  r2.dev); one test fixture points at CDN yot.gnicirp.com/_v10/{hash}/{q}/index.m3u8
+- Next step: capture the watch-page XHR inside the app WebView after a
+  solved challenge (or Playwright with a persistent profile)
+
+## CF 403 sites — Playwright check
+- nepu.cc: managed CF challenge, does NOT auto-clear in headless browser —
+  needs the interactive WebViewResolver dialog (user solves once,
+  cf_clearance persists). CloudflareDocumentFetch covers exactly this flow.
   - SSR catalog /movies/view/{id}-{slug}; play page /movies/play/{id}-{slug}
     embeds window['movie_storage'] {id_movie, hash, expires}
   - GET /api/v1/security/movie-access?id_movie=X&hash=Y&expires=Z&step=1
