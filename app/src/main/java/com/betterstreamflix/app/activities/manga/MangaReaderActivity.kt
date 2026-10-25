@@ -100,6 +100,20 @@ class MangaReaderActivity : AppCompatActivity() {
 
         recycler.layoutManager = LinearLayoutManager(this)
         recycler.adapter = adapter
+        recycler.setItemViewCacheSize(4)
+        recycler.setOnTouchListener { _, ev ->
+            if (ev.action == android.view.MotionEvent.ACTION_UP &&
+                ev.eventTime - ev.downTime < 300
+            ) {
+                val third = recycler.width / 3f
+                val dy = (recycler.height * 0.75f).toInt()
+                when {
+                    ev.x < third -> recycler.smoothScrollBy(0, -dy)
+                    ev.x > third * 2 -> recycler.smoothScrollBy(0, dy)
+                }
+            }
+            false
+        }
         recycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
                 val first = (rv.layoutManager as LinearLayoutManager)
@@ -142,6 +156,15 @@ class MangaReaderActivity : AppCompatActivity() {
             try {
                 val pages = provider.getPages(chapterId)
                 adapter.submit(pages)
+                pages.take(4).forEach { p ->
+                    val model: Any = if (p.headers.isEmpty()) p.imageUrl else GlideUrl(
+                        p.imageUrl,
+                        LazyHeaders.Builder().apply {
+                            p.headers.forEach { (k, v) -> addHeader(k, v) }
+                        }.build(),
+                    )
+                    Glide.with(this@MangaReaderActivity).load(model).preload()
+                }
                 counter.text = getString(R.string.manga_page_counter, 1, pages.size)
                 if (pages.isEmpty()) {
                     toast(R.string.manga_pages_empty)
