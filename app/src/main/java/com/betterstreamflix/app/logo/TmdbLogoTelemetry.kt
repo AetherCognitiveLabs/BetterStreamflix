@@ -16,7 +16,7 @@ object TmdbLogoTelemetry {
 
     @SuppressLint("StaticFieldLeak")
     private var prefs: SharedPreferences? = null
-    private val dayFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+    private fun dayFormat() = SimpleDateFormat("yyyy-MM-dd", Locale.US)
     private val dirty = AtomicLong()
 
     /** Call once from Application.onCreate — enables the persisted daily rollup. */
@@ -112,7 +112,7 @@ object TmdbLogoTelemetry {
     // flushed every FLUSH_EVERY events so scroll storms don't write-storm.
     // ------------------------------------------------------------------
 
-    private fun todayKey(): String = dayFormat.format(Date())
+    private fun todayKey(): String = dayFormat().format(Date())
 
     private fun noteEvent() {
         if (dirty.incrementAndGet() % FLUSH_EVERY == 0L) flush()
@@ -133,7 +133,7 @@ object TmdbLogoTelemetry {
         val p = prefs ?: return
         val cutoff = System.currentTimeMillis() - KEEP_DAYS * 24L * 60 * 60 * 1000
         val stale = p.all.keys.filter { key ->
-            runCatching { dayFormat.parse(key)?.time ?: 0L }
+            runCatching { dayFormat().parse(key)?.time ?: 0L }
                 .getOrDefault(0L) < cutoff
         }
         if (stale.isNotEmpty()) {
