@@ -17,25 +17,28 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * ZDF Mediathek — public api.zdf.de JSON API.
- *
- * Auth is an `Api-Auth: Bearer` token embedded in the zdf.de homepage; it
- * rotates occasionally, so the provider refreshes it lazily by scraping the
- * homepage and falls back to the last known good token.
+ * Shared implementation for the ZDF-family public JSON APIs (api.zdf.de,
+ * api.3sat.de). Auth is an `Api-Auth: Bearer` token embedded in each
+ * broadcaster's homepage; it rotates occasionally, so the provider refreshes
+ * it lazily by scraping the homepage and falls back to a last-known-good
+ * token.
  */
-object ZdfMediathekProvider : Provider {
+open class ZdfApiProvider(
+    override val name: String,
+    override val logo: String,
+    override val baseUrl: String,
+    private val homeUrl: String,
+    fallbackToken: String,
+) : Provider {
 
-    override val name = "ZDF Mediathek"
     override val language = "de"
-    override val logo = "https://www.zdf.de/favicon.ico"
-    override val baseUrl = "https://api.zdf.de"
 
-    private const val REL_RESULTS = "http://zdf.de/rels/search/results"
-    private const val REL_TARGET = "http://zdf.de/rels/target"
-    private const val REL_PTMD = "http://zdf.de/rels/streams/ptmd-template"
-    private val API_TOKEN_REGEX = Regex("apiToken\\\":\\\"([^\"]+)\\\"")
+    private val relResults = "http://zdf.de/rels/search/results"
+    private val relTarget = "http://zdf.de/rels/target"
+    private val relPtmd = "http://zdf.de/rels/streams/ptmd-template"
+    private val apiTokenRegex = Regex("apiToken[\\\\\"']*:[\\\\\"' ]*([0-9a-zA-Z]{20,})")
 
-    @Volatile private var apiToken = "ahBaeMeekaiy5ohsai4bee4ki6Oopoi5quailieb"
+    @Volatile private var apiToken = fallbackToken
 
     private fun request(url: String): Request = Request.Builder()
         .url(url)
@@ -49,7 +52,7 @@ object ZdfMediathekProvider : Provider {
                 refreshToken()
                 return@withContext getJson(url, retryAuth = false)
             }
-            if (!response.isSuccessful) error("ZDF API ${response.code} for $url")
+            if (!response.isSuccessful) error("$name API ${response.code} for $url")
             JSONObject(response.body?.string().orEmpty())
         }
     }
@@ -57,12 +60,12 @@ object ZdfMediathekProvider : Provider {
     private suspend fun refreshToken() = withContext(Dispatchers.IO) {
         runCatching {
             NetworkClient.default.newCall(
-                Request.Builder().url("https://www.zdf.de/")
+                Request.Builder().url(homeUrl)
                     .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)")
                     .get().build(),
             ).execute().use { response ->
                 val html = response.body?.string().orEmpty()
-                API_TOKEN_REGEX.find(html)?.groupValues?.get(1)?.let { apiToken = it }
+                apiTokenRegex.find(html)?.groupValues?.get(1)?.let { apiToken = it }
             }
         }
     }
@@ -81,7 +84,7 @@ object ZdfMediathekProvider : Provider {
     }
 
     private fun docIdOf(result: JSONObject): String? {
-        val target = result.optJSONObject(REL_TARGET) ?: return null
+        val target = result.optJSONObject(relTarget) ?: return null
         return target.optString("canonical")
             .substringAfter("/content/documents/")
             .removeSuffix(".json")
@@ -90,14 +93,14 @@ object ZdfMediathekProvider : Provider {
     }
 
     private fun isBrand(result: JSONObject): Boolean {
-        val target = result.optJSONObject(REL_TARGET)
+        val target = result.optJSONObject(relTarget)
         return target?.optString("contentType") == "brand" ||
             result.optString("type") == "page-index" ||
             result.optString("type") == "collection-index"
     }
 
     private fun titleOf(result: JSONObject): String {
-        val target = result.optJSONObject(REL_TARGET)
+        val target = result.optJSONObject(relTarget)
         return target?.optString("teaserHeadline").orEmpty().ifBlank {
             result.optString("title")
         }.ifBlank {
@@ -108,7 +111,7 @@ object ZdfMediathekProvider : Provider {
     private fun resultToItem(result: JSONObject): AppAdapter.Item? {
         val id = docIdOf(result) ?: return null
         val title = titleOf(result).ifBlank { return null }
-        val target = result.optJSONObject(REL_TARGET)
+        val target = result.optJSONObject(relTarget)
         val poster = imageOf(target) ?: imageOf(result)
         val overview = target?.optString("teasertext")?.takeIf { it.isNotBlank() }
         return if (isBrand(result)) {
@@ -122,7 +125,7 @@ object ZdfMediathekProvider : Provider {
         val url = "$baseUrl/search/documents?q=${java.net.URLEncoder.encode(query, "UTF-8")}" +
             "&profile=default&itemCount=24&page=$page"
         val root = getJson(url)
-        val results = root.optJSONArray(REL_RESULTS) ?: return emptyList()
+        val results = root.optJSONArray(relResults) ?: return emptyList()
         val items = mutableListOf<AppAdapter.Item>()
         for (i in 0 until results.length()) {
             results.optJSONObject(i)?.let { resultToItem(it) }?.let(items::add)
@@ -132,9 +135,8 @@ object ZdfMediathekProvider : Provider {
 
     override suspend fun getHome(): List<Category> {
         // Blank query returns the whole catalog; split by content kind.
-        val url = "$baseUrl/search/documents?q=&profile=default&itemCount=48"
-        val root = getJson(url)
-        val results = root.optJSONArray(REL_RESULTS) ?: return emptyList()
+        val root = getJson("$baseUrl/search/documents?q=&profile=default&itemCount=48")
+        val results = root.optJSONArray(relResults) ?: return emptyList()
         val shows = mutableListOf<AppAdapter.Item>()
         val movies = mutableListOf<AppAdapter.Item>()
         for (i in 0 until results.length()) {
@@ -161,7 +163,7 @@ object ZdfMediathekProvider : Provider {
     private suspend fun docFor(id: String): JSONObject =
         getJson("$baseUrl/content/documents/$id.json?profile=default")
 
-    private fun collectEpisodes(node: Any?, out: MutableList<Episode>, showId: String) {
+    private fun collectEpisodes(node: Any?, out: MutableList<Episode>) {
         when (node) {
             is JSONObject -> {
                 val type = node.optString("type")
@@ -184,9 +186,9 @@ object ZdfMediathekProvider : Provider {
                     return
                 }
                 val keys = node.keys()
-                while (keys.hasNext()) collectEpisodes(node.opt(keys.next()), out, showId)
+                while (keys.hasNext()) collectEpisodes(node.opt(keys.next()), out)
             }
-            is JSONArray -> for (i in 0 until node.length()) collectEpisodes(node.opt(i), out, showId)
+            is JSONArray -> for (i in 0 until node.length()) collectEpisodes(node.opt(i), out)
         }
     }
 
@@ -205,7 +207,7 @@ object ZdfMediathekProvider : Provider {
     override suspend fun getTvShow(id: String): TvShow {
         val doc = docFor(id)
         val episodes = mutableListOf<Episode>()
-        collectEpisodes(doc, episodes, id)
+        collectEpisodes(doc, episodes)
         val distinct = episodes.distinctBy { it.id }
             .mapIndexed { i, ep -> ep.copy(number = i + 1) }
         val season = Season(id = "$id|s1", number = 1, episodes = distinct)
@@ -236,10 +238,10 @@ object ZdfMediathekProvider : Provider {
     private suspend fun ptmdFor(id: String): JSONObject? {
         val doc = docFor(id)
         val template = doc.optJSONObject("mainVideoContent")
-            ?.optJSONObject(REL_TARGET)
+            ?.optJSONObject(relTarget)
             ?.optJSONObject("streams")
             ?.optJSONObject("default")
-            ?.optString(REL_PTMD)
+            ?.optString(relPtmd)
             ?: return null
         val path = template.substringBefore("{playerId}").ifBlank { template }
         return getJson(if (path.startsWith("http")) path else "$baseUrl$path")
@@ -284,7 +286,7 @@ object ZdfMediathekProvider : Provider {
     override suspend fun getServers(id: String, videoType: Video.Type): List<Video.Server> {
         val ptmd = ptmdFor(id) ?: return emptyList()
         return streamsOf(ptmd)
-            .map { (label, uri) -> Video.Server(id = id, name = "ZDF $label", src = uri) }
+            .map { (label, uri) -> Video.Server(id = id, name = "$name $label", src = uri) }
             .distinctBy { it.src }
     }
 
@@ -298,3 +300,19 @@ object ZdfMediathekProvider : Provider {
         )
     }
 }
+
+object ZdfMediathekProvider : ZdfApiProvider(
+    name = "ZDF Mediathek",
+    logo = "https://www.zdf.de/favicon.ico",
+    baseUrl = "https://api.zdf.de",
+    homeUrl = "https://www.zdf.de/",
+    fallbackToken = "ahBaeMeekaiy5ohsai4bee4ki6Oopoi5quailieb",
+)
+
+object DreisatProvider : ZdfApiProvider(
+    name = "3sat Mediathek",
+    logo = "https://www.3sat.de/favicon.ico",
+    baseUrl = "https://api.3sat.de",
+    homeUrl = "https://www.3sat.de/",
+    fallbackToken = "22918a9c7a733c027addbcc7d065d4349d375825",
+)
