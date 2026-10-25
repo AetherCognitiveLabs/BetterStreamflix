@@ -16,6 +16,7 @@ import com.betterstreamflix.app.R
 import com.betterstreamflix.app.models.Manga
 import com.betterstreamflix.app.models.MangaChapter
 import com.betterstreamflix.app.providers.MangaProvider
+import com.betterstreamflix.app.utils.MangaProgressStore
 import com.betterstreamflix.app.utils.ThemeManager
 import com.betterstreamflix.app.utils.UserPreferences
 import com.bumptech.glide.Glide
@@ -48,6 +49,7 @@ class MangaChaptersActivity : AppCompatActivity() {
     private lateinit var provider: MangaProvider
     private var mangaId: String = ""
     private val adapter = ChapterAdapter()
+    private var progress: MangaProgressStore.Entry? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(ThemeManager.mobileThemeRes(UserPreferences.selectedTheme))
@@ -57,6 +59,7 @@ class MangaChaptersActivity : AppCompatActivity() {
         provider = MangaProvider.find(intent.getStringExtra(EXTRA_PROVIDER))
             ?: run { finish(); return }
         mangaId = intent.getStringExtra(EXTRA_MANGA_ID).orEmpty()
+        progress = MangaProgressStore.get(this, provider.name, mangaId)
 
         findViewById<TextView>(R.id.manga_detail_title).text =
             intent.getStringExtra(EXTRA_MANGA_TITLE).orEmpty()
@@ -100,8 +103,19 @@ class MangaChaptersActivity : AppCompatActivity() {
                 chapter.id,
                 chapterLabel(chapter),
                 adapter.items.map { it.id },
+                mangaId = mangaId,
+                mangaTitle = findViewById<TextView>(R.id.manga_detail_title).text
+                    ?.toString().orEmpty(),
+                mangaCover = intent.getStringExtra(EXTRA_MANGA_COVER),
             )
         )
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!::provider.isInitialized) return
+        progress = MangaProgressStore.get(this, provider.name, mangaId)
+        if (adapter.items.isNotEmpty()) adapter.notifyDataSetChanged()
     }
 
     private inner class ChapterAdapter :
@@ -129,6 +143,9 @@ class MangaChaptersActivity : AppCompatActivity() {
         override fun onBindViewHolder(holder: VH, position: Int) {
             val chapter = items[position]
             holder.label.text = chapterLabel(chapter)
+            val lastIdx = items.indexOfFirst { it.id == progress?.chapterId }
+            holder.label.alpha =
+                if (lastIdx >= 0 && position <= lastIdx) 0.55f else 1.0f
             holder.itemView.setOnClickListener { openChapter(chapter) }
             holder.itemView.isFocusable = true
             holder.itemView.isClickable = true

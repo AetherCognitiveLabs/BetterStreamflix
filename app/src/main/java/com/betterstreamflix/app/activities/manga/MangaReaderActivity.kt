@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.betterstreamflix.app.R
 import com.betterstreamflix.app.models.MangaPage
 import com.betterstreamflix.app.providers.MangaProvider
+import com.betterstreamflix.app.utils.MangaProgressStore
 import com.betterstreamflix.app.utils.ThemeManager
 import com.betterstreamflix.app.utils.UserPreferences
 import com.bumptech.glide.Glide
@@ -35,6 +36,9 @@ class MangaReaderActivity : AppCompatActivity() {
         const val EXTRA_CHAPTER_ID = "extra_chapter_id"
         const val EXTRA_CHAPTER_TITLE = "extra_chapter_title"
         const val EXTRA_CHAPTER_IDS = "extra_chapter_ids"
+        const val EXTRA_MANGA_ID = "extra_manga_id"
+        const val EXTRA_MANGA_TITLE = "extra_manga_title"
+        const val EXTRA_MANGA_COVER = "extra_manga_cover"
 
         fun intent(
             context: Context,
@@ -42,11 +46,17 @@ class MangaReaderActivity : AppCompatActivity() {
             chapterId: String,
             chapterTitle: String? = null,
             chapterIds: List<String> = emptyList(),
+            mangaId: String = "",
+            mangaTitle: String = "",
+            mangaCover: String? = null,
         ): Intent = Intent(context, MangaReaderActivity::class.java).apply {
             putExtra(EXTRA_PROVIDER, provider.name)
             putExtra(EXTRA_CHAPTER_ID, chapterId)
             putExtra(EXTRA_CHAPTER_TITLE, chapterTitle)
             putStringArrayListExtra(EXTRA_CHAPTER_IDS, ArrayList(chapterIds))
+            putExtra(EXTRA_MANGA_ID, mangaId)
+            putExtra(EXTRA_MANGA_TITLE, mangaTitle)
+            putExtra(EXTRA_MANGA_COVER, mangaCover)
         }
     }
 
@@ -60,6 +70,11 @@ class MangaReaderActivity : AppCompatActivity() {
     private var chapterIds: List<String> = emptyList()
     private var chapterId: String = ""
     private lateinit var provider: MangaProvider
+    private var mangaId: String = ""
+    private var mangaTitle: String = ""
+    private var mangaCover: String? = null
+    private var resumed = false
+    private var lastSavedPage = -1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(ThemeManager.mobileThemeRes(UserPreferences.selectedTheme))
@@ -70,6 +85,9 @@ class MangaReaderActivity : AppCompatActivity() {
             ?: run { finish(); return }
         chapterId = intent.getStringExtra(EXTRA_CHAPTER_ID).orEmpty()
         chapterIds = intent.getStringArrayListExtra(EXTRA_CHAPTER_IDS).orEmpty()
+        mangaId = intent.getStringExtra(EXTRA_MANGA_ID).orEmpty()
+        mangaTitle = intent.getStringExtra(EXTRA_MANGA_TITLE).orEmpty()
+        mangaCover = intent.getStringExtra(EXTRA_MANGA_COVER)
 
         recycler = findViewById(R.id.manga_pages)
         counter = findViewById(R.id.manga_page_counter)
@@ -89,6 +107,7 @@ class MangaReaderActivity : AppCompatActivity() {
                 val total = adapter.itemCount
                 if (total > 0 && first >= 0) {
                     counter.text = getString(R.string.manga_page_counter, first + 1, total)
+                    saveProgress(first)
                 }
             }
         })
@@ -99,6 +118,8 @@ class MangaReaderActivity : AppCompatActivity() {
             chapterId = target
             adapter.submit(emptyList())
             recycler.scrollToPosition(0)
+            lastSavedPage = -1
+            saveProgress(0)
             loadChapter()
         }
         btnPrev.setOnClickListener { nav(-1) }
@@ -122,12 +143,34 @@ class MangaReaderActivity : AppCompatActivity() {
                 val pages = provider.getPages(chapterId)
                 adapter.submit(pages)
                 counter.text = getString(R.string.manga_page_counter, 1, pages.size)
-                if (pages.isEmpty()) toast(R.string.manga_pages_empty)
+                if (pages.isEmpty()) {
+                    toast(R.string.manga_pages_empty)
+                } else if (!resumed) {
+                    resumed = true
+                    val saved = savedEntry()?.takeIf { it.chapterId == chapterId }
+                    if (saved != null && saved.pageIndex in 1 until pages.size) {
+                        recycler.scrollToPosition(saved.pageIndex)
+                        counter.text = getString(
+                            R.string.manga_page_counter, saved.pageIndex + 1, pages.size)
+                    }
+                }
             } catch (e: Exception) {
                 toast(R.string.manga_pages_error)
             }
             refreshNavButtons()
         }
+    }
+
+    private fun savedEntry(): MangaProgressStore.Entry? =
+        if (mangaId.isEmpty()) null else MangaProgressStore.get(this, provider.name, mangaId)
+
+    private fun saveProgress(pageIndex: Int) {
+        if (mangaId.isEmpty() || pageIndex == lastSavedPage) return
+        lastSavedPage = pageIndex
+        MangaProgressStore.save(
+            this, provider.name, mangaId, mangaTitle, mangaCover,
+            chapterId, titleView.text?.toString(), pageIndex, chapterIds,
+        )
     }
 
     private fun toast(res: Int) =

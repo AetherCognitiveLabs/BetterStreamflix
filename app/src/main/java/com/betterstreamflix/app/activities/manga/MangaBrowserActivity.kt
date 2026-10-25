@@ -17,6 +17,7 @@ import com.betterstreamflix.app.R
 import com.betterstreamflix.app.models.Manga
 import com.betterstreamflix.app.models.MangaCategory
 import com.betterstreamflix.app.providers.MangaProvider
+import com.betterstreamflix.app.utils.MangaProgressStore
 import com.betterstreamflix.app.utils.ThemeManager
 import com.betterstreamflix.app.utils.UserPreferences
 import com.bumptech.glide.Glide
@@ -37,6 +38,7 @@ class MangaBrowserActivity : AppCompatActivity() {
     private val provider: MangaProvider get() = MangaProvider.list.first()
     private val adapter = GridAdapter()
     private var categories: List<MangaCategory> = emptyList()
+    private var searched = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(ThemeManager.mobileThemeRes(UserPreferences.selectedTheme))
@@ -51,18 +53,38 @@ class MangaBrowserActivity : AppCompatActivity() {
 
         search.setOnEditorActionListener { v, _, _ ->
             val q = v.text.toString().trim()
-            if (q.isNotEmpty()) runSearch(q)
+            if (q.isNotEmpty()) {
+                searched = true
+                runSearch(q)
+            }
             true
         }
 
         lifecycleScope.launch {
             try {
                 categories = provider.getHome()
-                adapter.submit(categories.flatMap { it.list })
+                submitHome()
             } catch (e: Exception) {
                 adapter.submit(emptyList())
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!searched && categories.isNotEmpty()) submitHome()
+    }
+
+    private fun submitHome() {
+        val resume = MangaProgressStore.recent(this).map { entry ->
+            Manga(
+                id = entry.mangaId,
+                title = entry.title,
+                cover = entry.cover,
+                providerName = entry.provider,
+            )
+        }
+        adapter.submit(resume + categories.flatMap { it.list })
     }
 
     private fun spanCount(): Int {
@@ -82,7 +104,8 @@ class MangaBrowserActivity : AppCompatActivity() {
     }
 
     private fun openManga(manga: Manga) {
-        startActivity(MangaChaptersActivity.intent(this, provider, manga))
+        val target = MangaProvider.find(manga.providerName) ?: provider
+        startActivity(MangaChaptersActivity.intent(this, target, manga))
     }
 
     private inner class GridAdapter : RecyclerView.Adapter<GridAdapter.VH>() {
