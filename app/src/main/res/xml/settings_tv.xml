@@ -8,6 +8,12 @@
         android:summary="@string/settings_search_entry_summary"
         android:icon="@drawable/ic_search" />
 
+    <Preference
+        android:key="MANGA_OPEN"
+        android:title="@string/settings_manga_entry_title"
+        android:summary="@string/settings_manga_entry_summary"
+        app:iconSpaceReserved="true" />
+
     <PreferenceScreen
         android:key="screen_content"
         android:title="@string/settings_section_content_title"

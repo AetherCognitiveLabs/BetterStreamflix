@@ -9,6 +9,12 @@
         android:icon="@drawable/ic_search"
         app:iconSpaceReserved="true" />
 
+    <Preference
+        android:key="MANGA_OPEN"
+        android:title="@string/settings_manga_entry_title"
+        android:summary="@string/settings_manga_entry_summary"
+        app:iconSpaceReserved="true" />
+
     <PreferenceScreen
         android:key="screen_content"
         android:title="@string/settings_section_content_title"

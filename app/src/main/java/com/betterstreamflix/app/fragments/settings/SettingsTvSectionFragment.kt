@@ -52,6 +52,7 @@ import com.betterstreamflix.app.BuildConfig
 import com.betterstreamflix.app.R
 import android.app.Activity
 import com.betterstreamflix.app.activities.main.MainTvActivity
+import com.betterstreamflix.app.activities.manga.MangaBrowserActivity
 import com.betterstreamflix.app.activities.tools.QrScannerActivity
 import com.betterstreamflix.app.sync.CastRoomSettingsController
 import com.betterstreamflix.app.backup.BackupRestoreManager
@@ -425,6 +426,7 @@ class SettingsTvSectionFragment : LeanbackPreferenceFragmentCompat() {
         markModifiedRows()
         injectSectionResetPreference()
         bindSettingsBackupRows()
+        bindMangaEntry()
         applyScreenTitle()
         view?.post { listView?.requestFocus() }
     }
@@ -521,6 +523,13 @@ class SettingsTvSectionFragment : LeanbackPreferenceFragmentCompat() {
         }
         findPreference<Preference>("SETTINGS_BACKUP_IMPORT")?.setOnPreferenceClickListener {
             importSettingsLauncher.launch(arrayOf("application/json"))
+            true
+        }
+    }
+
+    private fun bindMangaEntry() {
+        findPreference<Preference>("MANGA_OPEN")?.setOnPreferenceClickListener {
+            startActivity(MangaBrowserActivity.intent(requireContext()))
             true
         }
     }

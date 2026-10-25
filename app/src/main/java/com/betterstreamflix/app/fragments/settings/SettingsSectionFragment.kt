@@ -38,6 +38,7 @@ import androidx.navigation.fragment.findNavController
 import com.betterstreamflix.app.BuildConfig
 import com.betterstreamflix.app.R
 import com.betterstreamflix.app.activities.main.MainMobileActivity
+import com.betterstreamflix.app.activities.manga.MangaBrowserActivity
 import com.betterstreamflix.app.activities.tools.QrScannerActivity
 import com.betterstreamflix.app.activities.tools.ProviderWatchlistScrapeActivity
 import com.betterstreamflix.app.sync.CastHandoffSettingsController
@@ -579,6 +580,13 @@ class SettingsSectionFragment : PreferenceFragmentCompat() {
         }
     }
 
+    private fun bindMangaEntry() {
+        findPreference<Preference>("MANGA_OPEN")?.setOnPreferenceClickListener {
+            startActivity(MangaBrowserActivity.intent(requireContext()))
+            true
+        }
+    }
+
     private fun collectPersistentKeys(group: PreferenceGroup): List<String> {
         val out = ArrayList<String>()
         val stack = ArrayDeque<PreferenceGroup>()
@@ -617,6 +625,7 @@ class SettingsSectionFragment : PreferenceFragmentCompat() {
         markModifiedRows()
         injectSectionResetPreference()
         bindSettingsBackupRows()
+        bindMangaEntry()
         applyScreenTitle()
         view?.let { root ->
             if (root.getTag(R.id.exp_enter_animated_tag) != true) {

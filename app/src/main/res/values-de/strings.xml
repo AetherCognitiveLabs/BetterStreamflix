@@ -2820,6 +2820,8 @@
     <string name="settings_backup_import_done">%1$d Einstellungen importiert</string>
     <!-- Manga -->
     <string name="manga_search_hint">Manga suchen…</string>
+    <string name="settings_manga_entry_title">Manga</string>
+    <string name="settings_manga_entry_summary">Manga, Manhwa und Manhua durchsuchen und lesen</string>
     <string name="manga_prev">◀ Zurück</string>
     <string name="manga_next">Weiter ▶</string>
     <string name="manga_page_counter">%1$d/%2$d</string>
