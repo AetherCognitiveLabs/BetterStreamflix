@@ -8,6 +8,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import okhttp3.Cookie
+import okhttp3.CookieJar
+import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.jsoup.Jsoup
@@ -51,11 +54,14 @@ class CloudflareDocumentFetch(
     @Volatile
     private var resolver: WebViewResolver? = null
 
+    private val cookieJar = WebViewCookieJar
+
     private val client: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
         .followRedirects(true)
         .followSslRedirects(true)
+        .cookieJar(cookieJar)
         .build()
 
     private fun getResolver(): WebViewResolver =
@@ -177,6 +183,36 @@ class CloudflareDocumentFetch(
             android.os.Handler(android.os.Looper.getMainLooper()).post {
                 runCatching { manager.flush() }
             }
+        }
+    }
+}
+
+/**
+ * Bridges Android WebView cookies (incl. cf_clearance) into OkHttp so requests
+ * after a WebView bypass pass Cloudflare without rendering again, and stores
+ * response cookies back for the WebView to pick up. Providers can attach this
+ * to their own clients so API/XHR calls share the cleared session.
+ */
+object WebViewCookieJar : CookieJar {
+    override fun loadForRequest(url: HttpUrl): List<Cookie> {
+        val manager = runCatching { CookieManager.getInstance() }.getOrNull()
+            ?: return emptyList()
+        val header = manager.getCookie(url.toString()) ?: return emptyList()
+        return header.split(';').mapNotNull { part ->
+            val pair = part.trim().split('=', limit = 2)
+            if (pair.size != 2 || pair[0].isBlank()) return@mapNotNull null
+            Cookie.Builder()
+                .name(pair[0].trim())
+                .value(pair[1].trim())
+                .domain(url.host)
+                .build()
+        }
+    }
+
+    override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) {
+        val manager = runCatching { CookieManager.getInstance() }.getOrNull() ?: return
+        cookies.forEach { cookie ->
+            runCatching { manager.setCookie(url.toString(), "${cookie.name}=${cookie.value}") }
         }
     }
 }

@@ -159,6 +159,8 @@ interface Provider {
             OnlyflixProvider to ProviderSupport(movies = true, tvShows = true),
             AkwamProvider to ProviderSupport(movies = true, tvShows = true),
             TopcinemaProvider to ProviderSupport(movies = true, tvShows = false),
+            Shahid4uProvider to ProviderSupport(movies = true, tvShows = true),
+            MovyProvider to ProviderSupport(movies = true, tvShows = true),
             FilmoProvider to ProviderSupport(movies = true, tvShows = false),
             NetPrimeProvider to ProviderSupport(movies = true, tvShows = true),
             VavooProvider("de") to ProviderSupport(movies = false, tvShows = true),
