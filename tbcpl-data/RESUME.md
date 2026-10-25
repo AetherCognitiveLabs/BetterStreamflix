@@ -358,3 +358,12 @@ New self-contained manga stack, separate from the video Provider registry:
   Pages via {dir}chapterfun.ashx?cid&page&key -> packed JS -> JsUnpacker
   -> d[0] relative suffix composed onto '//cdn...' base literal.
   Per-page request loop bounded by imagecount.
+
+## Manga batch 5
+
+- Reader: left/right tap zones scroll 75% viewport, Glide preload of
+  first 4 pages, view cache 4.
+- MadaraMangaProvider: mangaPath ctor arg; Toonily registered
+  (toonily.com uses /serie/{slug}, chapter-{n} pages confirmed).
+  Probed: aquamanga/harimanga/zinmanga CF-shells, nightcomic/
+  madarascans/mangaeffect dead.
