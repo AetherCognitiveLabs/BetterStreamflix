@@ -33,7 +33,7 @@ class StreamtapeExtractor : Extractor() {
         
         val baseUrl = scriptMatch.groupValues[1]
         val paramString = scriptMatch.groupValues[2]
-        val substringIndex = scriptMatch.groupValues[3].toInt() // 4
+        val substringIndex = scriptMatch.groupValues[3].toInt().coerceAtMost(paramString.length) // 4
         
         // Applica substring per ottenere i parametri corretti
         val cleanParams = paramString.substring(substringIndex)

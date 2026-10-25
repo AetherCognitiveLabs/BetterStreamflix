@@ -483,10 +483,10 @@ object AnimeWorldProvider : Provider, ProviderConfigUrl {
                     }
                 } ?: listOf(),
             // Not real seasons, just episode ranges
-            seasons = document.select("#animeId div.widget-body div.server[data-id=\"9\"] div.range span").map {
+            seasons = document.select("#animeId div.widget-body div.server[data-id=\"9\"] div.range span").mapIndexed { index, it ->
                 Season (
                     id = id + "/" + it.attr("data-range-id"),
-                    number = it.attr("data-range-id").toInt() + 1,
+                    number = it.attr("data-range-id").toIntOrNull()?.plus(1) ?: (index + 1),
                     title = "Episodi: " + it.text()
                 )
             }.ifEmpty {
