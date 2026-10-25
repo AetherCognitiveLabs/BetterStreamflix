@@ -237,7 +237,7 @@ class ProvidersMobileFragment : Fragment() {
             R.string.providers_choose_subtitle
         ) + " · " + resources.getQuantityString(
             R.plurals.providers_results_count, filtered.size, filtered.size,
-        )
+        ) + activeName?.let { " · $it" }.orEmpty()
         appAdapter.submitList(filtered.onEach {
             it.itemType = AppAdapter.Type.PROVIDER_MOBILE_ITEM
         })
