@@ -38,6 +38,12 @@ interface MangaProvider {
             MangaFreakProvider,
             FlameComicsProvider,
             WeebCentralProvider,
+            MadaraMangaProvider(
+                name = "ManhuaPlus",
+                baseUrl = "https://manhuaplus.com",
+                language = "en",
+                logo = "https://manhuaplus.com/wp-content/uploads/2017/10/logo-1-1.png",
+            ),
         )
 
         fun find(name: String?): MangaProvider? =
