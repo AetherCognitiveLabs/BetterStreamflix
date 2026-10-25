@@ -156,6 +156,7 @@ interface Provider {
             DreisatProvider to ProviderSupport(movies = true, tvShows = true),
             StreamcloudProvider to ProviderSupport(movies = true, tvShows = true),
             LookMovie2Provider to ProviderSupport(movies = true, tvShows = false),
+            OnlyflixProvider to ProviderSupport(movies = true, tvShows = true),
             FilmoProvider to ProviderSupport(movies = true, tvShows = false),
             NetPrimeProvider to ProviderSupport(movies = true, tvShows = true),
             VavooProvider("de") to ProviderSupport(movies = false, tvShows = true),
