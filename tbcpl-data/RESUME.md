@@ -242,3 +242,20 @@ mobile+TV reader UI, progress store — then the 40 manga sites.
 - **anime-sama.to**: 403. **tv5mondeplus.com**: 403. **arte.tv**: reachable,
   has public API (arte.tv/api/rproxy) — candidate for legal provider like
   ARD/ZDF.
+
+## FR batch 2 (2025-02)
+
+- **Vostfree (vostfree.ws) IMPLEMENTED**: DLE anime site, posts on
+  ipv4.vostfree.ws mirror. Episode servers sit in hidden #content_player_N
+  elements (sibnet videoid / uqload id / voe+vudeo embed URLs) — no AJAX.
+  All hosts map to existing extractors.
+- **Miaw (miaw.tv) IMPLEMENTED**: Next.js SSR. /api/search?q= -> JSON
+  {data.titles[{kind,slug,title,posterPath}]}. Players are SSR'd as
+  data-player-entry/data-player-label + vidzy.org embed URLs
+  (movie/{tmdb}/{lang}, serie/{tmdb}/{s}/{e}/{lang}) -> VidzyExtractor.
+- **ARTE (arte.tv) IMPLEMENTED**: official public API
+  (api.arte.tv/api/emac/v4/{lang}/web + player/v2/config/{lang}/{pid}),
+  direct HLS manifests, registered as de+fr instances.
+- sekai.one: auth-gated (login wall, /connexion) — deferred.
+- yablom.com -> dokimov.com: parked/under-construction — dead.
+- vostfree.ws search uses DLE index.php?do=search&story= endpoint.
