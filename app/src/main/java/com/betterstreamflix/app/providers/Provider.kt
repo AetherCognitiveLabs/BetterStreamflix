@@ -208,6 +208,7 @@ interface Provider {
             ArteDeProvider to ProviderSupport(movies = true, tvShows = true),
             ArteFrProvider to ProviderSupport(movies = true, tvShows = true),
             VostfreeProvider to ProviderSupport(movies = true, tvShows = true),
+            MiawProvider to ProviderSupport(movies = true, tvShows = true),
             FilmoProvider to ProviderSupport(movies = true, tvShows = false),
             NetPrimeProvider to ProviderSupport(movies = true, tvShows = true),
             VavooProvider("de") to ProviderSupport(movies = false, tvShows = true),
