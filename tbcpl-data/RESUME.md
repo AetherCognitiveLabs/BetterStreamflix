@@ -376,3 +376,5 @@ New self-contained manga stack, separate from the video Provider registry:
 - Dead: ww3.cuevana.pro, animeflv.net, repelis24.homes. CF: jkanime.net.
 - Manga favorites committed (MangaFavoritesStore + chapters star toggle
   + browser favorites shelf, deduped vs continue-reading).
+- DoramasFlix registered as CfGenericProvider es-instance: SSR cards
+  /doramas/{slug} + /capitulos/-SxE verified; player client-rendered.
