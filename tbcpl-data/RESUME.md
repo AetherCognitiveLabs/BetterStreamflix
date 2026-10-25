@@ -328,3 +328,13 @@ New self-contained manga stack, separate from the video Provider registry:
   open; chapters dim read rows; browser prepends continue-reading items.
 - Still open: Android compile check, more manga providers (MangaDex
   unreachable from probe network).
+
+## Manga providers batch 2
+
+- WeebCentralProvider (weebcentral.com, EN): SSR — home/search cards
+  a[href*='/series/{ulid}/{slug}'], /series/{ulid}/full-chapter-list htmx
+  endpoint ('Mission 140.5' -> 140.5f), /chapters/{ulid}/images
+  ?reading_style=long_strip -> scans-hot.planeptune.us CDN pngs, covers
+  derived from ULID (temp.compsci88.com/cover/normal/{ulid}.webp).
+  All verified live (159-chapter series OK).
+- No Android SDK on this machine -> compile verification still blocked.
