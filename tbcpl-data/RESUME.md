@@ -103,6 +103,25 @@ Realistic video providers: ~171.
 - Commit style: short imperative English, no prefixes, human-looking
 - Git identity: BetterStreamflix <333210020+BetterStreamflix@users.noreply.github.com>
 
+## EN batch — status
+- DONE: LookMovie2Provider (movies only) — committed
+  - SSR catalog /movies/view/{id}-{slug}; play page /movies/play/{id}-{slug}
+    embeds window['movie_storage'] {id_movie, hash, expires}
+  - GET /api/v1/security/movie-access?id_movie=X&hash=Y&expires=Z&step=1
+    → streams {quality: direct-m3u8} + subtitles[]
+  - hash rotates per page load → always replay play-page fetch first
+  - tvShows=false: episode hashes live in Vue state, not in static HTML
+- Reachable but NOT trivially scrapable (SPA shells or JS challenges):
+  - rivo.st — Next.js SSR catalog OK, playback via client API + layla.wtf embed script
+  - movy.sx — SSR catalog OK (TMDb ids), Play button → CF Turnstile interstitial
+    on r2.dev; streams need WebView-challenge solving (KinoGer-style)
+  - cinelite.xyz, meowtv.ru, flickystream.mov, atlantic.st, hollymoviehd.cc,
+    cinema.army — thin SPA shells (4-6KB), data via client XHR only
+  - onlyflix.to, streamingunity.fun — SSR-ish, not yet analyzed
+  - CF 403: nepu.cc, netplayz.top, cinemacity.cc
+- Playwright notes: streamkiste.bid fails SSL even in browser;
+  kinox.me redirects into a scam fake-news chain — avoid
+
 ## Manga phase (later)
 Full reader subsystem first: Manga/Chapter/Page models, MangaProvider iface,
 mobile+TV reader UI, progress store — then the 40 manga sites.
