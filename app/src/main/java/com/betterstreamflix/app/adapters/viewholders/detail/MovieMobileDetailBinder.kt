@@ -92,6 +92,7 @@ internal fun MovieViewHolder.bindMovieMobileDetail(binding: ContentMovieMobileBi
         visibility = if (ratingText.isNullOrBlank()) View.GONE else View.VISIBLE
     }
     binding.ivMovieRatingIcon.visibility = binding.tvMovieRating.visibility
+    binding.llMovieRatingPill.visibility = binding.tvMovieRating.visibility
     binding.tvMovieQuality.visibility = View.GONE
 
     binding.tvMovieReleased.apply {
