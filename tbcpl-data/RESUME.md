@@ -105,6 +105,16 @@ Realistic video providers: ~171.
 
 ## EN batch — status
 - DONE: LookMovie2Provider (movies only) — committed
+- DONE: OnlyflixProvider (movies+series) — committed
+  - WordPress site, cards = article.of-media-card (a.of-media-card__link
+    aria-label="Open {title}", data-of-lazy-poster / data-of-lazy-bg, data-kind)
+  - Detail: data-player-post-id / data-player-nonce / data-player-content-type
+  - Players: POST /wp-admin/admin-ajax.php
+    action=mcp_get_available_players&post_id=X&type={movie|episode|...}&nonce=Y
+    → data.players[] {name,url,quality,language} (embed URLs → Extractor.extract)
+  - Episodes: action=mcs_home_hero_tv_episodes&show_id=X&nonce=Y
+  - Search: /page/N/?s=Q ; archives /movies/page/N/, /series/page/N/
+- streamed.pk — unreachable (000), retest later
   - SSR catalog /movies/view/{id}-{slug}; play page /movies/play/{id}-{slug}
     embeds window['movie_storage'] {id_movie, hash, expires}
   - GET /api/v1/security/movie-access?id_movie=X&hash=Y&expires=Z&step=1
