@@ -13,22 +13,25 @@ import com.betterstreamflix.app.utils.NetworkClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Request
+import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * ARD Mediathek (German public broadcaster) — public page-gateway JSON API.
- * No scraping, no auth. Live channels (EVENT_LIVESTREAM) are skipped here; the
- * dedicated live providers cover them.
+ * Shared implementation for ARD page-gateway channels (public JSON API, no
+ * auth, no scraping). Each registry entry binds a channel ("ard",
+ * "sportschau", "daserste", ...). EVENT_LIVESTREAM assets are filtered out —
+ * the dedicated live providers cover live TV.
  */
-object ArdMediathekProvider : Provider {
+open class ArdGatewayProvider(
+    override val name: String,
+    override val logo: String,
+    private val channel: String,
+) : Provider {
 
-    override val name = "ARD Mediathek"
-    override val logo = "https://www.ardmediathek.de/favicon.ico"
     override val language = "de"
     override val baseUrl = "https://api.ardmediathek.de"
 
-    private const val GATEWAY = "https://api.ardmediathek.de/page-gateway"
-    private const val DEFAULT_CHANNEL = "ard"
+    private val gateway = "$baseUrl/page-gateway"
 
     private suspend fun getJson(url: String): JSONObject = withContext(Dispatchers.IO) {
         val request = Request.Builder().url(url).get().build()
@@ -75,6 +78,7 @@ object ArdMediathekProvider : Provider {
         }.ifBlank { t.optString("title") }
 
     private fun teaserToItem(t: JSONObject): AppAdapter.Item? {
+        if (t.optString("coreAssetType") == "EVENT_LIVESTREAM") return null
         val id = teaserId(t) ?: return null
         val target = teaserTarget(t) ?: return null
         // id must round-trip: item vs grouping pages resolve differently.
@@ -109,8 +113,24 @@ object ArdMediathekProvider : Provider {
         return out
     }
 
+    private fun itemsOf(arr: JSONArray?): List<AppAdapter.Item> {
+        val out = mutableListOf<AppAdapter.Item>()
+        if (arr == null) return out
+        for (i in 0 until arr.length()) {
+            arr.optJSONObject(i)?.let { teaserToItem(it) }?.let(out::add)
+        }
+        return out
+    }
+
+    private suspend fun searchPage(query: String, page: Int, perType: Int = 24): JSONObject = getJson(
+        "$gateway/pages/$channel/search" +
+            "?query=${java.net.URLEncoder.encode(query, "UTF-8")}" +
+            "&vodPageSize=$perType&showPageSize=$perType" +
+            "&vodPageNumber=$page&showPageNumber=$page",
+    )
+
     override suspend fun getHome(): List<Category> {
-        val root = getJson("$GATEWAY/pages/$DEFAULT_CHANNEL/home")
+        val root = getJson("$gateway/pages/$channel/home")
         val widgets = root.optJSONArray("widgets") ?: return emptyList()
         val categories = mutableListOf<Category>()
         for (i in 0 until widgets.length()) {
@@ -131,34 +151,28 @@ object ArdMediathekProvider : Provider {
 
     override suspend fun search(query: String, page: Int): List<AppAdapter.Item> {
         if (query.isBlank()) return emptyList()
-        val root = getJson(
-            "$GATEWAY/search-results" +
-                "?query=${java.net.URLEncoder.encode(query, "UTF-8")}" +
-                "&partner=$DEFAULT_CHANNEL&pageSize=24&pageNumber=$page",
-        )
-        return collectTeasers(root).mapNotNull(::teaserToItem)
+        val root = searchPage(query, page)
+        return itemsOf(root.optJSONArray("vodResults")) +
+            itemsOf(root.optJSONArray("showResults"))
     }
 
-    private suspend fun rubric(path: String): List<AppAdapter.Item> = runCatching {
-        collectTeasers(getJson("$GATEWAY/pages/$DEFAULT_CHANNEL/$path")).mapNotNull(::teaserToItem)
-    }.getOrDefault(emptyList())
-
+    /** Blank query returns the channel's whole catalog — used for the browse tabs. */
     override suspend fun getMovies(page: Int): List<Movie> =
-        rubric("filme").filterIsInstance<Movie>()
+        itemsOf(searchPage("", page).optJSONArray("vodResults")).filterIsInstance<Movie>()
 
     override suspend fun getTvShows(page: Int): List<TvShow> =
-        rubric("serien").filterIsInstance<TvShow>()
+        itemsOf(searchPage("", page).optJSONArray("showResults")).filterIsInstance<TvShow>()
 
     private fun splitKey(id: String): Pair<String, String> {
         val crid = id.substringBefore('|')
         val target = id.substringAfter('|', "")
-        return crid to target.ifBlank { "pages/$DEFAULT_CHANNEL/item/$crid" }
+        return crid to target.ifBlank { "pages/$channel/item/$crid" }
     }
 
     /** Fetch the page referenced by a model id (works for item + grouping keys). */
     private suspend fun pageFor(id: String): JSONObject {
         val (_, target) = splitKey(id)
-        return getJson("$GATEWAY/$target")
+        return getJson("$gateway/$target")
     }
 
     private fun mediaCollections(root: JSONObject): List<JSONObject> {
@@ -216,10 +230,9 @@ object ArdMediathekProvider : Provider {
     override suspend fun getMovie(id: String): Movie {
         val (crid, _) = splitKey(id)
         val page = pageFor(id)
-        val title = page.optString("title").ifBlank { crid }
         return Movie(
             id = id,
-            title = title,
+            title = page.optString("title").ifBlank { crid },
             overview = page.optString("synopsis").takeIf { it.isNotBlank() }
                 ?: page.optString("longSynopsis").takeIf { it.isNotBlank() },
             poster = imageOf(page),
@@ -281,7 +294,7 @@ object ArdMediathekProvider : Provider {
         val servers = mutableListOf<Video.Server>()
         mediaCollections(page).forEach { mc ->
             streamsOf(mc).forEach { (label, url) ->
-                servers.add(Video.Server(id = id, name = "ARD $label", src = url))
+                servers.add(Video.Server(id = id, name = "$name $label", src = url))
             }
         }
         return servers.distinctBy { it.src }
@@ -300,3 +313,15 @@ object ArdMediathekProvider : Provider {
         )
     }
 }
+
+object ArdMediathekProvider : ArdGatewayProvider(
+    name = "ARD Mediathek",
+    logo = "https://www.ardmediathek.de/favicon.ico",
+    channel = "ard",
+)
+
+object SportschauProvider : ArdGatewayProvider(
+    name = "Sportschau",
+    logo = "https://www.sportschau.de/favicon.ico",
+    channel = "sportschau",
+)
