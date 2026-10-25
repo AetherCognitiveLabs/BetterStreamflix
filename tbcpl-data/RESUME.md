@@ -350,3 +350,11 @@ New self-contained manga stack, separate from the video Provider registry:
   ?s=&post_type=wp-manga search). More Madara sites = 4-line registry
   entry once their baseUrl is confirmed live + same-theme.
   (mangaread.org bot-blocks curl; mgeko.cc empty; mangahere.cc != madara)
+
+## Manga batch 4
+
+- MangahereProvider (mangahere.cc, EN): manga-list-*-cover cards,
+  /search?title=, /manga/{slug}/ series, chapters /c{n}/1.html (+v{n}).
+  Pages via {dir}chapterfun.ashx?cid&page&key -> packed JS -> JsUnpacker
+  -> d[0] relative suffix composed onto '//cdn...' base literal.
+  Per-page request loop bounded by imagecount.
