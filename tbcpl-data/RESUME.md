@@ -169,3 +169,23 @@ Method: fetch /assets/index-*.js, grep for api hosts + fetch() template paths.
 ## Manga phase (later)
 Full reader subsystem first: Manga/Chapter/Page models, MangaProvider iface,
 mobile+TV reader UI, progress store — then the 40 manga sites.
+
+## Arabic region (2025)
+
+- **Akwam** (ak.sv -> akwam.ss): catalog `.entry-box` items at /movies, /series,
+  ?page=N paging, /search?q=. Detail pages expose /download/{fileId}/{contentId}/{slug}
+  links per quality (data-server/data-quality blocks); each download page links a
+  direct MP4 on downet.net -> playable without hoster extractors. Series episodes
+  listed under /series/{id}/{slug} as /episode/{id}/... links. IMPLEMENTED.
+- **TopCinema** (topcinema.film): WordPress theme movies2023. Movie posts at root
+  slugs, watch page at {post}/watch/ lists li.server--item[data-id][data-server]
+  with span label. POST {id, i} to wp-content/themes/movies2023/Ajaxat/Single/Server.php
+  returns iframe HTML (vidtube/streamwish/doodstream -> Extractor). Series /watch/
+  301s to dead topcinema.series domain -> movies only. IMPLEMENTED.
+- **Shahid4u** (shaiid4u.net -> shahidd4u.day): SSR catalog, detail pages use
+  signed /m/{hash} endpoints (data-player-url etc.) that expire immediately when
+  fetched without the site's JS signature - 404 "link expired". Needs JS
+  deobfuscation of the /m/ signing scheme. BLOCKED (not down).
+- **EgyBest** (egybest.la): renders behind Cloudflare (title present but CF
+  markers); needs WebView bypass + per-site stream analysis. BLOCKED.
+- **WeCima** (wecima.cx): 403. **Cartoony** (cartoony.net): CF markers, SSR title.
