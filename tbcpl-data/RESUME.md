@@ -1,0 +1,81 @@
+# TBCPL Provider Integration — Resume
+
+## Scope
+268 unique sites, 16 regions, from tbcpl-data/Region-Links/links.{REGION}.json
+Already covered by BetterStreamflix: 24. Gap: 244.
+Not implementable: 17 paid (DRM), 16 apps (APKs), 40 manga (needs reader subsystem).
+Realistic video providers: ~171.
+
+## Done (committed on main)
+- ArdMediathekProvider  — ArdGatewayProvider(channel="ard")      ✅ committed
+- SportschauProvider    — ArdGatewayProvider(channel="sportschau") ✅ committed
+- ZdfMediathekProvider  — ZdfApiProvider(api.zdf.de)             ✅ committed
+- DreisatProvider       — ZdfApiProvider(api.3sat.de)            ✅ committed
+
+## Verified API notes
+
+### ARD page-gateway (ArdGatewayProvider.kt)
+- Base: https://api.ardmediathek.de/page-gateway
+- Home:    GET /pages/{channel}/home           → widgets[] → teasers[]
+- Search:  GET /pages/{channel}/search?query=Q&vodPageSize=24&showPageSize=24&vodPageNumber=N&showPageNumber=N
+           → vodResults[] (EPISODE/SINGLE), showResults[] (SEASON_SERIES/INFINITE_SERIES)
+           Blank query = whole catalog (used for getMovies/getTvShows browse)
+- Detail:  follow teaser.links.target.href (pages/{ch}/item/{id} or pages/{ch}/grouping/{id})
+- Streams: doc → mediaCollection → streams[] → media[] → url (m3u8/mp4); subtitles[]
+- Images:  images.{aspect16x9|aspect16x7}.src with {width} placeholder
+- Skip coreAssetType == EVENT_LIVESTREAM (live providers cover those)
+- Working channels: ard, sportschau, daserste (daserste not yet registered)
+- Dead paths (404): pages/*/search-results, widgets/*/search, pages/*/suche,
+  pages/*/rubric/*, pages/*/rubrics/*, pages/*/editorial, pages/*/compilations
+
+### ZDF family (ZdfMediathekProvider.kt)
+- Base: https://api.zdf.de | https://api.3sat.de
+- Auth: header `Api-Auth: Bearer {token}` — token embedded in homepage HTML
+  as `apiToken\":\"{token}\"`; provider scrapes it lazily on 401/403
+  Fallback tokens: zdf ahBaeMeekaiy5ohsai4bee4ki6Oopoi5quailieb,
+                   3sat 22918a9c7a733c027addbcc7d065d4349d375825
+- Search:  GET /search/documents?q=Q&profile=default&itemCount=24&page=N
+           → http://zdf.de/rels/search/results[] → http://zdf.de/rels/target
+           target.contentType: episode|brand; target.canonical → doc id
+           Blank q = whole catalog
+- Detail:  GET /content/documents/{docId}.json?profile=default
+           docId e.g. page-video-ard-tatort-100, page-index-*, collection-index-*
+- Episodes: recursively walk brand doc JSON for contentType==episode / type==page-video
+- Streams: doc → mainVideoContent.{rel}/target.streams.default.{rel}/streams/ptmd-template
+           → GET /content/documents/vod-*.json?profile=tmd
+           → priorityList[].formitaeten[] type h264_aac_ts_http_m3u8_http (HLS)
+             | h264_aac_mp4_http_na_na (MP4) → qualities[].audio.tracks[].uri
+- Captions: ptmd.captions[] (ebu-tt / TTML, lang field)
+
+### Netzkino — DEFERRED (YouTube backend)
+- API live: https://api.netzkino.de.simplecache.net/capi-2.0a/
+- Index:    GET index.json?d=www → categories[] (id, slug, title, post_count)
+- Category: GET categories/{id}.json?d=www&count=30&page=N → posts[] (49 pages for action)
+- Search:   GET search?d=www&q=Q&count=N  (NO .json suffix!) → posts[]
+- Posts: custom_fields.{Streaming=['Channel/Slug'], featured_img_all, IMDb-Bewertung,
+          Jahr, FSK, Duration, ...}
+- BLOCKER: custom_fields.Streaming is a YouTube channel/video-slug ref
+  (e.g. Great_Movies_NK/Arizona_Kid), Youtube_Delivery_Id mostly empty.
+  App has no YouTube stream extraction (only WebView/intent trailer playback).
+  Revisit if a YouTube extractor/innertube resolver lands.
+
+## Remaining DE batch
+- StreamKiste  (scraper, streamkiste.tv / rotating domain — needs live probing)
+- Kinox/Kinoz  (scraper, kinox.to family — rotating domains, CF possible)
+- BurningSeries (scraper, bs.to — CF-protected, likely hard)
+- streamcloud  (scraper, streamcloud.eu — dead? probe)
+- VIPBox       (live sports embeds, vipbox.lc — embed resolver needed)
+
+## Provider conventions (repo)
+- object/class implementing Provider in app/providers/, registered in
+  Provider.kt `providers` map with ProviderSupport(movies=, tvShows=,)
+- NetworkClient.default.newCall(Request).execute().use{} for HTTP
+- JSONObject parsing, defensive opt*/takeIf — never crash on malformed data
+- Episode.tvShow + Season.tvShow back-refs must be set after building TvShow
+- id strings must round-trip through detail/servers/video calls
+- Commit style: short imperative English, no prefixes, human-looking
+- Git identity: BetterStreamflix <333210020+BetterStreamflix@users.noreply.github.com>
+
+## Manga phase (later)
+Full reader subsystem first: Manga/Chapter/Page models, MangaProvider iface,
+mobile+TV reader UI, progress store — then the 40 manga sites.
