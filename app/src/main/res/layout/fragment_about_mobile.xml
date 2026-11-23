@@ -154,6 +154,7 @@
                 android:textStyle="bold" />
 
             <LinearLayout
+                tools:ignore="UseCompoundDrawables"
                 android:id="@+id/btn_about_github"
                 style="@style/AboutLinkRow">
                 <ImageView
@@ -297,6 +298,7 @@
             </LinearLayout>
 
             <LinearLayout
+                tools:ignore="UseCompoundDrawables"
                 android:id="@+id/btn_about_telegram"
                 style="@style/AboutLinkRow">
                 <ImageView

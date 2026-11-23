@@ -448,6 +448,7 @@
         </LinearLayout>
 
         <LinearLayout
+            tools:ignore="UseCompoundDrawables"
             android:id="@+id/ll_tv_show_download_column"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -480,6 +481,7 @@
         </LinearLayout>
 
         <LinearLayout
+            tools:ignore="UseCompoundDrawables"
             android:id="@+id/ll_tv_show_watched_column"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -512,6 +514,7 @@
         </LinearLayout>
 
         <LinearLayout
+            tools:ignore="UseCompoundDrawables"
             android:id="@+id/ll_tv_show_share_column"
             android:layout_width="0dp"
             android:layout_height="wrap_content"

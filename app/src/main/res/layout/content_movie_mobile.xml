@@ -469,6 +469,7 @@
         </LinearLayout>
 
         <LinearLayout
+            tools:ignore="UseCompoundDrawables"
             android:id="@+id/ll_movie_download_column"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -501,6 +502,7 @@
         </LinearLayout>
 
         <LinearLayout
+            tools:ignore="UseCompoundDrawables"
             android:id="@+id/ll_movie_watched_column"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -533,6 +535,7 @@
         </LinearLayout>
 
         <LinearLayout
+            tools:ignore="UseCompoundDrawables"
             android:id="@+id/ll_movie_share_column"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
