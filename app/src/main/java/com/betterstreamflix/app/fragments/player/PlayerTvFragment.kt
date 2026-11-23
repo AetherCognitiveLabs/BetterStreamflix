@@ -399,9 +399,14 @@ class PlayerTvFragment : Fragment(),
     private var activeSkipOpportunity: SmartSkipIntro.Opportunity? = null
     private val smartMuteAdsWatchdog = SmartMuteAds.Watchdog()
 
-    private fun activePlayer(): Player =
-        if (isCasting || CastPlaybackHub.isCasting) castPlayer ?: CastPlaybackHub.playerOrNull() ?: player
-        else player
+    private fun activePlayer(): Player {
+        if (!isCasting && !CastPlaybackHub.isCasting) return player
+        // A stale casting flag must not route settings (subtitle/audio toggles)
+        // to a disconnected CastPlayer — that made them silent no-ops.
+        val remote = castPlayer?.takeIf { it.isCastSessionAvailable }
+            ?: CastPlaybackHub.playerOrNull()?.takeIf { it.isCastSessionAvailable }
+        return remote ?: player
+    }
     private val chooserReceiver =
         com.betterstreamflix.app.platform.playerbackend.ExternalStreamHandoff.chosenComponentReceiver()
 
