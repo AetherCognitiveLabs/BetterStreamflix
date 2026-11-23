@@ -25,6 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.Locale
 
 /**
  * Binds Offline Studio Care + Controls panels and the status rail on Downloads
@@ -430,7 +431,7 @@ class OfflineStudioController(
 
     private fun formatMinute(minuteOfDay: Int): String {
         val m = minuteOfDay.coerceIn(0, 24 * 60 - 1)
-        return String.format("%02d:%02d", m / 60, m % 60)
+        return String.format(Locale.US, "%02d:%02d", m / 60, m % 60)
     }
 
     private fun sharePackChooser() {

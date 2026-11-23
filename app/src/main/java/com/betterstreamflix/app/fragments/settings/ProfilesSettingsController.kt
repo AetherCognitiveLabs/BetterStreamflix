@@ -12,6 +12,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.isEmpty
 import androidx.core.view.isNotEmpty
@@ -311,7 +312,7 @@ object ProfilesSettingsController {
         findPreference("PROFILE_AVATAR")?.apply {
             val key = profile?.avatarKey ?: ProfileManager.avatarKeys.first()
             summary = context.getString(ProfileAvatarStyle.avatarFor(key).titleRes)
-            val preview = context.getDrawable(R.drawable.bg_profile_avatar_preview)?.mutate()
+            val preview = AppCompatResources.getDrawable(context, R.drawable.bg_profile_avatar_preview)?.mutate()
             if (preview != null) {
                 DrawableCompat.setTint(preview, ProfileAvatarStyle.colorFor(key))
                 icon = preview
@@ -678,7 +679,7 @@ object ProfilesSettingsController {
                     isFocusable = true
                     isClickable = true
                     contentDescription = context.getString(palette.titleRes)
-                    foreground = context.getDrawable(R.drawable.bg_profile_avatar_select_ring)
+                    foreground = AppCompatResources.getDrawable(context, R.drawable.bg_profile_avatar_select_ring)
                     with(ExpPressEffects) { applyExpPress() }
                     setOnClickListener {
                         ExpMotion.hapticTap(it)

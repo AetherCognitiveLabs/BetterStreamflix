@@ -847,11 +847,7 @@ class MainMobileActivity : FragmentActivity() {
     }
 
     private fun closeTask() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            finishAndRemoveTask()
-        } else {
-            finishAffinity()
-        }
+        finishAndRemoveTask()
     }
 
     private suspend fun requestResolverPayload(wsUrl: String, token: String): ResolverPayload? =

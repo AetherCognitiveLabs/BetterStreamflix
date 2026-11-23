@@ -1263,7 +1263,6 @@
     <string name="people_filmography_empty">No hay filmografía disponible</string>
     <string name="people_filmography_label">Filmografía</string>
     <string name="people_known_for">Conocido por</string>
-    <string name="people_meta_dot">·</string>
     <string name="home_swiper_eyebrow">Tendencias</string>
     <string name="home_brand_featured">Destacado</string>
     <string name="home_series_fast_forward_chip">Nuevo desde la última visita</string>
@@ -2757,10 +2756,12 @@
     <plurals name="cloud_sync_progress_applying_cloud">
         <item quantity="one">Aplicando %d elemento de la nube…</item>
         <item quantity="other">Aplicando %d elementos de la nube…</item>
+        <item quantity="many">Aplicando %d elementos de la nube…</item>
     </plurals>
     <plurals name="offline_expiry_nudge_body">
         <item quantity="one">%d descarga no se ha abierto en 30 días. ¿Mantenerla o liberar el espacio?</item>
         <item quantity="other">%d descargas no se han abierto en 30 días. ¿Mantenerlas o liberar el espacio?</item>
+        <item quantity="many">%d descargas no se han abierto en 30 días. ¿Mantenerlas o liberar el espacio?</item>
     </plurals>
     <string name="settings_fanart_api_key">Clave de API de Fanart.tv</string>
     <string name="settings_fanart_api_key_summary">Clave personal para la fuente de ilustraciones Fanart.tv: habilita un segundo proveedor de logotipos de títulos</string>

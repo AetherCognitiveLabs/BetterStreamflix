@@ -62,20 +62,11 @@ object DownloadConnectivityMonitor {
 
     fun isMetered(context: Context): Boolean {
         val cm = context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            cm.isActiveNetworkMetered
-        } else {
-            @Suppress("DEPRECATION")
-            cm.activeNetworkInfo?.type == ConnectivityManager.TYPE_MOBILE
-        }
+        return cm.isActiveNetworkMetered
     }
 
     private fun refresh(cm: ConnectivityManager) {
-        val network = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            cm.activeNetwork
-        } else {
-            null
-        }
+        val network = cm.activeNetwork
         val caps = network?.let { cm.getNetworkCapabilities(it) }
         val validated = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
             || caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
@@ -86,11 +77,7 @@ object DownloadConnectivityMonitor {
             caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> DownloadNetworkType.CELLULAR
             else -> DownloadNetworkType.OTHER
         }
-        val metered = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            cm.isActiveNetworkMetered
-        } else {
-            type == DownloadNetworkType.CELLULAR
-        }
+        val metered = cm.isActiveNetworkMetered
         _status.value = Status(type = type, validated = validated, isMetered = metered)
     }
 

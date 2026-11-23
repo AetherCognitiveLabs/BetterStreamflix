@@ -7,6 +7,7 @@ import com.betterstreamflix.app.R
 import com.betterstreamflix.app.profiles.ProfileManager
 import com.betterstreamflix.app.utils.UserPreferences
 import java.io.File
+import java.util.Locale
 
 object DownloadStorage {
     private const val DIR_NAME = "downloads"
@@ -309,17 +310,17 @@ object DownloadStorage {
             bytes >= gb -> {
                 val value = bytes / gb
                 context?.getString(R.string.download_size_gb, value)
-                    ?: String.format("%.1f GB", value)
+                    ?: String.format(Locale.US, "%.1f GB", value)
             }
             bytes >= mb -> {
                 val value = bytes / mb
                 context?.getString(R.string.download_size_mb, value)
-                    ?: String.format("%.0f MB", value)
+                    ?: String.format(Locale.US, "%.0f MB", value)
             }
             bytes >= kb -> {
                 val value = bytes / kb
                 context?.getString(R.string.download_size_kb, value)
-                    ?: String.format("%.0f KB", value)
+                    ?: String.format(Locale.US, "%.0f KB", value)
             }
             else -> context?.getString(R.string.download_size_b, bytes) ?: "$bytes B"
         }

@@ -53,6 +53,7 @@
                     android:focusable="true"
                     android:fontFamily="@font/manrope"
                     android:paddingStart="8dp"
+            android:paddingEnd="8dp"
                     android:paddingBottom="4dp"
                     android:textColor="#FFFFFF"
                     android:textSize="13sp"

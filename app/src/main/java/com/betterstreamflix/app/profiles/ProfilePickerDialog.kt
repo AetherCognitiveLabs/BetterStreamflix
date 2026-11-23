@@ -22,6 +22,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.isEmpty
 import androidx.core.view.isNotEmpty
@@ -1332,7 +1333,7 @@ class ProfilePickerDialog : DialogFragment() {
                     isFocusable = true
                     isClickable = true
                     contentDescription = context.getString(palette.titleRes)
-                    foreground = context.getDrawable(R.drawable.bg_profile_avatar_select_ring)
+                    foreground = AppCompatResources.getDrawable(context, R.drawable.bg_profile_avatar_select_ring)
                     with(com.betterstreamflix.app.utils.ExpPressEffects) { applyExpPress() }
                     setOnClickListener {
                         ExpMotion.hapticTap(it)

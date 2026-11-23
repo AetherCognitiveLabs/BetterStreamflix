@@ -11,6 +11,7 @@ import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.rpc
 import java.time.Instant
+import java.util.Locale
 import java.time.temporal.ChronoUnit
 
 object CastHandoffRepository {
@@ -252,9 +253,9 @@ object CastHandoffRepository {
         val m = (totalSec % 3600) / 60
         val s = totalSec % 60
         return if (h > 0) {
-            String.format("%d:%02d:%02d", h, m, s)
+            String.format(Locale.US, "%d:%02d:%02d", h, m, s)
         } else {
-            String.format("%d:%02d", m, s)
+            String.format(Locale.US, "%d:%02d", m, s)
         }
     }
 

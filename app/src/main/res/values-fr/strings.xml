@@ -1263,7 +1263,6 @@
     <string name="people_filmography_empty">Aucune filmographie disponible</string>
     <string name="people_filmography_label">Filmographie</string>
     <string name="people_known_for">Connu pour</string>
-    <string name="people_meta_dot">·</string>
     <string name="home_swiper_eyebrow">Tendances</string>
     <string name="home_brand_featured">À la une</string>
     <string name="home_series_fast_forward_chip">Nouveau depuis la dernière visite</string>
@@ -2757,10 +2756,12 @@
     <plurals name="cloud_sync_progress_applying_cloud">
         <item quantity="one">Application de %d élément cloud…</item>
         <item quantity="other">Application de %d éléments cloud…</item>
+        <item quantity="many">Application de %d éléments cloud…</item>
     </plurals>
     <plurals name="offline_expiry_nudge_body">
         <item quantity="one">%d téléchargement n\'a pas été ouvert depuis 30 jours. Le garder ou libérer l\'espace ?</item>
         <item quantity="other">%d téléchargements n\'ont pas été ouverts depuis 30 jours. Les garder ou libérer l\'espace ?</item>
+        <item quantity="many">%d téléchargements n\'ont pas été ouverts depuis 30 jours. Les garder ou libérer l\'espace ?</item>
     </plurals>
     <string name="settings_fanart_api_key">Clé API Fanart.tv</string>
     <string name="settings_fanart_api_key_summary">Clé personnelle pour la source d\'images Fanart.tv — active un second fournisseur de logos de titres</string>

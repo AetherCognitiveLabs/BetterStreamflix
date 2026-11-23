@@ -432,30 +432,26 @@ object ExternalDownloadHandoff {
         val title = activity.getString(R.string.external_download_with_title)
         return try {
             if (send.resolveActivity(activity.packageManager) != null) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
-                    val receiver = Intent(ACTION_DOWNLOADER_CHOSEN).apply {
-                        setPackage(activity.packageName)
-                    }
-                    // FLAG_MUTABLE is required so the system can fill EXTRA_CHOSEN_COMPONENT.
-                    // Do not use MUTABLE for unrelated download PendingIntents.
-                    val pendingFlags = PendingIntent.FLAG_UPDATE_CURRENT or
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                            PendingIntent.FLAG_MUTABLE
-                        } else {
-                            0
-                        }
-                    val pending = PendingIntent.getBroadcast(
-                        activity,
-                        request.url.hashCode(),
-                        receiver,
-                        pendingFlags,
-                    )
-                    activity.startActivity(
-                        Intent.createChooser(send, title, pending.intentSender),
-                    )
-                } else {
-                    activity.startActivity(Intent.createChooser(send, title))
+                val receiver = Intent(ACTION_DOWNLOADER_CHOSEN).apply {
+                    setPackage(activity.packageName)
                 }
+                // FLAG_MUTABLE is required so the system can fill EXTRA_CHOSEN_COMPONENT.
+                // Do not use MUTABLE for unrelated download PendingIntents.
+                val pendingFlags = PendingIntent.FLAG_UPDATE_CURRENT or
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        PendingIntent.FLAG_MUTABLE
+                    } else {
+                        0
+                    }
+                val pending = PendingIntent.getBroadcast(
+                    activity,
+                    request.url.hashCode(),
+                    receiver,
+                    pendingFlags,
+                )
+                activity.startActivity(
+                    Intent.createChooser(send, title, pending.intentSender),
+                )
                 HandoffResult.ChooserShown
             } else {
                 ExpDialogChrome.notify(

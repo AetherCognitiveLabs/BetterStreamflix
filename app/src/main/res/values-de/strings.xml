@@ -2593,7 +2593,6 @@
     <string name="theme_dark">Dunkel</string>
     <string name="profile_default">Standard</string>
     <string name="people_known_for">Bekannt für</string>
-    <string name="people_meta_dot">·</string>
     <string name="settings_download_storage_folder_unavailable">Dieses Gerät hat keine Ordnerauswahl. Wähle einen anderen Download-Speicherort.</string>
     <string name="player_stream_fail_action_open_vpn_settings">VPN-Einstellungen öffnen</string>
     <string name="player_cast_queue_badge_cd">Optionen der Cast-Warteschlange</string>

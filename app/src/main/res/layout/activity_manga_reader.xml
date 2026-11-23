@@ -27,6 +27,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:paddingStart="8dp"
+            android:paddingEnd="8dp"
             android:textColor="@color/white"
             android:textSize="15sp" />
 

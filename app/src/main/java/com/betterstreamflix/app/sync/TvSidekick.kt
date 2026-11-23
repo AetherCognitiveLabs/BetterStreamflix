@@ -1,9 +1,12 @@
 package com.betterstreamflix.app.sync
 
+import java.util.Locale
+
 /**
  * TV Sidekick Phone — phone is scrubber / keyboard / party-chat; TV stays the screen.
  * Builds on Cast Room transport (token RPCs, no stream relay).
  */
+
 object TvSidekick {
 
     const val SEEK_STEP_SHORT_MS: Long = 10_000L
@@ -64,9 +67,9 @@ object TvSidekick {
         val m = (totalSec % 3600) / 60
         val s = totalSec % 60
         return if (h > 0) {
-            String.format("%d:%02d:%02d", h, m, s)
+            String.format(Locale.US, "%d:%02d:%02d", h, m, s)
         } else {
-            String.format("%d:%02d", m, s)
+            String.format(Locale.US, "%d:%02d", m, s)
         }
     }
 

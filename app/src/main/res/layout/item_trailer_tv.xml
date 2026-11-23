@@ -6,7 +6,8 @@
     android:layout_height="wrap_content"
     android:focusable="true"
     android:focusableInTouchMode="true"
-    android:paddingEnd="8dp">
+    android:paddingEnd="8dp"
+            android:paddingStart="8dp">
 
     <FrameLayout
         android:id="@+id/fl_trailer_thumb"

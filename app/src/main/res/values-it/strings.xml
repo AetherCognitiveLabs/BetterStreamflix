@@ -1293,7 +1293,6 @@
     <string name="people_filmography_empty">Nessuna filmografia disponibile</string>
     <string name="people_filmography_label">Filmografia</string>
     <string name="people_known_for">Conosciuto per</string>
-    <string name="people_meta_dot">·</string>
     <string name="home_swiper_eyebrow">Di tendenza</string>
     <string name="home_brand_featured">In evidenza</string>
     <string name="home_series_fast_forward_chip">Novità dall\'ultima visita</string>
@@ -2754,10 +2753,12 @@
     <plurals name="cloud_sync_progress_applying_cloud">
         <item quantity="one">Applicazione di %d elemento cloud…</item>
         <item quantity="other">Applicazione di %d elementi cloud…</item>
+        <item quantity="many">Applicazione di %d elementi cloud…</item>
     </plurals>
     <plurals name="offline_expiry_nudge_body">
         <item quantity="one">%d download non è stato aperto da 30 giorni. Mantenerlo o liberare lo spazio?</item>
         <item quantity="other">%d download non sono stati aperti da 30 giorni. Mantenerli o liberare lo spazio?</item>
+        <item quantity="many">%d download non sono stati aperti da 30 giorni. Mantenerli o liberare lo spazio?</item>
     </plurals>
     <string name="settings_fanart_api_key">Chiave API Fanart.tv</string>
     <string name="settings_fanart_api_key_summary">Chiave personale per la sorgente artwork Fanart.tv: sblocca un secondo provider per i loghi dei titoli</string>

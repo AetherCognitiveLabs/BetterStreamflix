@@ -80,6 +80,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:paddingStart="12dp"
+            android:paddingEnd="12dp"
         android:paddingTop="6dp"
         android:textColor="#E6FFFFFF"
         android:textSize="13sp"

@@ -119,12 +119,11 @@ object DeviceCapabilities {
     }
 
     fun isAnimatorDurationScaleOff(context: Context): Boolean =
-        Build.VERSION.SDK_INT >= 17 &&
-            android.provider.Settings.Global.getFloat(
-                context.contentResolver,
-                android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
-                1f,
-            ) == 0f
+        android.provider.Settings.Global.getFloat(
+            context.contentResolver,
+            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f,
+        ) == 0f
 
     /**
      * Soften home motion (ken-burns, swiper progress, focus zoom) on Stick Energy /
