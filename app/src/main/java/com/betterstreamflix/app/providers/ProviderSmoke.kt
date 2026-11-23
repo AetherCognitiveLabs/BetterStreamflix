@@ -2,6 +2,7 @@ package com.betterstreamflix.app.providers
 
 import android.util.Log
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.job
 import kotlinx.coroutines.withTimeout
 import java.util.concurrent.ConcurrentHashMap

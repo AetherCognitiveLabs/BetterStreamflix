@@ -128,10 +128,9 @@ object LookMovie2Provider : Provider {
         val playHtml = withContext(Dispatchers.IO) {
             NetworkClient.default.newCall(request(playUrl, referer = detailUrl))
                 .execute().use { response ->
-                    if (!response.isSuccessful) return Resolved(emptyMap(), emptyList())
-                    response.body?.string().orEmpty()
+                    if (response.isSuccessful) response.body?.string().orEmpty() else null
                 }
-        }
+        } ?: return Resolved(emptyMap(), emptyList())
         val storage = storageRegex.find(playHtml)?.groupValues?.get(1) ?: return Resolved(emptyMap(), emptyList())
         val idMovie = idRegex.find(storage)?.groupValues?.get(1) ?: return Resolved(emptyMap(), emptyList())
         val hash = hashRegex.find(storage)?.groupValues?.get(1) ?: return Resolved(emptyMap(), emptyList())
@@ -140,10 +139,9 @@ object LookMovie2Provider : Provider {
             "?id_movie=$idMovie&hash=$hash&expires=$expires&step=1"
         val root = withContext(Dispatchers.IO) {
             NetworkClient.default.newCall(request(api, referer = playUrl)).execute().use { response ->
-                if (!response.isSuccessful) return Resolved(emptyMap(), emptyList())
-                JSONObject(response.body?.string().orEmpty())
+                if (response.isSuccessful) JSONObject(response.body?.string().orEmpty()) else null
             }
-        }
+        } ?: return Resolved(emptyMap(), emptyList())
         if (!root.optBoolean("success")) return Resolved(emptyMap(), emptyList())
         val streams = mutableMapOf<String, String>()
         root.optJSONObject("streams")?.let { obj ->

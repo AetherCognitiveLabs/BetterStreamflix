@@ -200,7 +200,7 @@ object VostfreeProvider : Provider {
     override suspend fun getVideo(server: Video.Server): Video {
         val parts = server.id.split('|')
         val url = server.src.takeIf { it.isNotBlank() }
-            ?: if (parts.size == 3) serverUrl(parts[1], parts[2]) else null
+            ?: (if (parts.size == 3) serverUrl(parts[1], parts[2]) else null)
             ?: error("$name: bad server id")
         return runCatching { Extractor.extract(url, server) }
             .getOrElse { error("$name: no extractor for $url") }

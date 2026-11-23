@@ -1411,17 +1411,6 @@ class CategoryViewHolder(
 
         binding.ivSwiperRatingIcon.visibility = binding.tvSwiperRating.visibility
 
-        val meta = listOfNotNull(
-            binding.tvSwiperReleased.text?.toString()?.takeIf { it.isNotBlank() },
-            binding.tvSwiperRating.text?.toString()?.takeIf { it.isNotBlank() },
-            binding.tvSwiperQuality.text?.toString()?.takeIf { it.isNotBlank() },
-        ).joinToString("  ·  ")
-        binding.tvSwiperMeta.apply {
-            text = meta
-            visibility = if (meta.isEmpty()) View.GONE else View.VISIBLE
-        }
-        binding.llSwiperMeta.visibility = binding.tvSwiperMeta.visibility
-
         binding.tvSwiperOverview.apply {
             text = when (selected) {
                 is Movie -> selected.overview

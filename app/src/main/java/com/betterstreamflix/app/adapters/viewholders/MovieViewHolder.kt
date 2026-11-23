@@ -859,8 +859,21 @@ class MovieViewHolder(
         binding.tvSwiperQuality.visibility = View.GONE
         binding.tvSwiperReleased.visibility = View.GONE
         binding.tvSwiperRating.visibility = View.GONE
-        binding.ivSwiperRatingIcon.visibility = View.GONE
         binding.pbSwiperProgress.visibility = View.GONE
+
+        val ratingText = DetailRating.format(movie.rating)
+        val swiperMeta = listOfNotNull(
+            movie.released?.format("yyyy"),
+            ratingText,
+            movie.quality?.takeIf { it.isNotBlank() },
+        ).joinToString("  ·  ")
+        binding.tvSwiperMeta.apply {
+            text = swiperMeta
+            visibility = if (swiperMeta.isEmpty()) View.GONE else View.VISIBLE
+        }
+        binding.llSwiperMeta.visibility = binding.tvSwiperMeta.visibility
+        binding.ivSwiperRatingIcon.visibility =
+            if (ratingText.isNullOrEmpty()) View.GONE else View.VISIBLE
 
         binding.tvSwiperGenres.apply {
             val genres = FeaturedHeroController.genresLine(movie)
