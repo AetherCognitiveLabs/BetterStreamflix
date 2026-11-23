@@ -71,4 +71,12 @@
     <!-- Only the bundled cronet .so lacks 16KB alignment; we cannot
          repackage the upstream artifact. -->
     <issue id="Aligned16KB" severity="ignore"/>
+
+    <!-- Cleartext is required: provider resolvers return plain-HTTP HLS
+         endpoints (e.g. vavoo/geil edge servers). -->
+    <issue id="InsecureBaseConfiguration" severity="ignore"/>
+
+    <!-- Labelled via android:labelFor on the adjacent TextView; lint
+         misses the reference. -->
+    <issue id="LabelFor" severity="ignore"/>
 </lint>

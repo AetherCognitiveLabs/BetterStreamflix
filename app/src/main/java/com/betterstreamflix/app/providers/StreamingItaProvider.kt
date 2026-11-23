@@ -103,79 +103,79 @@ object StreamingItaProvider : Provider, ProviderConfigUrl {
         return try {
             val document = service.getPage(baseUrl)
 
-			// Top slider
-			val sliderItems = coroutineScope {
-				document.select("#slider-movies-tvshows article.item").map { el ->
-					async {
-						val href = el.selectFirst(".image a")?.attr("href").orEmpty()
-						val img = el.selectFirst(".image img")?.attr("src")
-						val title = el.selectFirst(".data h3.title, .data h3 a, h3.title")?.text()
-							?: el.selectFirst("img")?.attr("alt") ?: ""
+            // Top slider
+            val sliderItems = coroutineScope {
+                document.select("#slider-movies-tvshows article.item").map { el ->
+                    async {
+                        val href = el.selectFirst(".image a")?.attr("href").orEmpty()
+                        val img = el.selectFirst(".image img")?.attr("src")
+                        val title = el.selectFirst(".data h3.title, .data h3 a, h3.title")?.text()
+                            ?: el.selectFirst("img")?.attr("alt") ?: ""
 
-						// Home slider: no per-item TMDb rating fetch (N+1 hotspot).
-						when {
-							href.contains("/film/") -> Movie(id = href, title = title, poster = img, banner = img)
-							href.contains("/tv/") -> TvShow(id = href, title = title, poster = img, banner = img)
-							else -> null
-						}
-					}
-				}.awaitAll().filterNotNull()
-			}
+                        // Home slider: no per-item TMDb rating fetch (N+1 hotspot).
+                        when {
+                            href.contains("/film/") -> Movie(id = href, title = title, poster = img, banner = img)
+                            href.contains("/tv/") -> TvShow(id = href, title = title, poster = img, banner = img)
+                            else -> null
+                        }
+                    }
+                }.awaitAll().filterNotNull()
+            }
 
-			val categories = mutableListOf<Category>()
-			if (sliderItems.isNotEmpty()) categories.add(Category(name = Category.FEATURED, list = sliderItems))
+            val categories = mutableListOf<Category>()
+            if (sliderItems.isNotEmpty()) categories.add(Category(name = Category.FEATURED, list = sliderItems))
 
-			val contentRoot = document.selectFirst("div.content.full_width_layout.normal") ?: document
-			contentRoot.select("h2").forEach { headerEl ->
-				val categoryName = headerEl.text().trim()
-				val headerBlock = headerEl.parent() ?: headerEl
-				var container = headerBlock.nextElementSibling()
-				while (container != null && !(container.hasClass("items") || container.id() == "featured-titles" || container.id() == "dt-movies" || container.id() == "dt-tvshows")) {
-					container = container.nextElementSibling()
-				}
-				if (container != null) {
-					val items = container.select("article.item").mapNotNull { el ->
-						val href = el.selectFirst("a")?.attr("href").orEmpty()
-						if (href.isBlank()) return@mapNotNull null
-						val img = el.selectFirst(".poster img, .image img, img")?.attr("src")
-						val title = el.selectFirst(".data h3 a, .data h3, h3 a, h3.title")?.text()
-							?: el.selectFirst("img")?.attr("alt") ?: ""
-						when {
-							href.contains("/tv/") -> TvShow(id = href, title = title, poster = img)
-							href.contains("/film/") -> Movie(id = href, title = title, poster = img)
-							else -> null
-						}
-					}
-					if (items.isNotEmpty()) {
-						categories.add(Category(name = categoryName, list = items))
-					}
-				}
-			}
+            val contentRoot = document.selectFirst("div.content.full_width_layout.normal") ?: document
+            contentRoot.select("h2").forEach { headerEl ->
+                val categoryName = headerEl.text().trim()
+                val headerBlock = headerEl.parent() ?: headerEl
+                var container = headerBlock.nextElementSibling()
+                while (container != null && !(container.hasClass("items") || container.id() == "featured-titles" || container.id() == "dt-movies" || container.id() == "dt-tvshows")) {
+                    container = container.nextElementSibling()
+                }
+                if (container != null) {
+                    val items = container.select("article.item").mapNotNull { el ->
+                        val href = el.selectFirst("a")?.attr("href").orEmpty()
+                        if (href.isBlank()) return@mapNotNull null
+                        val img = el.selectFirst(".poster img, .image img, img")?.attr("src")
+                        val title = el.selectFirst(".data h3 a, .data h3, h3 a, h3.title")?.text()
+                            ?: el.selectFirst("img")?.attr("alt") ?: ""
+                        when {
+                            href.contains("/tv/") -> TvShow(id = href, title = title, poster = img)
+                            href.contains("/film/") -> Movie(id = href, title = title, poster = img)
+                            else -> null
+                        }
+                    }
+                    if (items.isNotEmpty()) {
+                        categories.add(Category(name = categoryName, list = items))
+                    }
+                }
+            }
 
-			if (categories.isEmpty()) {
-				// Homepage layout changed (no #slider-movies-tvshows / h2 sections found).
-				// Fall back to any article.item card on the page so home isn't empty.
-				val fallback = document.select("article.item").mapNotNull { el ->
-					val href = el.selectFirst("a")?.attr("href").orEmpty()
-					if (href.isBlank()) return@mapNotNull null
-					val img = el.selectFirst(".poster img, .image img, img")?.attr("src")
-					val title = el.selectFirst(".data h3 a, .data h3, h3 a, h3.title")?.text()
-						?: el.selectFirst("img")?.attr("alt") ?: ""
-					when {
-						href.contains("/tv/") -> TvShow(id = href, title = title, poster = img)
-						href.contains("/film/") -> Movie(id = href, title = title, poster = img)
-						else -> null
-					}
-				}
-				if (fallback.isNotEmpty()) {
-					Log.w(TAG, "getHome: primary selectors returned nothing, used article.item fallback")
-					categories.add(Category(name = Category.FEATURED, list = fallback))
-				} else {
-					Log.w(TAG, "getHome: no items found with primary or fallback selectors")
-				}
-			}
+            if (categories.isEmpty()) {
+                // Homepage layout changed (no #slider-movies-tvshows / h2 sections found).
+                // Fall back to any article.item card on the page so home isn't empty.
+                val fallback = document.select("article.item").mapNotNull { el ->
+                    val href = el.selectFirst("a")?.attr("href").orEmpty()
+                    if (href.isBlank()) return@mapNotNull null
+                    val img = el.selectFirst(".poster img, .image img, img")?.attr("src")
+                    val title = el.selectFirst(".data h3 a, .data h3, h3 a, h3.title")?.text()
+                        ?: el.selectFirst("img")?.attr("alt") ?: ""
+                    when {
+                        href.contains("/tv/") -> TvShow(id = href, title = title, poster = img)
+                        href.contains("/film/") -> Movie(id = href, title = title, poster = img)
+                        else -> null
+                    }
+                }
+                if (fallback.isNotEmpty()) {
+                    Log.w(TAG, "getHome: primary selectors returned nothing, used article.item fallback")
+                    categories.add(Category(name = Category.FEATURED, list = fallback))
+                } else {
+                    Log.w(TAG, "getHome: no items found with primary or fallback selectors")
+                }
+            }
 
-			categories
+            categories
         } catch (e: Exception) {
             Log.e(TAG, "getHome failed: ${e.message}", e)
             emptyList()

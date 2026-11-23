@@ -24,6 +24,8 @@ data class DlnaRenderer(
     val host: String,
 )
 
+// WifiManager is looked up on applicationContext — the <N leak lint is a false positive.
+@android.annotation.SuppressLint("WifiManagerPotentialLeak")
 class DlnaDiscovery(context: Context) {
 
     private val appContext = context.applicationContext

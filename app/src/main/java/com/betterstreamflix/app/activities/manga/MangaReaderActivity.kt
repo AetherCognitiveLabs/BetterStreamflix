@@ -76,6 +76,7 @@ class MangaReaderActivity : AppCompatActivity() {
     private var resumed = false
     private var lastSavedPage = -1
 
+    @android.annotation.SuppressLint("ClickableViewAccessibility") // touch listener calls performClick()
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(ThemeManager.mobileThemeRes(UserPreferences.selectedTheme))
         super.onCreate(savedInstanceState)

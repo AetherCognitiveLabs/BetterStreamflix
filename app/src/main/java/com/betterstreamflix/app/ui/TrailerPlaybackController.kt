@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Dialog
 import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.DialogInterface
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -727,7 +728,6 @@ object TrailerPlaybackController {
                 .setView(root)
                 .create()
                 .also { dialog ->
-                    dialog.setOnDismissListener { destroyWeb() }
                     dialog.setOnShowListener {
                         dialog.window?.apply {
                             setLayout(dialogWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -902,6 +902,11 @@ object TrailerPlaybackController {
         override fun onPause() {
             blankWeb()
             super.onPause()
+        }
+
+        override fun onDismiss(dialog: DialogInterface) {
+            destroyWeb()
+            super.onDismiss(dialog)
         }
 
         override fun onStop() {

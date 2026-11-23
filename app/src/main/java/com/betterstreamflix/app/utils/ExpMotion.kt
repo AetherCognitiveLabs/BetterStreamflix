@@ -236,6 +236,7 @@ object ExpMotion {
      * Tags the animator on the view so it can be cancelled on detach.
      * Set [drift] false when another scroll parallax owns translation.
      */
+    @android.annotation.SuppressLint("Recycle") // animators are started via the AnimatorSet below
     fun kenBurns(
         view: View?,
         scaleFrom: Float = 1f,

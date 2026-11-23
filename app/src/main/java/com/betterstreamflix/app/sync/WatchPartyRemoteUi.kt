@@ -24,6 +24,8 @@ import kotlinx.coroutines.withContext
  * Phone remote for Watch Together Pro when display_mode is tv_screen.
  * TV stays the screen; phone scrubber / play / chat only (no stream relay).
  */
+// Singleton holds dialog view refs only while the panel is open (clearPanelRefs on dismiss).
+@android.annotation.SuppressLint("StaticFieldLeak")
 object WatchPartyRemoteUi {
 
     @android.annotation.SuppressLint("StaticFieldLeak")
