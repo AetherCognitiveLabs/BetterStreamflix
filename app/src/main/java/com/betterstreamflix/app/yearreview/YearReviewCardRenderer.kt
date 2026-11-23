@@ -10,6 +10,7 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.createBitmap
+import androidx.core.graphics.withTranslation
 import com.betterstreamflix.app.R
 import java.io.File
 import java.io.FileOutputStream
@@ -289,10 +290,9 @@ object YearReviewCardRenderer {
             .setAlignment(Layout.Alignment.ALIGN_NORMAL)
             .setLineSpacing(0f, 1f)
             .build()
-        canvas.save()
-        canvas.translate(x, startY)
-        layout.draw(canvas)
-        canvas.restore()
+        canvas.withTranslation(x, startY) {
+            layout.draw(this)
+        }
         return startY + layout.height
     }
 }

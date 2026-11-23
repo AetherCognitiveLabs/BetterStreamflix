@@ -113,7 +113,7 @@ class PlayerSettingsTvView @JvmOverloads constructor(
         // Keep DPAD inside the settings list. Returning the focused view for every
         // direction sticks focus on one row; returning null lets focus fall
         // through to the player controls behind the panel.
-        if (visibility == View.VISIBLE && binding.rvSettings.hasFocus()) {
+        if (isVisible && binding.rvSettings.hasFocus()) {
             val next = android.view.FocusFinder.getInstance()
                 .findNextFocus(binding.rvSettings, focused, direction)
             if (next != null) return next

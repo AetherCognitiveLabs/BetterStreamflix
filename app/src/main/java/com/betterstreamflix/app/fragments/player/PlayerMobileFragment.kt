@@ -4393,6 +4393,7 @@ class PlayerMobileFragment : Fragment(),
         viewModel.reloadServersAfterBypass()
     }
 
+    @android.annotation.SuppressLint("InlinedApi")
     private fun launchVpnSettings() {
         val intents = listOf(
             Intent("android.net.vpn.SETTINGS"),

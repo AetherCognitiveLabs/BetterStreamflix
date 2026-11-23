@@ -329,7 +329,7 @@ class ProfilePickerDialog : DialogFragment() {
         item.findViewById<TextView>(R.id.tv_profile_name).text = profile.displayName
         item.findViewById<View>(R.id.v_profile_active_ring).apply {
             val wasVisible = isVisible
-            visibility = if (!manageMode && profile.id == activeId) View.VISIBLE else View.GONE
+            isVisible = !manageMode && profile.id == activeId
             if (visibility == View.VISIBLE) {
                 val primary = com.google.android.material.color.MaterialColors.getColor(
                     this,
@@ -338,7 +338,7 @@ class ProfilePickerDialog : DialogFragment() {
                 )
                 background?.mutate()?.setTint(primary)
             }
-            if (visibility == View.VISIBLE && !wasVisible) ExpMotion.popIn(this)
+            if (isVisible && !wasVisible) ExpMotion.popIn(this)
         }
         item.findViewById<TextView>(R.id.tv_profile_kids_badge).apply {
             when {

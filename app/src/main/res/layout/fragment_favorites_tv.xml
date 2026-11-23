@@ -95,7 +95,7 @@
         android:id="@+id/tv_favorites_empty"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:drawableTop="@drawable/ic_favorite_disable"
+        app:drawableTopCompat="@drawable/ic_favorite_disable"
         android:drawablePadding="18dp"
         android:fontFamily="@font/manrope"
         android:gravity="center"

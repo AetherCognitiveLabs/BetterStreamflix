@@ -29,16 +29,22 @@ object NotificationsSettingsController {
             }
             applySummary(this)
             setOnPreferenceClickListener {
-                runCatching {
-                    context.startActivity(
-                        android.content.Intent(
-                            android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS,
-                        ).putExtra(
-                            android.provider.Settings.EXTRA_APP_PACKAGE,
-                            context.packageName,
-                        ),
+                val intent = if (android.os.Build.VERSION.SDK_INT >= 26) {
+                    android.content.Intent(
+                        android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS,
+                    ).putExtra(
+                        android.provider.Settings.EXTRA_APP_PACKAGE,
+                        context.packageName,
+                    )
+                } else {
+                    // ACTION_APP_NOTIFICATION_SETTINGS exists only on O+;
+                    // app details is the closest pre-O equivalent.
+                    android.content.Intent(
+                        android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        android.net.Uri.parse("package:" + context.packageName),
                     )
                 }
+                runCatching { context.startActivity(intent) }
                 true
             }
             // Reflect OS-level changes when returning from system settings.

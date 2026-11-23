@@ -1786,6 +1786,7 @@ class PlayerTvFragment : Fragment(),
         )
     }
 
+    @android.annotation.SuppressLint("InlinedApi")
     private fun showPlayerError(
         message: String,
         titleRes: Int = R.string.exp_player_error_title,
