@@ -116,6 +116,7 @@
 
         <!-- Google Cast row -->
         <LinearLayout
+        android:baselineAligned="false"
             android:id="@+id/ll_cast_google_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
