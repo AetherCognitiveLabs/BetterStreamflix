@@ -739,6 +739,7 @@
 <string name="player_live_season">Live</string>
     <plurals name="player_live_watching">
         <item quantity="one">%1$d watching</item>
+        <item quantity="many">%1$d watching</item>
         <item quantity="other">%1$d watching</item>
     </plurals>
 <string name="player_live_watching_k">%1$dk watching</string>
@@ -1298,12 +1299,14 @@
     <string name="movie_runtime_minutes_short">%1$dM</string>
     <plurals name="tv_show_seasons_count">
         <item quantity="one">%1$d saison</item>
+        <item quantity="many">%1$d saisons</item>
         <item quantity="other">%1$d saisons</item>
     </plurals>
     <string name="detail_remove_from_list">Retirer de la liste</string>
     <string name="detail_download">Télécharger</string>
     <plurals name="exp_favorites_selected_count">
         <item quantity="one">%d sélectionné · glisse pour déplacer</item>
+        <item quantity="many">%d sélectionnés · glisse pour déplacer</item>
         <item quantity="other">%d sélectionnés · glisse pour déplacer</item>
     </plurals>
     <string name="people_born">Naissance</string>
@@ -1759,6 +1762,7 @@
     <string name="profile_integrations_summary_none">Toutes les intégrations désactivées</string>
     <plurals name="profile_integrations_summary_some">
         <item quantity="one">%1$d activée : %2$s</item>
+        <item quantity="many">%1$d activées : %2$s</item>
         <item quantity="other">%1$d activées : %2$s</item>
     </plurals>
     <string name="profile_integrations_dialog_title">Intégrations sur ce profil</string>

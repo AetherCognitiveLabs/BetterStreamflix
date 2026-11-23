@@ -22,4 +22,10 @@
     <!-- Caption/pill text sizes below 11sp are an intentional part of the
          design language (meta chips, pin labels). -->
     <issue id="SmallSp" severity="ignore"/>
+
+    <!-- The remaining count-strings are compound messages with two or more
+         quantities ("%1$d movies · %2$d episodes") which <plurals> cannot
+         express anyway; the single-quantity ones that matter have real
+         <plurals> now. -->
+    <issue id="PluralsCandidate" severity="ignore"/>
 </lint>
