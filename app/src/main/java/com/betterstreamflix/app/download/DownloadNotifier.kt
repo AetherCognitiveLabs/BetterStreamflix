@@ -82,8 +82,9 @@ object DownloadNotifier {
             .setAutoCancel(true)
             .setContentIntent(openDownloadsIntent(context))
             .build()
-        runCatching {
-            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID_COMPLETE, notification)
+        val nm = NotificationManagerCompat.from(context)
+        if (nm.areNotificationsEnabled()) {
+            runCatching { nm.notify(NOTIFICATION_ID_COMPLETE, notification) }
         }
     }
 
@@ -102,8 +103,9 @@ object DownloadNotifier {
             .setContentIntent(openDownloadsIntent(context))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .build()
-        runCatching {
-            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID_ACTIVE, notification)
+        val nm = NotificationManagerCompat.from(context)
+        if (nm.areNotificationsEnabled()) {
+            runCatching { nm.notify(NOTIFICATION_ID_ACTIVE, notification) }
         }
     }
 
@@ -127,9 +129,9 @@ object DownloadNotifier {
                 actionIntent(context, DownloadActionReceiver.ACTION_RETRY, itemId),
             )
             .build()
-        runCatching {
-            NotificationManagerCompat.from(context)
-                .notify(failedNotificationId(itemId), notification)
+        val nm = NotificationManagerCompat.from(context)
+        if (nm.areNotificationsEnabled()) {
+            runCatching { nm.notify(failedNotificationId(itemId), notification) }
         }
     }
 

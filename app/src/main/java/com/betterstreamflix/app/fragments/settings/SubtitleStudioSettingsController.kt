@@ -56,7 +56,7 @@ object SubtitleStudioSettingsController {
             } else {
                 sizePref?.value = null
                 sizePref?.setSummaryText(
-                    context.getString(R.string.subtitle_studio_custom_value, size),
+                    context.getString(R.string.subtitle_studio_custom_value, size.toString()),
                 )
             }
             val fg = UserPreferences.captionStyle.foregroundColor
@@ -81,7 +81,7 @@ object SubtitleStudioSettingsController {
             } else {
                 bgPref?.value = null
                 bgPref?.setSummaryText(
-                    context.getString(R.string.subtitle_studio_custom_value, alpha),
+                    context.getString(R.string.subtitle_studio_custom_value, alpha.toString()),
                 )
             }
             textAlphaPref?.value = closestAlphaValue(

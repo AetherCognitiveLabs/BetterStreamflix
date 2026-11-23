@@ -1,6 +1,7 @@
 package com.betterstreamflix.app.ui
 
 import android.view.View
+import androidx.core.view.ViewCompat
 import com.betterstreamflix.app.R
 import com.betterstreamflix.app.databinding.ContentDetailTabsMobileBinding
 import com.betterstreamflix.app.utils.ExpMotion
@@ -33,7 +34,7 @@ object DetailTabsController {
                 tab.setTextColor(tab.context.getColor(colorRes))
                 tab.setBackgroundResource(if (on) R.drawable.bg_detail_tab_underline else 0)
                 tab.isSelected = on
-                tab.isAccessibilityHeading = on
+                ViewCompat.setAccessibilityHeading(tab, on)
             }
         }
 

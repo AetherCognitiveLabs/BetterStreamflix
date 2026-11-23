@@ -1043,7 +1043,7 @@
     <string name="shared_watchlist_import_confirm_title">Importar lista compartida</string>
     <string name="shared_watchlist_import_confirm_message">¿Añadir %2$d títulos de “%1$s” a tus favoritos?</string>
     <string name="shared_watchlist_import_confirm_action">Importar</string>
-    <string name="shared_watchlist_import_success">Importados %1$d · ya en la lista %2$d · omitidos %3$d</string>
+    <string name="shared_watchlist_import_success">Importados %1$d · ya en la lista %2$d · omitidos %3$d · restringidos por edad %4$d</string>
     <string name="shared_watchlist_import_failed">No se pudo importar la lista compartida: %1$s</string>
     <string name="trailer_player_in_app">Tráiler en la app</string>
     <string name="trailer_player_unavailable">No se encontró ninguna app para reproducir este tráiler</string>

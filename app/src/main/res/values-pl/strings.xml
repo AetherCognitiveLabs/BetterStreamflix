@@ -715,7 +715,7 @@
     <string name="shared_watchlist_import_confirm_title">Importuj udostępnioną listę</string>
     <string name="shared_watchlist_import_confirm_message">Dodać %2$d tytułów z „%1$s” do ulubionych?</string>
     <string name="shared_watchlist_import_confirm_action">Importuj</string>
-    <string name="shared_watchlist_import_success">Zaimportowano %1$d · już na liście %2$d · pominięto %3$d</string>
+    <string name="shared_watchlist_import_success">Zaimportowano %1$d · już na liście %2$d · pominięto %3$d · z ograniczeniem wiekowym %4$d</string>
     <string name="shared_watchlist_import_failed">Nie udało się zaimportować udostępnionej listy: %1$s</string>
     <string name="trailer_player_in_app">Zwiastun w aplikacji</string>
     <string name="trailer_player_unavailable">Nie znaleziono aplikacji do odtworzenia tego zwiastuna</string>

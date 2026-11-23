@@ -75,9 +75,9 @@ object ProductNotifier {
             .setContentIntent(openFavoritesIntent(context))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .build()
-        runCatching {
-            NotificationManagerCompat.from(context)
-                .notify(episodeNotificationId(identityKey), notification)
+        val nm = NotificationManagerCompat.from(context)
+        if (nm.areNotificationsEnabled()) {
+            runCatching { nm.notify(episodeNotificationId(identityKey), notification) }
         }
     }
 
@@ -122,9 +122,9 @@ object ProductNotifier {
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .build()
-        runCatching {
-            NotificationManagerCompat.from(context)
-                .notify(liveNotificationId(identityKey), notification)
+        val nm = NotificationManagerCompat.from(context)
+        if (nm.areNotificationsEnabled()) {
+            runCatching { nm.notify(liveNotificationId(identityKey), notification) }
         }
     }
 
@@ -147,9 +147,9 @@ object ProductNotifier {
             .setContentIntent(openFavoritesIntent(context))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .build()
-        runCatching {
-            NotificationManagerCompat.from(context)
-                .notify(NOTIFICATION_ID_EPISODE_BASE - 1, notification)
+        val nm = NotificationManagerCompat.from(context)
+        if (nm.areNotificationsEnabled()) {
+            runCatching { nm.notify(NOTIFICATION_ID_EPISODE_BASE - 1, notification) }
         }
         return true
     }

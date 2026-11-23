@@ -656,7 +656,7 @@
     <string name="shared_watchlist_import_confirm_title">استيراد قائمة مشتركة</string>
     <string name="shared_watchlist_import_confirm_message">إضافة %2$d عناوين من “%1$s” إلى المفضلة؟</string>
     <string name="shared_watchlist_import_confirm_action">استيراد</string>
-    <string name="shared_watchlist_import_success">تم استيراد %1$d · موجود مسبقًا %2$d · تم التخطي %3$d</string>
+    <string name="shared_watchlist_import_success">تم استيراد %1$d · موجود مسبقًا %2$d · تم التخطي %3$d · مقيد بالعمر %4$d</string>
     <string name="shared_watchlist_import_failed">تعذّر استيراد القائمة المشتركة: %1$s</string>
     <string name="trailer_player_in_app">إعلان داخل التطبيق</string>
     <string name="trailer_player_unavailable">لم يتم العثور على تطبيق لتشغيل هذا الإعلان</string>

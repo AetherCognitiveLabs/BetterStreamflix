@@ -6,6 +6,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -14,7 +15,7 @@ import java.util.concurrent.ConcurrentHashMap
 object SimklSyncHooks {
     private const val TAG = "SimklSync"
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val started = ConcurrentHashMap.newKeySet<String>()
+    private val started = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
     private val lastProgress = ConcurrentHashMap<String, Double>()
     private val lastAt = ConcurrentHashMap<String, Long>()
 

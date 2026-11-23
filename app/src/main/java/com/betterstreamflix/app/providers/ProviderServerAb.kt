@@ -4,6 +4,7 @@ import com.betterstreamflix.app.models.Video
 import com.betterstreamflix.app.profiles.ProfileManager
 import com.betterstreamflix.app.utils.UserPreferences
 import org.json.JSONObject
+import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -31,7 +32,7 @@ object ProviderServerAb {
     const val MIN_SAMPLES_TO_LEAD = 2
 
     /** Process-local de-dupe so one play session does not spam prefs. */
-    private val sessionRewarded = ConcurrentHashMap.newKeySet<String>()
+    private val sessionRewarded = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
 
     /** Unit-test override — when set, prefs are not read/written. */
     @Volatile

@@ -1084,7 +1084,7 @@
     <string name="shared_watchlist_import_confirm_title">Importa lista condivisa</string>
     <string name="shared_watchlist_import_confirm_message">Aggiungere %2$d titoli da “%1$s” ai preferiti?</string>
     <string name="shared_watchlist_import_confirm_action">Importa</string>
-    <string name="shared_watchlist_import_success">Importati %1$d · già in lista %2$d · saltati %3$d</string>
+    <string name="shared_watchlist_import_success">Importati %1$d · già in lista %2$d · saltati %3$d · con limiti di età %4$d</string>
     <string name="shared_watchlist_import_failed">Impossibile importare la lista condivisa: %1$s</string>
     <string name="trailer_player_in_app">Trailer nell\'app</string>
     <string name="trailer_player_unavailable">Nessuna app trovata per riprodurre questo trailer</string>

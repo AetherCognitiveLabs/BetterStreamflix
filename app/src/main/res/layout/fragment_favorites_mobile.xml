@@ -57,7 +57,7 @@
         android:padding="12dp"
         android:scaleType="centerInside"
         android:src="@drawable/ic_detail_share"
-        android:tint="?android:attr/textColorPrimary"
+        app:tint="?android:attr/textColorPrimary"
         app:layout_constraintEnd_toStartOf="@id/btn_favorites_sort"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -70,7 +70,7 @@
         android:padding="12dp"
         android:scaleType="centerInside"
         android:src="@drawable/ic_sort"
-        android:tint="?android:attr/textColorPrimary"
+        app:tint="?android:attr/textColorPrimary"
         app:layout_constraintEnd_toStartOf="@id/btn_favorites_edit"
         app:layout_constraintTop_toTopOf="parent" />
 
