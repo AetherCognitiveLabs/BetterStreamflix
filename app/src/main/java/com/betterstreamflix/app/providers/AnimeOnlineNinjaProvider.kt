@@ -65,6 +65,7 @@ object AnimeOnlineNinjaProvider : Provider, ProviderConfigUrl {
     private const val DOCUMENT_CACHE_TTL_MS = 2 * 60 * 1000L
 
     private val providerMutex = Mutex()
+    @android.annotation.SuppressLint("StaticFieldLeak")
     private var webViewResolver: WebViewResolver? = null
     private val documentCache = ConcurrentHashMap<String, CachedDocument>()
     @Volatile

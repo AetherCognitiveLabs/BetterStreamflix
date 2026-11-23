@@ -29,6 +29,7 @@ object PoseidonHD2Provider : Provider {
     override val language = "es"
 
     private const val TAG = "PoseidonHD2"
+    @android.annotation.SuppressLint("StaticFieldLeak")
     private var webViewResolver: WebViewResolver? = null
 
     private fun getResolver(): WebViewResolver {

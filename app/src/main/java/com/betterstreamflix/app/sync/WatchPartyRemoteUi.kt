@@ -26,12 +26,16 @@ import kotlinx.coroutines.withContext
  */
 object WatchPartyRemoteUi {
 
+    @android.annotation.SuppressLint("StaticFieldLeak")
     @Volatile
     private var latestPayload: WatchPartyPayload? = null
 
     private var openDialog: AlertDialog? = null
+    @android.annotation.SuppressLint("StaticFieldLeak")
     private var nowPlayingView: TextView? = null
+    @android.annotation.SuppressLint("StaticFieldLeak")
     private var healthView: TextView? = null
+    @android.annotation.SuppressLint("StaticFieldLeak")
     private var playButton: Button? = null
     private var panelToken: String? = null
     private var panelOwner: Any? = null

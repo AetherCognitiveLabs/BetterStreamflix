@@ -39,6 +39,7 @@ object StreamflixDownloadManager {
     @Volatile
     private var simpleCache: SimpleCache? = null
 
+    @android.annotation.SuppressLint("StaticFieldLeak")
     @Volatile
     private var dataSourceFactory: DownloadDataSourceFactory? = null
 

@@ -817,6 +817,7 @@ class DownloadRepository private constructor(
     companion object {
         private const val TAG = "DownloadRepository"
 
+        @android.annotation.SuppressLint("StaticFieldLeak")
         @Volatile
         private var instance: DownloadRepository? = null
         @Volatile

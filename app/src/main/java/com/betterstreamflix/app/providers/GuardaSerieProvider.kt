@@ -57,6 +57,7 @@ object GuardaSerieProvider : Provider, ProviderConfigUrl {
     private const val USER_AGENT = "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
     private const val TAG = "GuardaSerieBypass"
     private const val VIXSRC = "https://vixsrc.to"
+    @android.annotation.SuppressLint("StaticFieldLeak")
 
     private var webViewResolver: WebViewResolver? = null
     private val providerMutex = Mutex()

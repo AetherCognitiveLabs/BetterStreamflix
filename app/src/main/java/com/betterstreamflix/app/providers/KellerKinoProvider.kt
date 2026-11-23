@@ -82,6 +82,7 @@ object KellerKinoProvider : Provider, ProviderConfigUrl {
     private val mutex = Mutex()
 
     @Volatile
+    @android.annotation.SuppressLint("StaticFieldLeak")
     private var webViewResolver: WebViewResolver? = null
 
     private fun resolver(): WebViewResolver =

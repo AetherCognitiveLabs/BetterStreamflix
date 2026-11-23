@@ -62,6 +62,7 @@ object SoloLatinoProvider : Provider, ProviderConfigUrl {
     private const val TAG = "SoloLatinoBypass"
     private const val BROWSER_UA =
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36"
+    @android.annotation.SuppressLint("StaticFieldLeak")
 
     private var webViewResolver: WebViewResolver? = null
     private val providerMutex = Mutex()

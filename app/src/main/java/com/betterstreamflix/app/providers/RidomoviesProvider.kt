@@ -61,6 +61,7 @@ object RidomoviesProvider : Provider, ProviderConfigUrl {
 
     private var service = Service.build()
     private var currentSlug: String? = null
+    @android.annotation.SuppressLint("StaticFieldLeak")
     private var webViewResolver: WebViewResolver? = null
     private val providerMutex = Mutex()
 

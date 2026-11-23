@@ -34,7 +34,11 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONTokener
 import kotlin.coroutines.resume
 
-class WebViewResolver(private val context: Context) {
+class WebViewResolver(context: Context) {
+
+    // Providers keep this in a static field — never hold an Activity here.
+    // UI contexts are resolved lazily via activityContext when needed.
+    private val context: Context = context.applicationContext
 
     private companion object {
         private const val INITIAL_SCALE = 85

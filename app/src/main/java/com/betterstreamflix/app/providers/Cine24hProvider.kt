@@ -37,6 +37,7 @@ object Cine24hProvider : Provider, ProviderConfigUrl {
     }
     override val language = "es"
     override val logo = "https://www.google.com/s2/favicons?domain=cine24h.online&sz=128"
+    @android.annotation.SuppressLint("StaticFieldLeak")
 
     private var webViewResolver: WebViewResolver? = null
     private val providerMutex = Mutex()

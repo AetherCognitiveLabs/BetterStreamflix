@@ -5,7 +5,7 @@ plugins {
     id 'kotlin-parcelize'
     id 'com.google.devtools.ksp'
     id 'org.jetbrains.kotlin.plugin.serialization'
-    id 'io.sentry.android.gradle' version '6.22.0'
+    id 'io.sentry.android.gradle' version '6.27.0'
 }
 
 android {
@@ -121,9 +121,9 @@ android {
 }
 
 dependencies {
-    implementation 'androidx.media3:media3-datasource-okhttp:1.11.0'
+    implementation 'androidx.media3:media3-datasource-okhttp:1.11.1'
     implementation 'androidx.appcompat:appcompat:1.7.1'
-    implementation 'androidx.constraintlayout:constraintlayout:2.2.1'
+    implementation 'androidx.constraintlayout:constraintlayout:2.2.2'
     implementation 'androidx.navigation:navigation-fragment-ktx:2.8.8'
     implementation 'androidx.navigation:navigation-ui-ktx:2.8.8'
     implementation project(path: ':navigation')
@@ -137,13 +137,13 @@ dependencies {
     implementation 'com.caverock:androidsvg-aar:1.4'
     implementation 'org.chromium.net:cronet-embedded:119.6045.31'
 
-    implementation 'androidx.media3:media3-exoplayer:1.11.0'
-    implementation 'androidx.media3:media3-exoplayer-dash:1.11.0'
-    implementation 'androidx.media3:media3-exoplayer-hls:1.11.0'
-    implementation 'androidx.media3:media3-database:1.11.0'
-    implementation 'androidx.media3:media3-session:1.11.0'
-    implementation 'androidx.media3:media3-ui:1.11.0'
-    implementation 'androidx.media3:media3-cast:1.11.0'
+    implementation 'androidx.media3:media3-exoplayer:1.11.1'
+    implementation 'androidx.media3:media3-exoplayer-dash:1.11.1'
+    implementation 'androidx.media3:media3-exoplayer-hls:1.11.1'
+    implementation 'androidx.media3:media3-database:1.11.1'
+    implementation 'androidx.media3:media3-session:1.11.1'
+    implementation 'androidx.media3:media3-ui:1.11.1'
+    implementation 'androidx.media3:media3-cast:1.11.1'
     implementation 'com.google.android.gms:play-services-cast-framework:21.5.0'
     implementation 'androidx.mediarouter:mediarouter:1.7.0'
 
@@ -155,13 +155,13 @@ dependencies {
     implementation project(path: ':retrofit-jsoup-converter')
     implementation 'com.squareup.retrofit2:converter-gson:2.11.0'
     implementation 'com.squareup.retrofit2:converter-scalars:2.11.0'
-    implementation 'org.jsoup:jsoup:1.19.1'
+    implementation 'org.jsoup:jsoup:1.21.2'
 
     implementation 'androidx.fragment:fragment-ktx:1.8.6'
     implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.8.7'
     implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7'
     implementation 'androidx.preference:preference-ktx:1.2.1'
-    implementation 'androidx.documentfile:documentfile:1.0.1'
+    implementation 'androidx.documentfile:documentfile:1.1.0'
     implementation 'androidx.leanback:leanback-preference:1.2.0'
 
     implementation 'androidx.tvprovider:tvprovider:1.1.0'
@@ -182,13 +182,13 @@ dependencies {
     implementation "io.github.jan-tennert.supabase:realtime-kt"
     implementation "io.ktor:ktor-client-okhttp:3.2.2"
     testImplementation "junit:junit:4.13.2"
-    testImplementation "org.json:json:20240303"
+    testImplementation "org.json:json:20260814"
     testImplementation "org.mockito:mockito-core:5.14.2"
     implementation 'org.conscrypt:conscrypt-android:2.5.2'
     implementation "androidx.browser:browser:1.7.0"
     implementation "org.nanohttpd:nanohttpd:2.3.1"
-    implementation "com.google.zxing:core:3.5.1"
-    implementation("org.java-websocket:Java-WebSocket:1.5.3")
+    implementation "com.google.zxing:core:3.5.4"
+    implementation("org.java-websocket:Java-WebSocket:1.6.0")
     
 }
 

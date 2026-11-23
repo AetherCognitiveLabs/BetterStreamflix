@@ -55,6 +55,7 @@ object FilmyOnlineCcProvider : Provider, ProviderConfigUrl {
     }
     override val logo = "https://www.google.com/s2/favicons?domain=filmyonline.cc&sz=128"
     override val language = "pl"
+    @android.annotation.SuppressLint("StaticFieldLeak")
 
     private var webViewResolver: WebViewResolver? = null
     private val providerMutex = Mutex()

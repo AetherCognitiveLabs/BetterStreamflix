@@ -40,6 +40,7 @@ object FlixiumProvider : Provider {
     private val fetcher = CloudflareDocumentFetch(host = "flixium.top")
 
     @Volatile
+    @android.annotation.SuppressLint("StaticFieldLeak")
     private var resolver: WebViewResolver? = null
 
     private fun getResolver(): WebViewResolver =

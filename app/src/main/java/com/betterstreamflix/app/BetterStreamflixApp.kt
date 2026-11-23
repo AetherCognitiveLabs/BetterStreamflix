@@ -34,10 +34,12 @@ import kotlinx.coroutines.launch
 
 class BetterStreamflixApp : Application() {
     companion object {
+        @android.annotation.SuppressLint("StaticFieldLeak")
         lateinit var instance: BetterStreamflixApp
             private set
 
         @Volatile
+        @android.annotation.SuppressLint("StaticFieldLeak")
         var currentActivity: Activity? = null
             private set
     }
