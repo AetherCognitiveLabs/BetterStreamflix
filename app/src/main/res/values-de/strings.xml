@@ -1627,7 +1627,7 @@
     <string name="connection_open_tmdb">TMDb-Einstellungen</string>
     <string name="connection_diag_ok">Verbindungsdiagnose bestanden</string>
     <string name="connection_diag_fail">Verbindungsprobleme erkannt</string>
-    <string name="settings_provider_connection_title">Einstellungen fuer aktuellen Anbieter</string>
+    <string name="settings_provider_connection_title">Einstellungen für aktuellen Anbieter</string>
     <string name="settings_screen_provider_summary">Hauptdomain, Portal und anbieterspezifische Wiederherstellungsoptionen</string>
     <string name="settings_screen_provider_summary_with_name">Domain, Portal und anbieterspezifische Wiederherstellungsoptionen für %1$s</string>
     <string name="settings_provider_connection_category_title">%1$s-Verbindung</string>
