@@ -154,6 +154,7 @@
         android:clickable="true"
         android:elevation="12dp"
         android:focusable="false"
+        tools:ignore="KeyboardInaccessibleWidget"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:padding="10dp"
@@ -390,6 +391,7 @@
         <ImageView
             android:layout_width="24dp"
             android:layout_height="24dp"
+            android:importantForAccessibility="no"
             android:src="@drawable/ic_brightness"
             app:tint="@color/cinema_text" />
     </LinearLayout>
@@ -433,6 +435,7 @@
         <ImageView
             android:layout_width="24dp"
             android:layout_height="24dp"
+            android:importantForAccessibility="no"
             android:src="@drawable/ic_player_settings_audio"
             app:tint="@color/cinema_text" />
     </LinearLayout>

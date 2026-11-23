@@ -103,7 +103,7 @@
 	<string name="taste_memory_more_like_cd">More like %1$s</string>
 	<string name="search_query_more_like">more like %1$s</string>
 	<string name="search_empty_query">يرجى إدخال نص للبحث</string>
-	<string name="searching">جاري البحث...</string>
+	<string name="searching">جاري البحث…</string>
 	<string name="result">نتيجة</string>
 	<string name="results">نتائج</string>
 	<string name="switching_to_provider">التبديل إلى %s</string>
@@ -254,7 +254,7 @@
 	<string name="voice_error_no_result">لم يتم اكتشاف أي إدخال صوتي.</string>
 	<string name="voice_prompt">تحدث الآن</string>
 
-	<string name="watch_trailer_with">شاهد الإعلان الترويجي مع...</string>
+	<string name="watch_trailer_with">شاهد الإعلان الترويجي مع…</string>
 	<string name="youtube">YouTube</string>
 	<string name="smarttube">SmartTube</string>
 	<string name="smarttube_stable">SmartTube Stable</string>
@@ -2811,4 +2811,6 @@
     <string name="settings_backup_import_preview">تم العثور على %1$d إعدادًا — %2$d يغيّر قيمًا موجودة، %3$d جديدة. هل تطبق؟</string>
     <string name="settings_backup_import_apply">تطبيق</string>
     <string name="settings_backup_import_done">تم استيراد %1$d إعدادًا</string>
+    <string name="manga_cover_desc">غلاف المانجا</string>
+    <string name="manga_page_desc">صفحة المانجا</string>
 </resources>

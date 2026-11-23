@@ -8,6 +8,7 @@
     android:clickable="true"
     android:elevation="20dp"
     android:focusable="false"
+    tools:ignore="KeyboardInaccessibleWidget"
     android:visibility="gone"
     tools:visibility="visible">
 

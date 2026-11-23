@@ -118,7 +118,7 @@
     <string name="search_filter_all_years">Tutti gli anni</string>
     <string name="settings_search_sort_title">Ordine risultati di ricerca</string>
     <string name="search_empty_query">Inserisci una query di ricerca</string>
-    <string name="searching">Ricerca in corso...</string>
+    <string name="searching">Ricerca in corso…</string>
     <string name="result">Risultato</string>
     <string name="results">Risultati</string>
     <string name="switching_to_provider">Passando a %s</string>
@@ -407,7 +407,7 @@
     <string name="voice_error_no_result">Nessun input vocale rilevato.</string>
     <string name="voice_prompt">Parla ora</string>
 
-    <string name="watch_trailer_with">Guarda il trailer con...</string>
+    <string name="watch_trailer_with">Guarda il trailer con…</string>
     <string name="youtube">YouTube</string>
     <string name="smarttube">SmartTube</string>
     <string name="smarttube_stable">SmartTube Stable</string>
@@ -2808,4 +2808,6 @@
     <string name="settings_backup_import_preview">%1$d impostazioni trovate — %2$d modificano valori esistenti, %3$d sono nuove. Applicare?</string>
     <string name="settings_backup_import_apply">Applica</string>
     <string name="settings_backup_import_done">%1$d impostazioni importate</string>
+    <string name="manga_cover_desc">Copertina del manga</string>
+    <string name="manga_page_desc">Pagina del manga</string>
 </resources>

@@ -18,6 +18,7 @@
         android:clickable="true"
         android:contentDescription="@string/live_pip_zap_cd"
         android:focusable="false"
+        tools:ignore="KeyboardInaccessibleWidget"
         android:padding="6dp"
         android:visibility="gone"
         tools:visibility="visible">
@@ -94,6 +95,7 @@
         android:clickable="true"
         android:contentDescription="@string/live_pip_zap_return_cd"
         android:focusable="false"
+        tools:ignore="KeyboardInaccessibleWidget"
         android:fontFamily="@font/manrope"
         android:paddingStart="14dp"
         android:paddingTop="10dp"
