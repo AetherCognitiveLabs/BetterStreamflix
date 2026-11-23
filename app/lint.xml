@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- Deliberate: we override exo_styled_* drawables to skin the player
+         controls, and Theme_MediaRouter is required for the cast sheet. -->
+    <issue id="PrivateResource" severity="ignore"/>
+</lint>
