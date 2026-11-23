@@ -96,9 +96,9 @@ object SettingsListStyler {
         val icon = view.findViewById<ImageView>(android.R.id.icon)
         val layoutParams = view.layoutParams as? ViewGroup.MarginLayoutParams
         val context = view.context
-        val outfit = ResourcesCompat.getFont(context, R.font.outfit)
+        val outfit = ResourcesCompat.getFont(context, R.font.outfit_family)
             ?: Typeface.create("sans-serif-medium", Typeface.BOLD)
-        val manrope = ResourcesCompat.getFont(context, R.font.manrope)
+        val manrope = ResourcesCompat.getFont(context, R.font.manrope_family)
             ?: Typeface.create("sans-serif-medium", Typeface.NORMAL)
 
         val hasChevron = view.findViewById<View>(R.id.settings_chevron) != null

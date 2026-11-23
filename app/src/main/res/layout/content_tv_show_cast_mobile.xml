@@ -14,7 +14,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="20dp"
         android:layout_marginEnd="20dp"
-        android:fontFamily="@font/outfit"
+        android:fontFamily="@font/outfit_family"
         android:letterSpacing="0.08"
         android:text="@string/tv_show_cast"
         android:textAllCaps="true"

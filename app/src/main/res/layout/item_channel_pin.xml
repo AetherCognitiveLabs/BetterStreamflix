@@ -54,7 +54,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
         android:ellipsize="end"
-        android:fontFamily="@font/outfit"
+        android:fontFamily="@font/outfit_family"
         android:gravity="center_horizontal"
         android:maxLines="2"
         android:textColor="@color/cinema_text"

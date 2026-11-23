@@ -82,7 +82,8 @@ class PeopleViewHolder(
             clipToOutline = true
             Glide.with(context)
                 .load(people.image)
-                .placeholder(R.drawable.ic_person_placeholder)
+                .placeholder(com.betterstreamflix.app.ui.LettermarkDrawable(people.name))
+                .error(com.betterstreamflix.app.ui.LettermarkDrawable(people.name))
                 .centerCrop()
                 .transition(DrawableTransitionOptions.withCrossFade())
                 .into(this)
@@ -149,7 +150,8 @@ class PeopleViewHolder(
             clipToOutline = true
             Glide.with(context)
                 .load(people.image)
-                .placeholder(R.drawable.ic_person_placeholder)
+                .placeholder(com.betterstreamflix.app.ui.LettermarkDrawable(people.name))
+                .error(com.betterstreamflix.app.ui.LettermarkDrawable(people.name))
                 .override(avatar, avatar)
                 .centerCrop()
                 .transition(DrawableTransitionOptions.withCrossFade())

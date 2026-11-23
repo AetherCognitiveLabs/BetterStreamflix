@@ -12,7 +12,7 @@
         android:id="@+id/tv_crash_log_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/syne"
+        android:fontFamily="@font/syne_family"
         android:text="@string/settings_view_crash_log_title"
         android:textAppearance="@style/TextAppearance.CinemaInk.Title"
         android:textColor="@color/profile_text_primary"

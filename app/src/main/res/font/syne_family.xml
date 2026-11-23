@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Variable-font weight map: syne.ttf defaults to Regular (400);
+     route bold requests to the explicit wght 800 instance (API 26+). -->
+<font-family xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <font
+        android:font="@font/syne"
+        android:fontStyle="normal"
+        android:fontWeight="400"
+        android:fontVariationSettings="&quot;wght&quot; 400"
+        app:font="@font/syne"
+        app:fontStyle="normal"
+        app:fontWeight="400"
+        app:fontVariationSettings="&quot;wght&quot; 400" />
+    <font
+        android:font="@font/syne"
+        android:fontStyle="normal"
+        android:fontWeight="700"
+        android:fontVariationSettings="&quot;wght&quot; 800"
+        app:font="@font/syne"
+        app:fontStyle="normal"
+        app:fontWeight="700"
+        app:fontVariationSettings="&quot;wght&quot; 800" />
+</font-family>

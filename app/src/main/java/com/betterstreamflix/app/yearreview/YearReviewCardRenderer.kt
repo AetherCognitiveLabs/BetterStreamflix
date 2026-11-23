@@ -53,8 +53,8 @@ object YearReviewCardRenderer {
         return runCatching {
             val bitmap = createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)
-            val display = typefaceOrDefault(context, R.font.syne, Typeface.DEFAULT_BOLD)
-            val body = typefaceOrDefault(context, R.font.manrope, Typeface.SANS_SERIF)
+            val display = typefaceOrDefault(context, R.font.syne_family, Typeface.DEFAULT_BOLD)
+            val body = typefaceOrDefault(context, R.font.manrope_family, Typeface.SANS_SERIF)
 
             // Deep charcoal + warm red wash (brand accent, not purple/cream).
             val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply {

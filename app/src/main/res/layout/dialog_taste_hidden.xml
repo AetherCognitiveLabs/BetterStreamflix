@@ -13,7 +13,7 @@
         android:id="@+id/tv_taste_hidden_count"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/manrope"
+        android:fontFamily="@font/manrope_family"
         android:textColor="?android:attr/textColorSecondary"
         android:textSize="14sp"
         tools:text="3 titles hidden from recommendations" />
@@ -23,7 +23,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:fontFamily="@font/manrope"
+        android:fontFamily="@font/manrope_family"
         android:gravity="center"
         android:padding="14dp"
         android:text="@string/taste_hidden_empty"

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <style name="AppTheme.Widget.Tv.Button" parent="@android:style/Widget.Material.Light.Button">
         <item name="android:background">@drawable/bg_button_tv</item>
-        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:fontFamily">@font/manrope_family</item>
         <item name="android:focusable">true</item>
         <item name="android:focusableInTouchMode">true</item>
         <item name="android:paddingTop">6dp</item>
@@ -17,7 +17,7 @@
     <!-- Detail Leanback primary Watch — filled cinema CTA. -->
     <style name="AppTheme.Widget.Tv.Button.DetailPrimary" parent="AppTheme.Widget.Tv.Button">
         <item name="android:background">@drawable/bg_detail_watch_tv</item>
-        <item name="android:fontFamily">@font/outfit</item>
+        <item name="android:fontFamily">@font/outfit_family</item>
         <item name="android:paddingTop">10dp</item>
         <item name="android:paddingBottom">10dp</item>
         <item name="android:paddingStart">22dp</item>
@@ -30,7 +30,7 @@
     <!-- Detail Leanback secondary CTAs — glass capsules. -->
     <style name="AppTheme.Widget.Tv.Button.DetailSecondary" parent="AppTheme.Widget.Tv.Button">
         <item name="android:background">@drawable/bg_detail_secondary_tv</item>
-        <item name="android:fontFamily">@font/outfit</item>
+        <item name="android:fontFamily">@font/outfit_family</item>
         <item name="android:paddingTop">10dp</item>
         <item name="android:paddingBottom">10dp</item>
         <item name="android:paddingStart">18dp</item>
@@ -69,36 +69,40 @@
       can inflate Cinema-Ink type without unresolved M3 TextAppearance attrs.
       colorOnSurface* must still exist on the activity theme (see themes.xml).
     -->
-    <style name="TextAppearance.CinemaInk.Hero" parent="TextAppearance.AppCompat.Large">
-        <item name="android:fontFamily">@font/syne</item>
-        <item name="fontFamily">@font/syne</item>
+    <style tools:targetApi="p" name="TextAppearance.CinemaInk.Hero" parent="TextAppearance.AppCompat.Large">
+        <item name="android:fontFamily">@font/syne_family</item>
+        <item name="fontFamily">@font/syne_family</item>
+        <item name="android:fontVariationSettings">&quot;wght&quot; 800</item>
         <item name="android:textSize">34sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">-0.04</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
 
-    <style name="TextAppearance.CinemaInk.Brand" parent="TextAppearance.AppCompat.Large">
-        <item name="android:fontFamily">@font/syne</item>
-        <item name="fontFamily">@font/syne</item>
+    <style tools:targetApi="p" name="TextAppearance.CinemaInk.Brand" parent="TextAppearance.AppCompat.Large">
+        <item name="android:fontFamily">@font/syne_family</item>
+        <item name="fontFamily">@font/syne_family</item>
+        <item name="android:fontVariationSettings">&quot;wght&quot; 800</item>
         <item name="android:textSize">28sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">-0.03</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
 
-    <style name="TextAppearance.CinemaInk.Title" parent="TextAppearance.AppCompat.Title">
-        <item name="android:fontFamily">@font/outfit</item>
-        <item name="fontFamily">@font/outfit</item>
+    <style tools:targetApi="p" name="TextAppearance.CinemaInk.Title" parent="TextAppearance.AppCompat.Title">
+        <item name="android:fontFamily">@font/outfit_family</item>
+        <item name="fontFamily">@font/outfit_family</item>
+        <item name="android:fontVariationSettings">&quot;wght&quot; 700</item>
         <item name="android:textSize">20sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">-0.015</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
 
-    <style name="TextAppearance.CinemaInk.Eyebrow" parent="TextAppearance.AppCompat.Caption">
-        <item name="android:fontFamily">@font/manrope</item>
-        <item name="fontFamily">@font/manrope</item>
+    <style tools:targetApi="p" name="TextAppearance.CinemaInk.Eyebrow" parent="TextAppearance.AppCompat.Caption">
+        <item name="android:fontFamily">@font/manrope_family</item>
+        <item name="fontFamily">@font/manrope_family</item>
+        <item name="android:fontVariationSettings">&quot;wght&quot; 800</item>
         <item name="android:textSize">11sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">0.14</item>
@@ -106,17 +110,19 @@
         <item name="android:textColor">?attr/colorPrimary</item>
     </style>
 
-    <style name="TextAppearance.CinemaInk.Body" parent="TextAppearance.AppCompat.Body1">
-        <item name="android:fontFamily">@font/manrope</item>
-        <item name="fontFamily">@font/manrope</item>
+    <style tools:targetApi="p" name="TextAppearance.CinemaInk.Body" parent="TextAppearance.AppCompat.Body1">
+        <item name="android:fontFamily">@font/manrope_family</item>
+        <item name="fontFamily">@font/manrope_family</item>
+        <item name="android:fontVariationSettings">&quot;wght&quot; 500</item>
         <item name="android:textSize">14sp</item>
         <item name="android:lineSpacingMultiplier">1.25</item>
         <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 
-    <style name="TextAppearance.CinemaInk.Caption" parent="TextAppearance.AppCompat.Caption">
-        <item name="android:fontFamily">@font/manrope</item>
-        <item name="fontFamily">@font/manrope</item>
+    <style tools:targetApi="p" name="TextAppearance.CinemaInk.Caption" parent="TextAppearance.AppCompat.Caption">
+        <item name="android:fontFamily">@font/manrope_family</item>
+        <item name="fontFamily">@font/manrope_family</item>
+        <item name="android:fontVariationSettings">&quot;wght&quot; 500</item>
         <item name="android:textSize">12sp</item>
         <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>

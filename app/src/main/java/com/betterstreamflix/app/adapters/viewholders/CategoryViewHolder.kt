@@ -367,30 +367,6 @@ class CategoryViewHolder(
         binding.rvCategory.visibility = View.VISIBLE
         bindShelfWeather(binding.tvCategoryTitle, binding.rvCategory, binding.tvShelfWeather)
 
-        binding.tvCategoryTitle.setBackgroundResource(R.drawable.bg_outlined_chip)
-        binding.tvCategoryTitle.setTextColor(
-            com.google.android.material.color.MaterialColors.getColor(
-                binding.tvCategoryTitle,
-                androidx.appcompat.R.attr.colorPrimary,
-            ),
-        )
-        val density = binding.root.resources.displayMetrics.density
-        binding.tvCategoryTitle.layoutParams =
-            binding.tvCategoryTitle.layoutParams.apply {
-                width = android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-            }
-        binding.tvCategoryTitle.setPadding(
-            (14 * density).toInt(),
-            (7 * density).toInt(),
-            (14 * density).toInt(),
-            (7 * density).toInt(),
-        )
-        with(com.betterstreamflix.app.utils.ExpPressEffects) {
-            binding.tvCategoryTitle.applyExpPress()
-        }
-        binding.tvCategoryTitle.setOnClickListener {
-            ExpMotion.hapticTap(it)
-        }
         binding.root.findViewById<View>(R.id.v_category_rule)?.visibility = View.VISIBLE
         binding.root.findViewById<View>(R.id.v_category_edge_fade_start)?.visibility = View.VISIBLE
         binding.root.findViewById<View>(R.id.v_category_edge_fade_end)?.visibility = View.VISIBLE

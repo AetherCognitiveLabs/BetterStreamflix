@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Variable-font weight map: outfit.ttf defaults to Thin (100); route
+     regular/bold requests to explicit wght instances (API 26+; older
+     releases fall back to the default instance, same as before). -->
+<font-family xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <font
+        android:font="@font/outfit"
+        android:fontStyle="normal"
+        android:fontWeight="400"
+        android:fontVariationSettings="&quot;wght&quot; 400"
+        app:font="@font/outfit"
+        app:fontStyle="normal"
+        app:fontWeight="400"
+        app:fontVariationSettings="&quot;wght&quot; 400" />
+    <font
+        android:font="@font/outfit"
+        android:fontStyle="normal"
+        android:fontWeight="700"
+        android:fontVariationSettings="&quot;wght&quot; 700"
+        app:font="@font/outfit"
+        app:fontStyle="normal"
+        app:fontWeight="700"
+        app:fontVariationSettings="&quot;wght&quot; 700" />
+</font-family>
