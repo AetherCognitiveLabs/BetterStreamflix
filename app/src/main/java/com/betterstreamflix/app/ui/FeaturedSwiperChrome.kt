@@ -194,7 +194,7 @@ object FeaturedSwiperChrome {
         val play = ContextCompat.getDrawable(button.context, R.drawable.ic_featured_play)
         TextViewCompat.setCompoundDrawablesRelativeWithIntrinsicBounds(button, play, null, null, null)
         button.setTextColor(ContextCompat.getColor(button.context, R.color.cinema_cta_ink))
-        button.compoundDrawableTintList = null
+        TextViewCompat.setCompoundDrawableTintList(button, null)
     }
 
     fun bindListButton(
