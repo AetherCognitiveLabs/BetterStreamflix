@@ -12,6 +12,7 @@
     android:paddingVertical="10dp">
 
     <FrameLayout
+        tools:targetApi="31"
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:background="@drawable/bg_exp_icon_chip"

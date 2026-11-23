@@ -6,6 +6,7 @@
     android:layout_height="wrap_content">
 
     <TextView
+        tools:targetApi="28"
         android:id="@+id/tv_tv_show_cast_label"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
