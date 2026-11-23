@@ -241,12 +241,15 @@ class DownloadsAdapter(
 
         fun bind(item: DownloadRowUiModel.Item) {
             title.text = item.entity.title
-            subtitle.text = listOfNotNull(
+            val parts = listOfNotNull(
                 item.entity.subtitle.takeIf { it.isNotBlank() },
                 item.entity.providerName,
                 item.entity.serverName.takeIf { it.isNotBlank() },
                 item.entity.qualityLabel.takeIf { it.isNotBlank() },
-            ).joinToString(" · ") + watchedSuffix(item)
+            ).joinToString(" · ")
+            subtitle.text = itemView.context.getString(
+                R.string.download_row_subtitle, parts, watchedSuffix(item),
+            )
             val posterUrl = ArtworkUrls.preferW500(item.entity.posterUrl) ?: item.entity.posterUrl
             Glide.with(poster).load(posterUrl).centerCrop().into(poster)
             TvFocusChain.linkHorizontal(actionPrimary, actionDelete)

@@ -291,7 +291,7 @@ class EpisodeViewHolder(
         bindEpisodeProgress(binding.pbEpisodeProgress)
 
         val title = episode.title ?: context.getString(R.string.episode_number, episode.number)
-        binding.tvEpisodeTitle.text = "E${episode.number} · $title"
+        binding.tvEpisodeTitle.text = context.getString(R.string.episode_title_row, episode.number, title)
         binding.tvEpisodeTitle.setTextColor(
             ContextCompat.getColor(context, R.color.cinema_text),
         )

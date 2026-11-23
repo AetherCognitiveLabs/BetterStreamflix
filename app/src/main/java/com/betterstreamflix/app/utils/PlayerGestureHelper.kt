@@ -68,7 +68,9 @@ class PlayerGestureHelper(
     private fun showSeekFeedback() {
         val pill = seekFeedback ?: return
         val sign = if (seekAccumMs >= 0) "+" else "−"
-        pill.text = "$sign${kotlin.math.abs(seekAccumMs) / 1000} s"
+        pill.text = pill.context.getString(
+            R.string.seek_seconds_fmt, sign, kotlin.math.abs(seekAccumMs) / 1000,
+        )
         if (!pill.isVisible) {
             pill.visibility = View.VISIBLE
             pill.alpha = 0f
@@ -179,7 +181,7 @@ class PlayerGestureHelper(
                 volumeLayout.visibility = View.VISIBLE
                 brightnessLayout.visibility = View.GONE
                 volumeBar.progress = 100
-                volumeText.text = "2\u00D7"
+                volumeText.text = volumeText.context.getString(R.string.speed_boost_label)
                 onSpeedBoost?.invoke(true)
             }
         })
@@ -255,7 +257,7 @@ class PlayerGestureHelper(
         
         val progress = (newBrightness * 100).toInt()
         brightnessBar.progress = progress
-        brightnessText.text = "$progress%"
+        brightnessText.text = brightnessText.context.getString(R.string.percent_fmt, progress)
     }
 
     private fun handleVolume(delta: Float) {
@@ -281,7 +283,7 @@ class PlayerGestureHelper(
         val denom = maxVolume.coerceAtLeast(1)
         val progress = (currentVolumeFloat / denom * 100).toInt()
         volumeBar.progress = progress
-        volumeText.text = "$progress%"
+        volumeText.text = volumeText.context.getString(R.string.percent_fmt, progress)
     }
 
     private fun hideBars() {

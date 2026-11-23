@@ -148,7 +148,7 @@ object HomeRemixUi {
             val ctx = holder.itemView.context
             holder.title.setText(titleRes(block))
             holder.summary.setText(summaryRes(block))
-            holder.pos.text = (position + 1).toString()
+            holder.pos.text = java.text.NumberFormat.getInstance().format(position + 1)
             holder.handle.setOnTouchListener { v, event ->
                 if (event.actionMasked == MotionEvent.ACTION_DOWN) {
                     ExpMotion.hapticTap(v)

@@ -508,6 +508,14 @@
     <string name="control_plus" translatable="false">+</string>
     <string name="control_chevron" translatable="false">›</string>
     <string name="about_github_url" translatable="false">github.com/streamflix-reborn2/streamflix</string>
+    <string name="queue_row_label" translatable="false">%1$s%2$s</string>
+    <string name="cast_device_row" translatable="false">%1$s · %2$s · %3$s</string>
+    <string name="download_row_subtitle" translatable="false">%1$s%2$s</string>
+    <string name="episode_title_row" translatable="false">E%1$d · %2$s</string>
+    <string name="seek_seconds_fmt" translatable="false">%1$s%2$d s</string>
+    <string name="speed_boost_label" translatable="false">2×</string>
+    <string name="percent_fmt" translatable="false">%1$d%%</string>
+    <string name="providers_subtitle_fmt" translatable="false">%1$s · %2$s%3$s</string>
 <string name="settings_view_crash_log_title">View last crash log</string>
     <string name="settings_view_crash_log_summary">Show the most recent local crash report</string>
     <string name="settings_view_crash_log_empty">No crash logs found</string>

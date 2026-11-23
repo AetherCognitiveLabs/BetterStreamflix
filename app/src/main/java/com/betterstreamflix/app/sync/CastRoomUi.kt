@@ -836,7 +836,7 @@ object CastRoomUi {
                 queueContainer.addView(
                     TextView(context).apply {
                         val marker = if (index == p.nowPlayingIndex) "▶ " else "${index + 1}. "
-                        text = marker + CastRoomQueue.displayLabel(item)
+                        text = context.getString(R.string.queue_row_label, marker, CastRoomQueue.displayLabel(item))
                         textSize = 15f
                         setPadding(0, gap + gap / 2, 0, gap + gap / 2)
                         isClickable = true

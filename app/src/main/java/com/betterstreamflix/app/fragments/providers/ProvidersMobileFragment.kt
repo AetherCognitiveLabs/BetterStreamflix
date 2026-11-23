@@ -234,10 +234,13 @@ class ProvidersMobileFragment : Fragment() {
         val filtered = ProvidersSearch.filter(allProviders, searchQuery)
             .sortedByDescending { it.name == activeName }
         binding.tvProvidersSubtitle.text = getString(
-            R.string.providers_choose_subtitle
-        ) + " · " + resources.getQuantityString(
-            R.plurals.providers_results_count, filtered.size, filtered.size,
-        ) + activeName?.let { " · $it" }.orEmpty()
+            R.string.providers_subtitle_fmt,
+            getString(R.string.providers_choose_subtitle),
+            resources.getQuantityString(
+                R.plurals.providers_results_count, filtered.size, filtered.size,
+            ),
+            activeName?.let { " · $it" }.orEmpty(),
+        )
         appAdapter.submitList(filtered.onEach {
             it.itemType = AppAdapter.Type.PROVIDER_MOBILE_ITEM
         })

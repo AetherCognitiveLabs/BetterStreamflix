@@ -365,9 +365,9 @@ class OfflineStudioController(
         wifiSwitch?.isChecked = snap.wifiOnly
         bindingControls = false
 
-        lookaheadValue?.text = snap.smartLookahead.toString()
-        quotaValue?.text = snap.smartSeriesQuota.toString()
-        concurrentValue?.text = snap.maxConcurrent.toString()
+        lookaheadValue?.text = java.text.NumberFormat.getInstance().format(snap.smartLookahead)
+        quotaValue?.text = java.text.NumberFormat.getInstance().format(snap.smartSeriesQuota)
+        concurrentValue?.text = java.text.NumberFormat.getInstance().format(snap.maxConcurrent)
         softValue?.text = if (snap.softLimitGb <= 0) {
             ctx.getString(R.string.settings_download_soft_limit_unlimited)
         } else {

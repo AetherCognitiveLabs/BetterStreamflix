@@ -342,7 +342,12 @@ object CastSheet {
             })
             val proto = if (tv.kind == SmartTvBridge.TvDevice.Kind.TIZEN) "TIZEN WSS" else "WEBOS SSAP"
             texts.addView(TextView(context).apply {
-                text = "$proto · ${tv.host} · ${status[tv.id] ?: context.getString(R.string.cast_sheet_offline)}"
+                text = context.getString(
+                    R.string.cast_device_row,
+                    proto,
+                    tv.host,
+                    status[tv.id] ?: context.getString(R.string.cast_sheet_offline),
+                )
                 setTextColor(
                     context.getColor(
                         if (tv.connected) R.color.cinema_accent else R.color.cinema_text_faint,
