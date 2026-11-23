@@ -86,6 +86,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:hint="@string/watch_party_chat_hint"
+                android:importantForAutofill="no"
                 android:imeOptions="actionSend"
                 android:inputType="textCapSentences"
                 android:maxLength="280"

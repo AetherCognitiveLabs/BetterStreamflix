@@ -330,7 +330,7 @@ class ProfilePickerDialog : DialogFragment() {
         item.findViewById<View>(R.id.v_profile_active_ring).apply {
             val wasVisible = isVisible
             isVisible = !manageMode && profile.id == activeId
-            if (visibility == View.VISIBLE) {
+            if (isVisible) {
                 val primary = com.google.android.material.color.MaterialColors.getColor(
                     this,
                     androidx.appcompat.R.attr.colorPrimary,

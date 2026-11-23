@@ -3,4 +3,23 @@
     <!-- Deliberate: we override exo_styled_* drawables to skin the player
          controls, and Theme_MediaRouter is required for the cast sheet. -->
     <issue id="PrivateResource" severity="ignore"/>
+
+    <!-- Root layouts re-paint the app background on purpose: the theme's
+         windowBackground is the branded splash drawable, not the screen
+         background, so removing these paints would show the splash
+         behind the content. -->
+    <issue id="Overdraw" severity="ignore"/>
+
+    <!-- notifyDataSetChanged is correct for these small adapters: submit()
+         replaces the whole list, so item-level notifications would need
+         a DiffUtil pass for no visible gain. -->
+    <issue id="NotifyDataSetChanged" severity="ignore"/>
+
+    <!-- Dialog content is inflated with a null root on purpose — layout
+         params on the root of a dialog view are meaningless anyway. -->
+    <issue id="InflateParams" severity="ignore"/>
+
+    <!-- Caption/pill text sizes below 11sp are an intentional part of the
+         design language (meta chips, pin labels). -->
+    <issue id="SmallSp" severity="ignore"/>
 </lint>

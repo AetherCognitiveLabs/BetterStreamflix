@@ -1,6 +1,7 @@
 package com.betterstreamflix.app.fragments.settings
 
 import androidx.fragment.app.Fragment
+import androidx.core.net.toUri
 import androidx.preference.Preference
 import androidx.preference.SwitchPreference
 import androidx.preference.SwitchPreferenceCompat
@@ -41,7 +42,7 @@ object NotificationsSettingsController {
                     // app details is the closest pre-O equivalent.
                     android.content.Intent(
                         android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        android.net.Uri.parse("package:" + context.packageName),
+                        ("package:" + context.packageName).toUri(),
                     )
                 }
                 runCatching { context.startActivity(intent) }
