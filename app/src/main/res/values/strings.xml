@@ -504,6 +504,10 @@
     <string name="settings_show_vavoo_vod_summary">List Vavoo VOD as selectable catalog providers (also used inside TMDb DE)</string>
         <string name="manga_cover_desc">Manga cover</string>
     <string name="manga_page_desc">Manga page</string>
+    <string name="control_minus" translatable="false">−</string>
+    <string name="control_plus" translatable="false">+</string>
+    <string name="control_chevron" translatable="false">›</string>
+    <string name="about_github_url" translatable="false">github.com/streamflix-reborn2/streamflix</string>
 <string name="settings_view_crash_log_title">View last crash log</string>
     <string name="settings_view_crash_log_summary">Show the most recent local crash report</string>
     <string name="settings_view_crash_log_empty">No crash logs found</string>

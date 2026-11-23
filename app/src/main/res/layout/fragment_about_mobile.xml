@@ -340,7 +340,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.AppCompat.Body1"
-                        android:text="github.com/streamflix-reborn2/streamflix"
+                        android:text="@string/about_github_url"
                         android:textColor="@color/support_text_secondary"
                         android:textSize="12sp" />
                 </LinearLayout>
