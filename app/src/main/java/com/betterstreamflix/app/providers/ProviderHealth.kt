@@ -27,6 +27,15 @@ object ProviderHealth {
         "SFlix",
         // Embedindia player is JS/ad-gated with no plaintext m3u8; catalog still loads via PPV API.
         "SportsBite",
+        // burningseries.co serves a parked page (162.4.84.x sinkhole); bs.to has no A record.
+        "BurningSeries",
+        // animebum.net DNS maps to 127.0.0.1 — sabotaged/self-parked zone.
+        "AnimeBum",
+        // streamsports99.su resolves but the host never answers.
+        "StreamSports99",
+        // librefutbol2.com / tvporinternet.org resolve to the same dead host (23.152.40.244).
+        "Tv Libre Futbol",
+        "TvPorInternet2",
     )
 
     /**
@@ -53,6 +62,11 @@ object ProviderHealth {
         "StreamingIta",
         "AnyMovie",
         "SFlix",
+        "BurningSeries",
+        "AnimeBum",
+        "StreamSports99",
+        "Tv Libre Futbol",
+        "TvPorInternet2",
     )
 
     fun supportsDomainUpdate(provider: Provider): Boolean =
@@ -82,7 +96,7 @@ object ProviderHealth {
         "DaddyLive TV",
         "MAGISTV",
         "CableVisionHD",
-        "StreamSports99",
+        // StreamSports99 quarantined (dead host) — omit from smoke priority.
     )
 
     fun isQuarantined(provider: Provider): Boolean =

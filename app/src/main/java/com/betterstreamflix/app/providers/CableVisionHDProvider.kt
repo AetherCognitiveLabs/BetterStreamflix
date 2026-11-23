@@ -27,7 +27,7 @@ import java.net.URLDecoder
 
 object CableVisionHDProvider : IptvProvider, ProviderConfigUrl {
     override val name = "CableVisionHD"
-    override val defaultBaseUrl = "https://www.cablevisionhd.com"
+    override val defaultBaseUrl = "https://www.cablevisionhd.org"
     override val baseUrl: String
         get() = UserPreferences.getProviderCache(this, UserPreferences.PROVIDER_URL).ifBlank { defaultBaseUrl }
     override val changeUrlMutex = Mutex()

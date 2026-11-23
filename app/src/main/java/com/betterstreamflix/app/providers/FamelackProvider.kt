@@ -107,10 +107,10 @@ object FamelackProvider : IptvProvider, ProviderConfigUrl {
     }
 
     private fun refreshIndex() {
-        knownCountries = fetchGithubNames("tv/compressed/countries")
+        knownCountries = fetchGithubNames("tv/countries")
             .map { it.removeSuffix(".json").lowercase(Locale.US) }
             .ifEmpty { HOME_COUNTRIES }
-        knownCategories = fetchGithubNames("tv/compressed/categories")
+        knownCategories = fetchGithubNames("tv/categories")
             .map { it.removeSuffix(".json").lowercase(Locale.US) }
             .filter { it != "all" }
             .ifEmpty { HOME_CATEGORIES }
@@ -140,7 +140,7 @@ object FamelackProvider : IptvProvider, ProviderConfigUrl {
     private fun loadCategory(slug: String): List<Channel> {
         val key = "cat:$slug"
         packCache[key]?.let { return it }
-        val url = "$baseUrl/tv/compressed/categories/$slug.json"
+        val url = "$baseUrl/tv/categories/$slug.json"
         val list = parseChannelArray(fetchGzipJson(url), groupFallback = slug, countryFallback = "")
         if (list.isNotEmpty()) packCache[key] = list
         return list
@@ -150,7 +150,7 @@ object FamelackProvider : IptvProvider, ProviderConfigUrl {
         val normalized = code.lowercase(Locale.US).let { if (it == "gb") "uk" else it }
         val key = "country:$normalized"
         packCache[key]?.let { return it }
-        val url = "$baseUrl/tv/compressed/countries/$normalized.json"
+        val url = "$baseUrl/tv/countries/$normalized.json"
         val list = parseChannelArray(
             fetchGzipJson(url),
             groupFallback = "general",
