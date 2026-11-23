@@ -64,7 +64,7 @@ internal fun TvShowViewHolder.bindTvShowTvDetail(binding: ContentTvShowTvBinding
     binding.ivTvShowPoster.run {
         loadTvShowPoster(tvShow) {
             fallback(R.drawable.glide_fallback_cover)
-            transition(DrawableTransitionOptions.withCrossFade())
+            .transition(DrawableTransitionOptions.withCrossFade())
         }
     }
     binding.tvTvShowTitle.text = tvShow.title

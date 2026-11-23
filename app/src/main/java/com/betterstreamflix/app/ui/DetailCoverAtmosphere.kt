@@ -25,14 +25,14 @@ object DetailCoverAtmosphere {
             cover.setTag(R.id.detail_cover_url_tag, sharpUrl)
             cover.loadMovieBanner(movie, hero = false) {
                 centerCrop()
-                transition(DrawableTransitionOptions.withCrossFade(320))
+                .transition(DrawableTransitionOptions.withCrossFade(320))
             }
         }
         bindSoft(soft, softUrlKey = ArtworkUrls.bannerOrPoster(movie.banner, movie.poster, hero = true)) { softCover ->
             // Soft wash uses w1280 — cheaper decode under the blur.
             softCover.loadMovieBanner(movie, hero = true) {
                 centerCrop()
-                transition(DrawableTransitionOptions.withCrossFade(320))
+                .transition(DrawableTransitionOptions.withCrossFade(320))
             }
         }
     }
@@ -43,13 +43,13 @@ object DetailCoverAtmosphere {
             cover.setTag(R.id.detail_cover_url_tag, sharpUrl)
             cover.loadTvShowBanner(tvShow, hero = false) {
                 centerCrop()
-                transition(DrawableTransitionOptions.withCrossFade(320))
+                .transition(DrawableTransitionOptions.withCrossFade(320))
             }
         }
         bindSoft(soft, softUrlKey = ArtworkUrls.bannerOrPoster(tvShow.banner, tvShow.poster, hero = true)) { softCover ->
             softCover.loadTvShowBanner(tvShow, hero = true) {
                 centerCrop()
-                transition(DrawableTransitionOptions.withCrossFade(320))
+                .transition(DrawableTransitionOptions.withCrossFade(320))
             }
         }
     }

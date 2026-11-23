@@ -1091,11 +1091,10 @@ class EpisodeViewHolder(
                         ?: episode.poster,
                 )
                 .error(R.drawable.glide_fallback_cover)
-                .apply {
-                    if (withFallback) fallback(R.drawable.glide_fallback_cover)
-                }
-                .override(w, h)
-                .centerCrop()
+            if (withFallback) {
+                request = request.fallback(R.drawable.glide_fallback_cover)
+            }
+            request = request.override(w, h).centerCrop()
             if (!reduce) {
                 request = request.transition(DrawableTransitionOptions.withCrossFade())
             }
@@ -1104,16 +1103,15 @@ class EpisodeViewHolder(
         }
 
         loadTvShowCardArtwork(tvShow) {
-            error(R.drawable.glide_fallback_cover)
-            apply {
-                if (withFallback) fallback(R.drawable.glide_fallback_cover)
+            var builder = error(R.drawable.glide_fallback_cover)
+            if (withFallback) {
+                builder = builder.fallback(R.drawable.glide_fallback_cover)
             }
-            override(w, h)
-            centerCrop()
+            builder = builder.override(w, h).centerCrop()
             if (!reduce) {
-                transition(DrawableTransitionOptions.withCrossFade())
+                builder.transition(DrawableTransitionOptions.withCrossFade())
             } else {
-                this
+                builder
             }
         }
     }

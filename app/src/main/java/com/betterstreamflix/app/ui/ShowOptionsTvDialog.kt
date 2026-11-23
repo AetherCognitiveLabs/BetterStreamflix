@@ -355,7 +355,7 @@ class ShowOptionsTvDialog(
     private fun displayMovie(movie: Movie) {
         binding.ivOptionsShowPoster.loadMoviePoster(movie) {
             fallback(R.drawable.glide_fallback_cover)
-            fitCenter()
+            .fitCenter()
         }
 
         binding.tvOptionsShowTitle.text = movie.title
@@ -510,7 +510,7 @@ class ShowOptionsTvDialog(
     private fun displayTvShow(tvShow: TvShow) {
         binding.ivOptionsShowPoster.loadTvShowPoster(tvShow) {
             fallback(R.drawable.glide_fallback_cover)
-            fitCenter()
+            .fitCenter()
         }
 
         binding.tvOptionsShowTitle.text = tvShow.title

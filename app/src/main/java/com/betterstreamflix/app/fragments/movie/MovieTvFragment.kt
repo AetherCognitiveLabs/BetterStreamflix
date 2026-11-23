@@ -188,11 +188,11 @@ class MovieTvFragment : Fragment() {
             binding.ivMovieBanner.loadMovieBanner(movie, hero = false) {
                 val (w, h) = com.betterstreamflix.app.ui.FeaturedSwiperChrome
                     .tvBackdropOverride(requireContext())
-                override(w, h)
+                val sized = override(w, h)
                 if (!DeviceCapabilities.shouldReduceHomeEffects(requireContext())) {
-                    transition(DrawableTransitionOptions.withCrossFade())
+                    sized.transition(DrawableTransitionOptions.withCrossFade())
                 } else {
-                    this
+                    sized
                 }
             }
         }
