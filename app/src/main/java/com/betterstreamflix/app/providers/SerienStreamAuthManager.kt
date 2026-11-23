@@ -3,6 +3,7 @@ package com.betterstreamflix.app.providers
 import android.net.Uri
 import android.util.Log
 import android.webkit.CookieManager
+import androidx.core.net.toUri
 import com.betterstreamflix.app.player.SerienStreamBypassHelper
 import com.betterstreamflix.app.utils.NetworkClient
 import com.betterstreamflix.app.utils.UserPreferences
@@ -561,7 +562,7 @@ object SerienStreamAuthManager {
             }
         }
         targets.forEach { target ->
-            val host = runCatching { Uri.parse(target).host }.getOrNull()
+            val host = runCatching { target.toUri().host }.getOrNull()
             // Expire known names.
             names.forEach { name ->
                 runCatching {

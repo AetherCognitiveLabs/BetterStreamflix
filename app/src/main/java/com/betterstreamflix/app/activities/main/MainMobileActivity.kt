@@ -12,10 +12,15 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
+import androidx.core.view.size
 import androidx.core.view.updatePadding
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
@@ -193,7 +198,7 @@ class MainMobileActivity : FragmentActivity() {
             val currentFragment = navHostFragment?.childFragmentManager?.primaryNavigationFragment
 
             val isPlayer = currentFragment is PlayerMobileFragment
-            val isBottomNavVisible = binding.bnvMain.visibility == View.VISIBLE
+            val isBottomNavVisible = binding.bnvMain.isVisible
 
             val bottomPadding = if (isPlayer || isBottomNavVisible) 0 else insets.bottom
             val topPadding = if (isPlayer) 0 else insets.top
@@ -640,7 +645,7 @@ class MainMobileActivity : FragmentActivity() {
         binding.bnvMain.visibility = navVisibility
         // Nav container view shares the bottom-nav visibility state.
         binding.root.findViewById<View>(R.id.bv_main_nav)?.let { pill ->
-            val wasVisible = pill.visibility == View.VISIBLE
+            val wasVisible = pill.isVisible
             pill.visibility = navVisibility
             if (showBottomNav && !wasVisible) {
                 ExpMotion.popIn(pill)
@@ -653,7 +658,7 @@ class MainMobileActivity : FragmentActivity() {
             isTopLevelProviderDestination(destinationId) &&
             destinationId != R.id.search &&
             destinationId != R.id.home
-        val searchWasVisible = binding.btnMainSearch.visibility == View.VISIBLE
+        val searchWasVisible = binding.btnMainSearch.isVisible
         if (showSearch) {
             binding.btnMainSearch.visibility = View.VISIBLE
             if (!searchWasVisible) {
@@ -683,7 +688,7 @@ class MainMobileActivity : FragmentActivity() {
             }.onFailure {
                 controller.setBackgroundResource(R.drawable.bg_exp_cast_mini_flat)
             }
-            val wasVisible = controller.visibility == View.VISIBLE
+            val wasVisible = controller.isVisible
             controller.visibility = View.VISIBLE
             controller.elevation = 10f * resources.displayMetrics.density
             if (!wasVisible) ExpMotion.popIn(controller)
@@ -734,7 +739,7 @@ class MainMobileActivity : FragmentActivity() {
         } else {
             controller.elevation = 0f
             controller.setTag(R.id.exp_enter_animated_tag, null)
-            if (controller.visibility == View.VISIBLE) {
+            if (controller.isVisible) {
                 ExpMotion.fadeOutAndHide(controller)
             } else {
                 controller.visibility = View.GONE
@@ -782,7 +787,7 @@ class MainMobileActivity : FragmentActivity() {
             val hiddenSlot = intArrayOf(R.id.movies, R.id.tv_shows, R.id.downloads, R.id.favorites)
                 .firstOrNull { navMenu.findItem(it)?.isVisible == false }
             hiddenSlot?.let { navMenu.removeItem(it) }
-            if (navMenu.size() < 6) {
+            if (navMenu.size < 6) {
                 navMenu.add(
                     android.view.Menu.NONE,
                     R.id.live_hub,
@@ -1174,7 +1179,7 @@ class MainMobileActivity : FragmentActivity() {
         if (url.isBlank()) return false
         if (SerienStreamProvider.isSerienStreamHost(url)) return true
         if (KinoGerProvider.isKinoGerHost(url)) return true
-        val host = runCatching { android.net.Uri.parse(url).host.orEmpty().lowercase() }
+        val host = runCatching { url.toUri().host.orEmpty().lowercase() }
             .getOrDefault("")
         return host == "challenges.cloudflare.com" ||
             host.endsWith(".challenge-platform.com") ||
@@ -1268,7 +1273,7 @@ class MainMobileActivity : FragmentActivity() {
             .setInterpolator(android.view.animation.DecelerateInterpolator())
             .start()
         binding.root.findViewById<View>(R.id.cast_mini_controller)?.let { mini ->
-            if (mini.visibility != View.VISIBLE) return@let
+            if (!mini.isVisible) return@let
             mini.animate().cancel()
             mini.animate()
                 .translationY(dy)

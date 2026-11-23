@@ -19,6 +19,7 @@
         android:padding="3dp">
 
         <ImageView
+        tools:targetApi="31"
             android:id="@+id/iv_channel_pin"
             android:layout_width="match_parent"
             android:layout_height="match_parent"

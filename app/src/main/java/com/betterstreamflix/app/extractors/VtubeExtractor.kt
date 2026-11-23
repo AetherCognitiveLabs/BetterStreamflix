@@ -1,5 +1,6 @@
 package com.betterstreamflix.app.extractors
 
+import androidx.core.net.toUri
 import com.betterstreamflix.app.utils.withExtractorTimeouts
 import android.net.Uri
 import com.betterstreamflix.app.models.Video
@@ -32,7 +33,7 @@ class VtubeExtractor : Extractor() {
                 ?.getOrNull(1)
             ?: throw Exception("Unable to extract Vtube source")
 
-        val uri = Uri.parse(link)
+        val uri = link.toUri()
         val origin = "${uri.scheme}://${uri.host}"
 
         return Video(

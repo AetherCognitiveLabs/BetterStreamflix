@@ -195,6 +195,7 @@
                 app:layout_constraintTop_toBottomOf="@id/hsv_tg_gate_benefits">
 
                 <LinearLayout
+        android:baselineAligned="false"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
@@ -296,6 +297,7 @@
                 app:layout_constraintTop_toBottomOf="@id/row_tg_gate_telegram">
 
                 <LinearLayout
+        android:baselineAligned="false"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"

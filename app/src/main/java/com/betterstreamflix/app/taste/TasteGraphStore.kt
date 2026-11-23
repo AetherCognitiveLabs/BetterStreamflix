@@ -1,6 +1,8 @@
 package com.betterstreamflix.app.taste
 
 import android.content.Context
+import androidx.core.content.edit
+import androidx.core.view.isNotEmpty
 import com.betterstreamflix.app.profiles.ProfileManager
 import org.json.JSONArray
 import org.json.JSONObject
@@ -48,7 +50,7 @@ object TasteGraphStore {
                     .put("tv", e.isTv),
             )
         }
-        prefs(context).edit().putString(storageKey(KEY_SIGNALS, profileId), arr.toString()).apply()
+        prefs(context).edit { putString(storageKey(KEY_SIGNALS, profileId), arr.toString()) }
     }
 
     fun loadGenreAffinity(
@@ -69,7 +71,7 @@ object TasteGraphStore {
             .sortedByDescending { it.value }
             .take(80)
             .forEach { (id, score) -> obj.put(id, score.toDouble()) }
-        prefs(context).edit().putString(storageKey(KEY_AFFINITY, profileId), obj.toString()).apply()
+        prefs(context).edit { putString(storageKey(KEY_AFFINITY, profileId), obj.toString()) }
     }
 
     fun loadQueryTokens(
@@ -87,7 +89,7 @@ object TasteGraphStore {
     ) {
         val arr = JSONArray()
         tokens.take(MAX_TOKENS).forEach { arr.put(it) }
-        prefs(context).edit().putString(storageKey(KEY_QUERY_TOKENS, profileId), arr.toString()).apply()
+        prefs(context).edit { putString(storageKey(KEY_QUERY_TOKENS, profileId), arr.toString()) }
     }
 
     fun loadLastWatchEngagementMs(
@@ -119,21 +121,21 @@ object TasteGraphStore {
         val capped = map.entries.sortedByDescending { it.value }.take(80)
         val obj = JSONObject()
         capped.forEach { (k, v) -> obj.put(k, v) }
-        prefs(context).edit()
-            .putString(storageKey(KEY_WATCH_ENGAGEMENT, profileId), obj.toString())
-            .apply()
+        prefs(context).edit {
+            putString(storageKey(KEY_WATCH_ENGAGEMENT, profileId), obj.toString())
+        }
     }
 
     fun clearAll(
         context: Context,
         profileId: String = ProfileManager.activeProfileId,
     ) {
-        prefs(context).edit()
-            .remove(storageKey(KEY_SIGNALS, profileId))
-            .remove(storageKey(KEY_AFFINITY, profileId))
-            .remove(storageKey(KEY_QUERY_TOKENS, profileId))
-            .remove(storageKey(KEY_WATCH_ENGAGEMENT, profileId))
-            .apply()
+        prefs(context).edit {
+            remove(storageKey(KEY_SIGNALS, profileId))
+            remove(storageKey(KEY_AFFINITY, profileId))
+            remove(storageKey(KEY_QUERY_TOKENS, profileId))
+            remove(storageKey(KEY_WATCH_ENGAGEMENT, profileId))
+        }
     }
 
     fun clearNegatives(
@@ -150,9 +152,9 @@ object TasteGraphStore {
         clearAll(context, profileId)
         val p = prefs(context)
         val suffix = "_p_$profileId"
-        p.edit().also { editor ->
-            p.all.keys.filter { it.endsWith(suffix) }.forEach { editor.remove(it) }
-        }.apply()
+        p.edit {
+            p.all.keys.filter { it.endsWith(suffix) }.forEach { remove(it) }
+        }
     }
 
     /** Serialize signals for profile transfer (file export). */

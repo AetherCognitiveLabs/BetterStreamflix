@@ -101,7 +101,7 @@
                     android:contentDescription="@string/offline_studio_stepper_lookahead_minus"
                     android:focusable="true"
                     android:gravity="center"
-                    android:text="−"
+                    android:text="@string/control_minus"
                     android:textColor="#FFFFFFFF"
                     android:textSize="18sp" />
 
@@ -123,7 +123,7 @@
                     android:contentDescription="@string/offline_studio_stepper_lookahead_plus"
                     android:focusable="true"
                     android:gravity="center"
-                    android:text="+"
+                    android:text="@string/control_plus"
                     android:textColor="#FFFFFFFF"
                     android:textSize="18sp" />
             </LinearLayout>
@@ -152,7 +152,7 @@
                     android:contentDescription="@string/offline_studio_stepper_quota_minus"
                     android:focusable="true"
                     android:gravity="center"
-                    android:text="−"
+                    android:text="@string/control_minus"
                     android:textColor="#FFFFFFFF"
                     android:textSize="18sp" />
 
@@ -174,7 +174,7 @@
                     android:contentDescription="@string/offline_studio_stepper_quota_plus"
                     android:focusable="true"
                     android:gravity="center"
-                    android:text="+"
+                    android:text="@string/control_plus"
                     android:textColor="#FFFFFFFF"
                     android:textSize="18sp" />
             </LinearLayout>
@@ -274,7 +274,7 @@
                     android:contentDescription="@string/offline_studio_stepper_soft_minus"
                     android:focusable="true"
                     android:gravity="center"
-                    android:text="−"
+                    android:text="@string/control_minus"
                     android:textColor="#FFFFFFFF"
                     android:textSize="18sp" />
 
@@ -299,7 +299,7 @@
                     android:contentDescription="@string/offline_studio_stepper_soft_plus"
                     android:focusable="true"
                     android:gravity="center"
-                    android:text="+"
+                    android:text="@string/control_plus"
                     android:textColor="#FFFFFFFF"
                     android:textSize="18sp" />
             </LinearLayout>
@@ -328,7 +328,7 @@
                     android:contentDescription="@string/offline_studio_stepper_concurrent_minus"
                     android:focusable="true"
                     android:gravity="center"
-                    android:text="−"
+                    android:text="@string/control_minus"
                     android:textColor="#FFFFFFFF"
                     android:textSize="18sp" />
 
@@ -350,7 +350,7 @@
                     android:contentDescription="@string/offline_studio_stepper_concurrent_plus"
                     android:focusable="true"
                     android:gravity="center"
-                    android:text="+"
+                    android:text="@string/control_plus"
                     android:textColor="#FFFFFFFF"
                     android:textSize="18sp" />
             </LinearLayout>

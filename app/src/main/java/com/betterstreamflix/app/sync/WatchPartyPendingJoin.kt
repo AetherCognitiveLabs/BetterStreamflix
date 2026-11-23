@@ -1,6 +1,7 @@
 package com.betterstreamflix.app.sync
 
 import android.content.Context
+import androidx.core.content.edit
 import com.betterstreamflix.app.profiles.ProfileManager
 
 /** Offline / Kids-PIN queue for party deep links and join codes (per profile). */
@@ -47,10 +48,10 @@ object WatchPartyPendingJoin {
 
     @Synchronized
     fun clear(context: Context) {
-        prefs(context).edit()
-            .remove(KEY_TOKENS)
-            .remove(KEY_CODES)
-            .apply()
+        prefs(context).edit {
+            remove(KEY_TOKENS)
+            remove(KEY_CODES)
+        }
     }
 
     private fun prefs(context: Context) =
@@ -65,9 +66,9 @@ object WatchPartyPendingJoin {
     }
 
     private fun writeTokens(context: Context, tokens: List<String>) {
-        prefs(context).edit()
-            .putString(KEY_TOKENS, tokens.joinToString("\n"))
-            .apply()
+        prefs(context).edit {
+            putString(KEY_TOKENS, tokens.joinToString("\n"))
+        }
     }
 
     private fun readCodes(context: Context): List<String> {
@@ -76,8 +77,8 @@ object WatchPartyPendingJoin {
     }
 
     private fun writeCodes(context: Context, codes: List<String>) {
-        prefs(context).edit()
-            .putString(KEY_CODES, codes.joinToString("\n"))
-            .apply()
+        prefs(context).edit {
+            putString(KEY_CODES, codes.joinToString("\n"))
+        }
     }
 }

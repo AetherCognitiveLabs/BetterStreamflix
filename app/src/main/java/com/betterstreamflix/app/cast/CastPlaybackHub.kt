@@ -4,6 +4,9 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import androidx.core.net.toUri
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import androidx.media3.cast.CastPlayer
 import androidx.media3.cast.SessionAvailabilityListener
 import androidx.media3.common.MediaItem
@@ -225,7 +228,7 @@ object CastPlaybackHub {
 
     private fun copyContentUriToCache(context: Context, contentUri: String): java.io.File? {
         return runCatching {
-            val uri = android.net.Uri.parse(contentUri)
+            val uri = contentUri.toUri()
             val dir = java.io.File(context.cacheDir, "cast_subs").also { it.mkdirs() }
             val out = java.io.File(dir, "sub_${contentUri.hashCode().toUInt().toString(16)}.bin")
             context.contentResolver.openInputStream(uri)?.use { input ->

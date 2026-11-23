@@ -12,6 +12,10 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.core.graphics.drawable.toDrawable
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
 import com.betterstreamflix.app.utils.ExpDialogChrome
 import com.betterstreamflix.app.utils.ExpMotion
 import com.betterstreamflix.app.utils.ExpPressEffects
@@ -690,7 +694,7 @@ object ProfilesSettingsController {
         val dialog = (
             androidx.appcompat.app.AlertDialog.Builder(context)
         ).setView(view).create()
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.window?.setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
 
         val cancel = view.findViewById<TextView>(R.id.btn_profile_avatar_cancel)
         val ok = view.findViewById<TextView>(R.id.btn_profile_avatar_ok)
@@ -943,7 +947,7 @@ object ProfilesSettingsController {
         view.findViewById<TextView>(R.id.tv_profile_pin_title)?.text = title
         val input = view.findViewById<EditText>(R.id.et_profile_pin)
         val dialog = alertBuilder(context).setView(view).create()
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.window?.setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
         view.findViewById<TextView>(R.id.btn_profile_pin_cancel)?.setOnClickListener {
             ExpMotion.hapticTap(it)
             dialog.dismiss()

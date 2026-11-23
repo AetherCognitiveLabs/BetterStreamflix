@@ -194,7 +194,7 @@
     <string name="home_empty_choose_provider">Choose provider</string>
     <string name="exp_cd_search_clear">Clear search</string>
     <string name="exp_cd_voice_search">Voice search</string>
-    <string name="searching">Searching...</string>
+    <string name="searching">Searching…</string>
     <string name="result">Result</string>
     <string name="results">Results</string>
     <string name="switching_to_provider">Switching to %s</string>
@@ -502,7 +502,13 @@
     <string name="settings_show_quarantined_providers_summary">Include brittle/unstable providers in the picker</string>
     <string name="settings_show_vavoo_vod_title">Show Vavoo VOD providers</string>
     <string name="settings_show_vavoo_vod_summary">List Vavoo VOD as selectable catalog providers (also used inside TMDb DE)</string>
-    <string name="settings_view_crash_log_title">View last crash log</string>
+        <string name="manga_cover_desc">Manga cover</string>
+    <string name="manga_page_desc">Manga page</string>
+    <string name="control_minus" translatable="false">−</string>
+    <string name="control_plus" translatable="false">+</string>
+    <string name="control_chevron" translatable="false">›</string>
+    <string name="about_github_url" translatable="false">github.com/streamflix-reborn2/streamflix</string>
+<string name="settings_view_crash_log_title">View last crash log</string>
     <string name="settings_view_crash_log_summary">Show the most recent local crash report</string>
     <string name="settings_view_crash_log_empty">No crash logs found</string>
     <string name="settings_send_sentry_feedback_title">Send feedback to Sentry</string>
@@ -1240,7 +1246,7 @@
     <string name="voice_error_no_result">No voice input was detected.</string>
     <string name="voice_prompt">Speak now</string>
 
-    <string name="watch_trailer_with">Watch trailer with...</string>
+    <string name="watch_trailer_with">Watch trailer with…</string>
     <string name="youtube">YouTube</string>
     <string name="smarttube">SmartTube</string>
     <string name="smarttube_stable">SmartTube Stable</string>

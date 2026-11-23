@@ -116,6 +116,7 @@
 
         <!-- Google Cast row -->
         <LinearLayout
+        android:baselineAligned="false"
             android:id="@+id/ll_cast_google_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -378,7 +379,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/outfit"
-                android:text="›"
+                android:text="@string/control_chevron"
                 android:textColor="@color/cinema_text_faint"
                 android:textSize="20sp" />
         </LinearLayout>

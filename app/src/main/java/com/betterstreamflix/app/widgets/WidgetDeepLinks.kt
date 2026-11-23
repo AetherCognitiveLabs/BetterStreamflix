@@ -3,6 +3,9 @@ package com.betterstreamflix.app.widgets
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.core.net.toUri
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import com.betterstreamflix.app.activities.main.MainMobileActivity
 import com.betterstreamflix.app.activities.main.MainTvActivity
 import java.net.URLDecoder
@@ -80,7 +83,7 @@ object WidgetDeepLinks {
             if (isTv) MainTvActivity::class.java else MainMobileActivity::class.java,
         ).apply {
             action = Intent.ACTION_VIEW
-            data = Uri.parse(deepLink)
+            data = deepLink.toUri()
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
             `package` = context.packageName
         }

@@ -1,5 +1,8 @@
 package com.betterstreamflix.app.adapters.viewholders
 
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
 import com.betterstreamflix.app.models.TrailerCatalog
 import com.betterstreamflix.app.adapters.viewholders.detail.bindMovieMobileDetail
 import com.betterstreamflix.app.adapters.viewholders.detail.bindMovieTvDetail
@@ -381,7 +384,7 @@ class MovieViewHolder(
         binding.tvMovieQuality.apply {
             text = movie.quality ?: ""
             val show = !text.isNullOrEmpty()
-            val wasVisible = visibility == View.VISIBLE
+            val wasVisible = isVisible
             visibility = if (show) View.VISIBLE else View.GONE
             if (show) {
                 setBackgroundResource(R.drawable.bg_meta_pill)
@@ -394,7 +397,7 @@ class MovieViewHolder(
             text = year ?: context.getString(R.string.movie_item_type)
             if (!year.isNullOrBlank()) {
                 setBackgroundResource(R.drawable.bg_meta_pill)
-                val wasVisible = visibility == View.VISIBLE
+                val wasVisible = isVisible
                 visibility = View.VISIBLE
                 if (!wasVisible) ExpMotion.popIn(this)
             }
@@ -512,7 +515,7 @@ class MovieViewHolder(
         binding.tvMovieQuality.apply {
             text = movie.quality ?: ""
             val show = !text.isNullOrEmpty()
-            val wasVisible = visibility == View.VISIBLE
+            val wasVisible = isVisible
             visibility = if (show) View.VISIBLE else View.GONE
         }
         binding.tvMovieReleasedYear.apply {
@@ -573,7 +576,7 @@ class MovieViewHolder(
         binding.tvMovieQuality.apply {
             text = movie.quality ?: ""
             val show = !text.isNullOrEmpty()
-            val wasVisible = visibility == View.VISIBLE
+            val wasVisible = isVisible
             visibility = if (show) View.VISIBLE else View.GONE
             if (show) {
                 setBackgroundResource(R.drawable.bg_meta_pill)
@@ -592,7 +595,7 @@ class MovieViewHolder(
                     (6 * context.resources.displayMetrics.density).toInt(),
                     (2 * context.resources.displayMetrics.density).toInt(),
                 )
-                val wasVisible = visibility == View.VISIBLE
+                val wasVisible = isVisible
                 visibility = View.VISIBLE
                 if (!wasVisible) ExpMotion.popIn(this)
             } else {
@@ -682,7 +685,7 @@ class MovieViewHolder(
         binding.tvMovieQuality.apply {
             text = movie.quality ?: ""
             val show = !text.isNullOrEmpty()
-            val wasVisible = visibility == View.VISIBLE
+            val wasVisible = isVisible
             visibility = if (show) View.VISIBLE else View.GONE
         }
         binding.tvMovieReleasedYear.apply {
@@ -755,7 +758,7 @@ class MovieViewHolder(
     }
 
     private fun setRibbonVisible(view: View, visible: Boolean) {
-        val wasVisible = view.visibility == View.VISIBLE
+        val wasVisible = view.isVisible
         view.visibility = if (visible) View.VISIBLE else View.GONE
         if (visible) {
             view.setBackgroundResource(R.drawable.bg_detail_icon_chip)
@@ -859,8 +862,21 @@ class MovieViewHolder(
         binding.tvSwiperQuality.visibility = View.GONE
         binding.tvSwiperReleased.visibility = View.GONE
         binding.tvSwiperRating.visibility = View.GONE
-        binding.ivSwiperRatingIcon.visibility = View.GONE
         binding.pbSwiperProgress.visibility = View.GONE
+
+        val ratingText = DetailRating.format(movie.rating)
+        val swiperMeta = listOfNotNull(
+            movie.released?.format("yyyy"),
+            ratingText,
+            movie.quality?.takeIf { it.isNotBlank() },
+        ).joinToString("  ·  ")
+        binding.tvSwiperMeta.apply {
+            text = swiperMeta
+            visibility = if (swiperMeta.isEmpty()) View.GONE else View.VISIBLE
+        }
+        binding.llSwiperMeta.visibility = binding.tvSwiperMeta.visibility
+        binding.ivSwiperRatingIcon.visibility =
+            if (ratingText.isNullOrEmpty()) View.GONE else View.VISIBLE
 
         binding.tvSwiperGenres.apply {
             val genres = FeaturedHeroController.genresLine(movie)
@@ -1182,7 +1198,7 @@ class MovieViewHolder(
             else -> 0
         }
         val show = watchHistory != null && watchHistory.durationMillis > 0
-        val wasVisible = bar.visibility == View.VISIBLE
+        val wasVisible = bar.isVisible
         bar.visibility = if (show) View.VISIBLE else View.GONE
         if (show && (!wasVisible || bar.progress != target)) {
             android.animation.ObjectAnimator.ofInt(bar, "progress", 0, target)
@@ -1201,7 +1217,7 @@ class MovieViewHolder(
                 .remainingMinutesLabel(context, watchHistory)
                 ?: context.getString(R.string.continue_watching_percent, 0)
             remaining.setBackgroundResource(R.drawable.bg_meta_pill)
-            val wasVisible = remaining.visibility == View.VISIBLE
+            val wasVisible = remaining.isVisible
             remaining.visibility = View.VISIBLE
             if (!wasVisible) ExpMotion.popIn(remaining)
         } else {
@@ -1334,7 +1350,7 @@ class MovieViewHolder(
         }
         val ids = listOfNotNull(tmdbPart, imdbPart).joinToString(" · ")
         bindFact(binding.tvDetailAboutIdsLabel, binding.tvDetailAboutIds, ids.ifBlank { null })
-        if (!tmdbPart.isNullOrBlank() && binding.tvDetailAboutIds.visibility == View.VISIBLE) {
+        if (!tmdbPart.isNullOrBlank() && binding.tvDetailAboutIds.isVisible) {
             val spanned = android.text.SpannableString(ids)
             val tmdbColor = ContextCompat.getColor(context, R.color.cinema_tmdb)
             spanned.setSpan(
@@ -1365,7 +1381,7 @@ class MovieViewHolder(
             binding.tvDetailAboutIds,
             stripNetworks,
             stripWatch,
-        ).any { it != null && it.visibility == View.VISIBLE }
+        ).any { it != null && it.isVisible }
         binding.tvDetailAboutFactsLabel.visibility =
             if (anyFact) View.VISIBLE else View.GONE
         binding.llDetailAboutFacts.visibility =

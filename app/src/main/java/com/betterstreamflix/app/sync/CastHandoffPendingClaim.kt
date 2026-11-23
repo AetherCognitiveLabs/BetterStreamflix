@@ -1,6 +1,7 @@
 package com.betterstreamflix.app.sync
 
 import android.content.Context
+import androidx.core.content.edit
 import com.betterstreamflix.app.profiles.ProfileManager
 
 /** Offline / Kids-PIN queue for hand-off short codes (per profile). */
@@ -28,7 +29,7 @@ object CastHandoffPendingClaim {
 
     @Synchronized
     fun clear(context: Context) {
-        prefs(context).edit().remove(KEY_CODES).apply()
+        prefs(context).edit { remove(KEY_CODES) }
     }
 
     private fun prefs(context: Context) =
@@ -43,8 +44,8 @@ object CastHandoffPendingClaim {
     }
 
     private fun write(context: Context, codes: List<String>) {
-        prefs(context).edit()
-            .putString(KEY_CODES, codes.joinToString("\n"))
-            .apply()
+        prefs(context).edit {
+            putString(KEY_CODES, codes.joinToString("\n"))
+        }
     }
 }

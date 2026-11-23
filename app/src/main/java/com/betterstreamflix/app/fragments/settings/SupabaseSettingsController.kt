@@ -5,6 +5,9 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.core.net.toUri
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.LifecycleCoroutineScope
 import androidx.preference.EditTextPreference
@@ -32,7 +35,7 @@ object SupabaseSettingsController {
         val key = findPreference("supabase_public_key") as? EditTextPreference
         findPreference("supabase_instructions")?.setOnPreferenceClickListener {
             context.startActivity(
-                Intent(Intent.ACTION_VIEW, Uri.parse(SETUP_INSTRUCTIONS_URL)),
+                Intent(Intent.ACTION_VIEW, SETUP_INSTRUCTIONS_URL.toUri()),
             )
             true
         }
@@ -46,7 +49,7 @@ object SupabaseSettingsController {
             true
         }
         findPreference("supabase_open_sql")?.setOnPreferenceClickListener {
-            val projectRef = Uri.parse(SupabaseProvider.getUrl(context)).host
+            val projectRef = SupabaseProvider.getUrl(context).toUri().host
                 ?.takeIf { it.endsWith(".supabase.co") }
                 ?.substringBefore(".supabase.co")
                 ?.takeIf { it.isNotBlank() }
@@ -55,7 +58,7 @@ object SupabaseSettingsController {
             } else {
                 "https://supabase.com/dashboard/projects"
             }
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(destination)))
+            context.startActivity(Intent(Intent.ACTION_VIEW, destination.toUri()))
             true
         }
 

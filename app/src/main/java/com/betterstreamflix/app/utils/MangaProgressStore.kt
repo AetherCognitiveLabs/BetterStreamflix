@@ -1,6 +1,8 @@
 package com.betterstreamflix.app.utils
 
 import android.content.Context
+import androidx.core.content.edit
+import androidx.core.view.isNotEmpty
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -65,10 +67,10 @@ object MangaProgressStore {
             if (existing != k) keys.add(existing)
         }
 
-        prefs(context).edit()
-            .putString(k, obj.toString())
+        prefs(context).edit {
+            putString(k, obj.toString())
             .putString(KEY_INDEX, JSONArray(keys.take(MAX_RECENT)).toString())
-            .apply()
+        }
     }
 
     fun get(context: Context, provider: String, mangaId: String): Entry? =
@@ -92,10 +94,10 @@ object MangaProgressStore {
             val existing = index.optString(i)
             if (existing != k) keys.add(existing)
         }
-        prefs(context).edit()
-            .remove(k)
-            .putString(KEY_INDEX, JSONArray(keys).toString())
-            .apply()
+        prefs(context).edit {
+            remove(k)
+            putString(KEY_INDEX, JSONArray(keys).toString())
+        }
     }
 
     private fun parse(raw: String?): Entry? {

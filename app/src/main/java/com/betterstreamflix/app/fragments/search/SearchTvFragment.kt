@@ -14,6 +14,9 @@ import android.view.inputmethod.EditorInfo
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.flowWithLifecycle
@@ -759,7 +762,7 @@ class SearchTvFragment : Fragment(), SearchInputBridge.Target {
 
     private fun focusSearchContent(): Boolean {
         val ui = _binding ?: return false
-        val gridVisible = ui.vgvSearch.visibility == View.VISIBLE
+        val gridVisible = ui.vgvSearch.isVisible
         // Prefer a real poster/shelf child — the VerticalGridView itself is focusable and
         // would swallow Back into an empty/Loading grid (Leanback focus trap).
         val focusableChild = if (gridVisible && appAdapter.itemCount > 0) {
@@ -770,7 +773,7 @@ class SearchTvFragment : Fragment(), SearchInputBridge.Target {
         }
         return when {
             focusableChild != null -> focusableChild.requestFocus()
-            ui.llGlobalSearch.visibility == View.VISIBLE -> {
+            ui.llGlobalSearch.isVisible -> {
                 ui.llGlobalSearch.requestFocus()
             }
             else -> false

@@ -1,5 +1,8 @@
 package com.betterstreamflix.app.providers
 
+import androidx.core.net.toUri
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import com.betterstreamflix.app.BetterStreamflixApp
 import com.betterstreamflix.app.adapters.AppAdapter
 import com.betterstreamflix.app.models.Category
@@ -206,7 +209,7 @@ object FlixiumProvider : Provider {
             },
             shouldAllowNavigation = { target, _ ->
                 val h = runCatching {
-                    android.net.Uri.parse(target).host.orEmpty().lowercase()
+                    target.toUri().host.orEmpty().lowercase()
                 }.getOrDefault("")
                 h.endsWith("flixium.top") || target.contains("/cdn-cgi/") ||
                     target.contains("challenges.cloudflare.com") ||

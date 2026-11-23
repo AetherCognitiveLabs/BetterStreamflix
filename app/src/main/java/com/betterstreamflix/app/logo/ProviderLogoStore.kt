@@ -2,6 +2,8 @@ package com.betterstreamflix.app.logo
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
+import androidx.core.view.isNotEmpty
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -52,9 +54,7 @@ object ProviderLogoStore {
             }
         }
         if (prune.isNotEmpty()) {
-            val e = p.edit()
-            prune.forEach { e.remove(it) }
-            e.apply()
+            p.edit { prune.forEach { remove(it) } }
         }
     }
 
@@ -73,14 +73,14 @@ object ProviderLogoStore {
         val clean = ChannelLogoStore.normalize(url) ?: return
         val now = System.currentTimeMillis()
         hits[providerKey] = clean to now
-        prefs?.edit()?.putString("$HIT_PREFIX$providerKey", "$clean|$now")?.apply()
+        prefs?.edit { putString("$HIT_PREFIX$providerKey", "$clean|$now") }
     }
 
     fun recordFailure(url: String?) {
         val clean = ChannelLogoStore.normalize(url) ?: return
         val now = System.currentTimeMillis()
         blacklist[clean] = now
-        prefs?.edit()?.putLong("$BL_PREFIX$clean", now)?.apply()
+        prefs?.edit { putLong("$BL_PREFIX$clean", now) }
         hits.forEach { (id, pair) ->
             if (pair.first == clean) evictHit(id)
         }
@@ -91,7 +91,7 @@ object ProviderLogoStore {
         val at = blacklist[clean] ?: return false
         if (System.currentTimeMillis() - at > LogoConstants.FAIL_BLACKLIST_TTL_MS) {
             blacklist.remove(clean)
-            prefs?.edit()?.remove("$BL_PREFIX$clean")?.apply()
+            prefs?.edit { remove("$BL_PREFIX$clean") }
             return false
         }
         return true
@@ -100,11 +100,11 @@ object ProviderLogoStore {
     fun clearAll() {
         hits.clear()
         blacklist.clear()
-        prefs?.edit()?.clear()?.apply()
+        prefs?.edit { clear() }
     }
 
     private fun evictHit(providerKey: String) {
         hits.remove(providerKey)
-        prefs?.edit()?.remove("$HIT_PREFIX$providerKey")?.apply()
+        prefs?.edit { remove("$HIT_PREFIX$providerKey") }
     }
 }

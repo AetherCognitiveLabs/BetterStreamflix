@@ -6,6 +6,8 @@ import android.widget.ImageView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.findNavController
 import androidx.recyclerview.widget.RecyclerView
@@ -61,7 +63,7 @@ class ProviderViewHolder(
                 ExpMotion.hapticTap(it)
                 toggleFavorite(provider)
                 val fav = binding.ivProviderFavorite
-                val wasVisible = fav.visibility == View.VISIBLE
+                val wasVisible = fav.isVisible
                 fav.visibility = if (provider.isFavorite) View.VISIBLE else View.GONE
                 if (provider.isFavorite && !wasVisible) {
                     ExpMotion.popIn(fav)
@@ -70,7 +72,7 @@ class ProviderViewHolder(
             }
         }
         
-        val favWasVisible = binding.ivProviderFavorite.visibility == View.VISIBLE
+        val favWasVisible = binding.ivProviderFavorite.isVisible
         binding.ivProviderFavorite.visibility =
             if (provider.isFavorite) View.VISIBLE else View.GONE
         if (provider.isFavorite) {
@@ -84,7 +86,7 @@ class ProviderViewHolder(
 
         binding.root.findViewById<ImageView>(R.id.iv_provider_selected)?.let { selected ->
             val isCurrent = UserPreferences.currentProvider?.name == provider.name
-            val wasVisible = selected.visibility == View.VISIBLE
+            val wasVisible = selected.isVisible
             selected.visibility = if (isCurrent) View.VISIBLE else View.GONE
             if (isCurrent) {
                 selected.setBackgroundResource(R.drawable.bg_detail_icon_chip)
@@ -137,7 +139,7 @@ class ProviderViewHolder(
             pill.visibility = View.GONE
             return
         }
-        val wasVisible = pill.visibility == View.VISIBLE
+        val wasVisible = pill.isVisible
         pill.text = health
         val colorAttr = when {
             ProviderHealth.isQuarantinedName(provider.name) ->
@@ -286,7 +288,7 @@ class ProviderViewHolder(
             return
         }
         val status = ProviderPassport.statusForProvider(provider.provider)
-        val wasVisible = pill.visibility == View.VISIBLE
+        val wasVisible = pill.isVisible
         pill.text = label
         val colorAttr = when (status) {
             ProviderPassport.Status.CAPTCHA_DUE ->
@@ -403,7 +405,7 @@ class ProviderViewHolder(
             gear.setOnClickListener(null)
             return
         }
-        val wasVisible = gear.visibility == View.VISIBLE
+        val wasVisible = gear.isVisible
         gear.visibility = View.VISIBLE
         if (tvNonFocusable) {
             // Nested focusable gear traps DPAD on Leanback — long-press opens login;

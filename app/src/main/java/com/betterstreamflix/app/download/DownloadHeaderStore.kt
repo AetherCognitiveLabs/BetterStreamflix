@@ -2,6 +2,10 @@ package com.betterstreamflix.app.download
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
+import androidx.core.net.toUri
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import org.json.JSONObject
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArraySet
@@ -27,7 +31,7 @@ object DownloadHeaderStore {
     fun put(context: Context, media3Id: String, headers: Map<String, String>) {
         val json = JSONObject()
         headers.forEach { (k, v) -> json.put(k, v) }
-        prefs(context).edit().putString(media3Id, json.toString()).apply()
+        prefs(context).edit { putString(media3Id, json.toString()) }
         if (headers.isNotEmpty()) {
             activeByMedia3Id[media3Id] = headers
         }
@@ -60,7 +64,7 @@ object DownloadHeaderStore {
         if (url.isBlank() || headers.isEmpty()) return
         val json = JSONObject()
         headers.forEach { (k, v) -> json.put(k, v) }
-        prefs(context).edit().putString(urlKey(url), json.toString()).apply()
+        prefs(context).edit { putString(urlKey(url), json.toString()) }
 
         val id = media3Id?.takeIf { it.isNotBlank() } ?: "url:" + sha256(url)
         activeByMedia3Id[id] = headers
@@ -98,7 +102,7 @@ object DownloadHeaderStore {
 
     fun removeForUrl(context: Context, url: String) {
         if (url.isBlank()) return
-        prefs(context).edit().remove(urlKey(url)).apply()
+        prefs(context).edit { remove(urlKey(url)) }
         val id = urlToMedia3Id.remove(url)
         hostOf(url)?.let { host ->
             val set = hostToMedia3Ids[host]
@@ -111,7 +115,7 @@ object DownloadHeaderStore {
     }
 
     private fun hostOf(url: String): String? = runCatching {
-        val uri = android.net.Uri.parse(url)
+        val uri = url.toUri()
         uri.host?.let { "${uri.scheme}://$it" }
     }.getOrNull()
 
@@ -142,7 +146,7 @@ object DownloadHeaderStore {
             .joinToString("") { "%02x".format(it) }
 
     fun remove(context: Context, media3Id: String) {
-        prefs(context).edit().remove(media3Id).apply()
+        prefs(context).edit { remove(media3Id) }
         activeByMedia3Id.remove(media3Id)
         urlToMedia3Id.entries.removeIf { it.value == media3Id }
         hostToMedia3Ids.values.forEach { it.remove(media3Id) }
@@ -150,7 +154,7 @@ object DownloadHeaderStore {
     }
 
     fun clear(context: Context) {
-        prefs(context).edit().clear().apply()
+        prefs(context).edit { clear() }
         activeByMedia3Id.clear()
         urlToMedia3Id.clear()
         hostToMedia3Ids.clear()

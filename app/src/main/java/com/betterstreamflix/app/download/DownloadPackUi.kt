@@ -14,6 +14,10 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
+import androidx.core.graphics.drawable.toDrawable
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
@@ -184,7 +188,7 @@ object DownloadPackUi {
             addView(subtitle)
             if (bitmap != null) {
                 val image = ImageView(context).apply {
-                    setImageDrawable(BitmapDrawable(resources, bitmap))
+                    setImageDrawable(bitmap.toDrawable(resources))
                     setBackgroundColor(ContextCompat.getColor(context, R.color.cinema_cta_fill))
                     scaleType = ImageView.ScaleType.FIT_CENTER
                     adjustViewBounds = true
@@ -513,7 +517,7 @@ object DownloadPackPendingImport {
         if (legacy.isNotEmpty()) {
             val profileId = prefs.getString(KEY_LEGACY_PROFILE, null).orEmpty()
             memory.addLast(Entry(legacy, profileId))
-            prefs.edit().remove(KEY_LEGACY).remove(KEY_LEGACY_PROFILE).apply()
+            prefs.edit { remove(KEY_LEGACY); remove(KEY_LEGACY_PROFILE) }
             persist(context)
         }
     }
@@ -527,11 +531,10 @@ object DownloadPackPendingImport {
                     .put("profileId", entry.profileId),
             )
         }
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_QUEUE, arr.toString())
-            .remove(KEY_LEGACY)
-            .remove(KEY_LEGACY_PROFILE)
-            .apply()
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit {
+            putString(KEY_QUEUE, arr.toString())
+            remove(KEY_LEGACY)
+            remove(KEY_LEGACY_PROFILE)
+        }
     }
 }

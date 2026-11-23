@@ -5,6 +5,8 @@ import android.content.SharedPreferences
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.SystemClock
+import androidx.core.content.edit
+import androidx.core.view.isNotEmpty
 import java.util.ArrayDeque
 import kotlin.math.roundToLong
 
@@ -197,11 +199,11 @@ object NetworkThroughputHistory {
 
     private fun persistLocked() {
         val p = prefs ?: return
-        p.edit()
-            .putLong(KEY_EWMA, ewmaBps.roundToLong())
-            .putLong(KEY_WIFI_EWMA, wifiEwmaBps.roundToLong())
-            .putLong(KEY_CELL_EWMA, cellEwmaBps.roundToLong())
-            .putInt(KEY_SAMPLES, sampleCount.coerceAtMost(10_000))
-            .apply()
+        p.edit {
+            putLong(KEY_EWMA, ewmaBps.roundToLong())
+            putLong(KEY_WIFI_EWMA, wifiEwmaBps.roundToLong())
+            putLong(KEY_CELL_EWMA, cellEwmaBps.roundToLong())
+            putInt(KEY_SAMPLES, sampleCount.coerceAtMost(10_000))
+        }
     }
 }

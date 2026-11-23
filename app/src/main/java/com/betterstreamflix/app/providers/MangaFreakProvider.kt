@@ -125,6 +125,7 @@ object MangaFreakProvider : MangaProvider {
                 )
             }
             .sortedBy { it.number }
+            .toList()
 
         val manga = Manga(
             id = id,

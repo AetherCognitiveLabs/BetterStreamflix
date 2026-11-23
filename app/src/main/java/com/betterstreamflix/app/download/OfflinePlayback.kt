@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.util.Log
 import androidx.core.content.FileProvider
+import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.exoplayer.offline.Download
@@ -224,7 +225,7 @@ object OfflinePlayback {
             }
         }
         val builder = MediaItem.Builder()
-            .setUri(Uri.parse(video.source))
+            .setUri(video.source.toUri())
             .setMimeType(StreamMime.coalesce(video.type, video.source))
             .setSubtitleConfigurations(subtitleConfigurations)
         if (mediaMetadata != null) {
@@ -281,7 +282,7 @@ object OfflinePlayback {
             playlistUri = download.request.uri.toString(),
             cacheKey = download.request.customCacheKey,
         ) ?: return null
-        return Uri.parse(loopback)
+        return loopback.toUri()
     }
 
     fun mimeForShareUri(uri: Uri, fallback: String): String =
@@ -307,7 +308,7 @@ object OfflinePlayback {
             return null
         }
         val file = when {
-            path.startsWith("file:") -> File(Uri.parse(path).path ?: return null)
+            path.startsWith("file:") -> File(path.toUri().path ?: return null)
             path.startsWith("/") -> File(path)
             else -> return null
         }

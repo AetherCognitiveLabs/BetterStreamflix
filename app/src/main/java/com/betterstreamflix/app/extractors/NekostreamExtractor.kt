@@ -1,6 +1,7 @@
 package com.betterstreamflix.app.extractors
 
 import android.net.Uri
+import androidx.core.net.toUri
 import androidx.media3.common.MimeTypes
 import com.google.gson.Gson
 import com.betterstreamflix.app.models.Video
@@ -35,7 +36,7 @@ class NekostreamExtractor : Extractor() {
 
     override suspend fun extract(link: String): Video {
         val streamPageUrl = normalizeStreamPageUrl(link)
-        val pageUri = Uri.parse(streamPageUrl)
+        val pageUri = streamPageUrl.toUri()
         val origin = "${pageUri.scheme}://${pageUri.host}"
         val pageBody = getText(
             url = streamPageUrl,
@@ -62,7 +63,7 @@ class NekostreamExtractor : Extractor() {
 
         // HD-1 mirrors pass ?s=tcdn (CDN selector). megaplay's page JS appends this to
         // getSources XHRs; OkHttp must do the same or some servers return empty files.
-        val sourceHint = Uri.parse(streamPageUrl).getQueryParameter("s")
+        val sourceHint = streamPageUrl.toUri().getQueryParameter("s")
             ?.takeIf { it.isNotBlank() }
 
         // Prefer getSourcesNew; both endpoints now commonly return encrypted `enc`

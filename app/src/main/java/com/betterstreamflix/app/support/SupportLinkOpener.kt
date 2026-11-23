@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.core.net.toUri
 import com.betterstreamflix.app.R
 import com.betterstreamflix.app.utils.ExpDialogChrome
 import com.betterstreamflix.app.utils.UserPreferences
@@ -46,7 +47,7 @@ object SupportLinkOpener {
 
     fun open(context: Context, url: String, markAppreciation: Boolean = false): Boolean {
         return try {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
             if (markAppreciation) markAppreciationPending()
             true
         } catch (_: ActivityNotFoundException) {
@@ -67,7 +68,7 @@ object SupportLinkOpener {
 
     fun openTelegram(context: Context): Boolean {
         return try {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SupportUrls.TELEGRAM_APP_URL)))
+            context.startActivity(Intent(Intent.ACTION_VIEW, SupportUrls.TELEGRAM_APP_URL.toUri()))
             true
         } catch (_: Exception) {
             ExpDialogChrome.notify(context, R.string.settings_telegram_not_found, R.string.settings_telegram)

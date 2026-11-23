@@ -6,6 +6,7 @@ import android.content.Context
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
+import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.NavHostFragment
 import com.bumptech.glide.Glide
@@ -107,7 +108,7 @@ class ShowOptionsTvDialog(
 
     private fun applyActionContentDescriptions() {
         actionButtons().forEach { btn ->
-            if (btn.visibility == View.VISIBLE) {
+            if (btn.isVisible) {
                 val label = btn.text?.toString().orEmpty()
                 if (label.isNotBlank()) {
                     btn.contentDescription = label
@@ -117,7 +118,7 @@ class ShowOptionsTvDialog(
     }
 
     private fun focusFirstVisibleAction() {
-        val first = actionButtons().firstOrNull { it.visibility == View.VISIBLE } ?: return
+        val first = actionButtons().firstOrNull { it.isVisible } ?: return
         first.post { first.requestFocus() }
     }
 
@@ -354,7 +355,7 @@ class ShowOptionsTvDialog(
     private fun displayMovie(movie: Movie) {
         binding.ivOptionsShowPoster.loadMoviePoster(movie) {
             fallback(R.drawable.glide_fallback_cover)
-            fitCenter()
+            .fitCenter()
         }
 
         binding.tvOptionsShowTitle.text = movie.title
@@ -509,7 +510,7 @@ class ShowOptionsTvDialog(
     private fun displayTvShow(tvShow: TvShow) {
         binding.ivOptionsShowPoster.loadTvShowPoster(tvShow) {
             fallback(R.drawable.glide_fallback_cover)
-            fitCenter()
+            .fitCenter()
         }
 
         binding.tvOptionsShowTitle.text = tvShow.title

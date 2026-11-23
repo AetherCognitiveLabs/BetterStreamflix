@@ -35,6 +35,11 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.constraintlayout.widget.Group
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
+import androidx.core.graphics.drawable.toDrawable
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
 import androidx.leanback.preference.LeanbackPreferenceFragmentCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
@@ -1526,10 +1531,9 @@ class SettingsTvSectionFragment : LeanbackPreferenceFragmentCompat() {
         }
 
         findPreference<Preference>("preferred_player_reset")?.setOnPreferenceClickListener {
-            PreferenceManager.getDefaultSharedPreferences(requireContext())
-                .edit()
-                .remove("preferred_smarttube_package")
-                .apply()
+            PreferenceManager.getDefaultSharedPreferences(requireContext()).edit {
+                remove("preferred_smarttube_package")
+            }
             showSettingsInfo(getString(R.string.settings_trailer_player_reset))
             true
         }
@@ -1880,18 +1884,26 @@ class SettingsTvSectionFragment : LeanbackPreferenceFragmentCompat() {
                 }
 
                 runCatching {
-                    val values = ContentValues().apply {
-                        put(MediaStore.Downloads.DISPLAY_NAME, fileName)
-                        put(MediaStore.Downloads.MIME_TYPE, "application/json")
-                        put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/BetterStreamflix")
-                    }
-                    val uri = requireContext().contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-                        ?: error("Unable to create download entry")
-                    requireContext().contentResolver.openOutputStream(uri)?.use { outputStream ->
-                        outputStream.writer().use { it.write(jsonData) }
-                    } ?: error("Unable to open output stream")
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                        val values = ContentValues().apply {
+                            put(MediaStore.Downloads.DISPLAY_NAME, fileName)
+                            put(MediaStore.Downloads.MIME_TYPE, "application/json")
+                            put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/BetterStreamflix")
+                        }
+                        val uri = requireContext().contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                            ?: error("Unable to create download entry")
+                        requireContext().contentResolver.openOutputStream(uri)?.use { outputStream ->
+                            outputStream.writer().use { it.write(jsonData) }
+                        } ?: error("Unable to open output stream")
 
-                    showBackupResult(getString(R.string.backup_export_saved_to, "Downloads/BetterStreamflix/$fileName"))
+                        showBackupResult(getString(R.string.backup_export_saved_to, "Downloads/BetterStreamflix/$fileName"))
+                    } else {
+                        val dir = requireContext().getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+                            ?: error("No external files dir")
+                        File(dir, fileName).writeText(jsonData)
+
+                        showBackupResult(getString(R.string.backup_export_saved_to, dir.absolutePath + "/$fileName"))
+                    }
                 }.onFailure { error ->
                     showBackupResult(getString(R.string.backup_export_error_write))
                     Log.e("BackupExportTV", "Error writing backup to downloads", error)
@@ -1939,18 +1951,26 @@ class SettingsTvSectionFragment : LeanbackPreferenceFragmentCompat() {
                 }
 
                 runCatching {
-                    val values = ContentValues().apply {
-                        put(MediaStore.Downloads.DISPLAY_NAME, fileName)
-                        put(MediaStore.Downloads.MIME_TYPE, "application/zip")
-                        put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/BetterStreamflix")
-                    }
-                    val uri = requireContext().contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-                        ?: error("Unable to create download entry")
-                    requireContext().contentResolver.openOutputStream(uri)?.use { outputStream ->
-                        outputStream.write(zipData)
-                    } ?: error("Unable to open output stream")
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                        val values = ContentValues().apply {
+                            put(MediaStore.Downloads.DISPLAY_NAME, fileName)
+                            put(MediaStore.Downloads.MIME_TYPE, "application/zip")
+                            put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/BetterStreamflix")
+                        }
+                        val uri = requireContext().contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                            ?: error("Unable to create download entry")
+                        requireContext().contentResolver.openOutputStream(uri)?.use { outputStream ->
+                            outputStream.write(zipData)
+                        } ?: error("Unable to open output stream")
 
-                    showBackupResult(getString(R.string.backup_export_saved_to, "Downloads/BetterStreamflix/$fileName"))
+                        showBackupResult(getString(R.string.backup_export_saved_to, "Downloads/BetterStreamflix/$fileName"))
+                    } else {
+                        val dir = requireContext().getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+                            ?: error("No external files dir")
+                        File(dir, fileName).writeBytes(zipData)
+
+                        showBackupResult(getString(R.string.backup_export_saved_to, dir.absolutePath + "/$fileName"))
+                    }
                 }.onFailure { error ->
                     showBackupResult(getString(R.string.backup_export_error_write))
                     Log.e("BackupExportTV", "Error writing database backup to downloads", error)
@@ -2964,7 +2984,7 @@ class SettingsTvSectionFragment : LeanbackPreferenceFragmentCompat() {
         val qrView = ImageView(requireContext()).apply {
             adjustViewBounds = true
             scaleType = ImageView.ScaleType.FIT_CENTER
-            setImageDrawable(BitmapDrawable(resources, QrUtils.generate(deepLink, qrSize)))
+            setImageDrawable(QrUtils.generate(deepLink, qrSize).toDrawable(resources))
         }
 
         val instructionsView = TextView(requireContext()).apply {

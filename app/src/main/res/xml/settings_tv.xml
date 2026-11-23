@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+xmlns:tools="http://schemas.android.com/tools"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <Preference
@@ -1251,6 +1252,7 @@
             android:title="@string/screen_scale_category_title">
 
             <SeekBarPreference
+        tools:targetApi="26"
                 android:key="scale_x"
                 android:title="@string/screen_scale_x_title"
                 android:summary="@string/screen_scale_x_summary"
@@ -1259,6 +1261,7 @@
                 android:max="250" />
 
             <SeekBarPreference
+        tools:targetApi="26"
                 android:key="scale_y"
                 android:title="@string/screen_scale_y_title"
                 android:summary="@string/screen_scale_y_summary"

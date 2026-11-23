@@ -1,5 +1,7 @@
 package com.betterstreamflix.app.extractors
 
+import androidx.core.net.toUri
+import androidx.core.view.isNotEmpty
 import com.betterstreamflix.app.utils.withExtractorTimeouts
 import com.betterstreamflix.app.models.Video
 import androidx.media3.common.MimeTypes
@@ -129,7 +131,7 @@ class RpmvidExtractor : Extractor() {
 
             var maintainToken = false
             if (cfPath.contains("?")) {
-                val uri = android.net.Uri.parse(cfPath)
+                val uri = cfPath.toUri()
                 TokenManager.latestQuery = uri.encodedQuery
                 maintainToken = true
             }

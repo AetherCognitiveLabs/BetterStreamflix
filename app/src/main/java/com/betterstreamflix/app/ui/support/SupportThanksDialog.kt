@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.Window
 import android.view.WindowManager
+import androidx.core.graphics.drawable.toDrawable
 import com.betterstreamflix.app.R
 import com.betterstreamflix.app.databinding.DialogSupportThanksBinding
 import com.betterstreamflix.app.support.SupportLinkOpener
@@ -29,7 +30,7 @@ class SupportThanksDialog(
         setCancelable(true)
 
         window?.apply {
-            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
             setLayout(
                 WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.WRAP_CONTENT,

@@ -1,6 +1,7 @@
 package com.betterstreamflix.app.profiles
 
 import android.content.Context
+import android.os.Build
 import androidx.core.content.edit
 import com.betterstreamflix.app.BuildConfig
 import com.betterstreamflix.app.database.AppDatabase
@@ -560,16 +561,8 @@ object ProfileManager {
             if (profileId != DEFAULT_PROFILE_ID) {
                 wipeScopedPreferences(profileId)
             }
-            runCatching {
-                appContext.deleteSharedPreferences(
-                    scopedPrefKeyFor("shared_watchlist_pending", profileId),
-                )
-            }
-            runCatching {
-                appContext.deleteSharedPreferences(
-                    scopedPrefKeyFor("watch_party_pending", profileId),
-                )
-            }
+            wipeLegacyOrDeletePrefs("shared_watchlist_pending", profileId)
+            wipeLegacyOrDeletePrefs("watch_party_pending", profileId)
             runCatching {
                 com.betterstreamflix.app.utils.EpisodeNotesStore.wipeProfile(appContext, profileId)
             }
@@ -603,6 +596,17 @@ object ProfileManager {
             prefs.all.keys
                 .filter { it.endsWith("_p_$profileId") }
                 .forEach { remove(it) }
+        }
+    }
+
+    private fun wipeLegacyOrDeletePrefs(baseKey: String, profileId: String) {
+        runCatching {
+            val key = scopedPrefKeyFor(baseKey, profileId)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                appContext.deleteSharedPreferences(key)
+            } else {
+                appContext.getSharedPreferences(key, Context.MODE_PRIVATE).edit { clear() }
+            }
         }
     }
 

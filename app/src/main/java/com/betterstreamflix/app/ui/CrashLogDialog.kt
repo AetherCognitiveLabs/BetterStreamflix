@@ -11,6 +11,7 @@ import android.view.View
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.core.graphics.drawable.toDrawable
 import com.betterstreamflix.app.R
 import com.betterstreamflix.app.utils.CrashReporter
 import com.betterstreamflix.app.utils.ExpMotion
@@ -88,7 +89,7 @@ object CrashLogDialog {
             }
         }
 
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.window?.setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
         view.setBackgroundResource(R.drawable.bg_profile_dialog)
         view.findViewById<View>(R.id.sv_crash_log_body)
             ?.setBackgroundResource(R.drawable.bg_cinema_glass_card)

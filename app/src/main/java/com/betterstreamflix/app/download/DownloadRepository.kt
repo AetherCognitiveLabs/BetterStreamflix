@@ -4,6 +4,9 @@ import android.content.Context
 import android.net.Uri
 import android.util.Log
 import android.widget.Toast
+import androidx.core.net.toUri
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.StreamKey
 import androidx.media3.exoplayer.offline.Download
@@ -169,7 +172,7 @@ class DownloadRepository private constructor(
                     else -> null
                 }
 
-            val requestBuilder = DownloadRequest.Builder(media3Id, Uri.parse(streamUrl))
+            val requestBuilder = DownloadRequest.Builder(media3Id, streamUrl.toUri())
                 .setMimeType(mime)
                 .setData(title.toByteArray(Charsets.UTF_8))
             if (streamKeys.isNotEmpty()) {
@@ -450,7 +453,7 @@ class DownloadRepository private constructor(
                     item.streamUrl.contains(".mp4", ignoreCase = true) -> MimeTypes.VIDEO_MP4
                     else -> null
                 }
-            val requestBuilder = DownloadRequest.Builder(item.media3Id, Uri.parse(item.streamUrl))
+            val requestBuilder = DownloadRequest.Builder(item.media3Id, item.streamUrl.toUri())
                 .setMimeType(mime)
                 .setData(item.title.toByteArray(Charsets.UTF_8))
             val streamKeys = deserializeStreamKeys(item.streamKeysJson)

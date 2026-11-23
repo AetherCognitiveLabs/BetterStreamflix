@@ -14,6 +14,7 @@ import java.net.Inet4Address
 import java.net.Inet6Address
 import java.net.InetAddress
 import java.nio.charset.StandardCharsets
+import java.util.Collections
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
@@ -43,9 +44,9 @@ class CastStreamProxyServer(
     val sessionToken: String = UUID.randomUUID().toString().replace("-", "")
 
     private val pumpExecutor = Executors.newCachedThreadPool()
-    private val allowedHosts = ConcurrentHashMap.newKeySet<String>()
+    private val allowedHosts = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
     /** Hosts intentionally wrapped for LAN IPTV (may resolve to private IPs). */
-    private val lanAllowedHosts = ConcurrentHashMap.newKeySet<String>()
+    private val lanAllowedHosts = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
     private val localFiles = ConcurrentHashMap<String, File>()
 
     fun updateDefaultHeaders(headers: Map<String, String>) {

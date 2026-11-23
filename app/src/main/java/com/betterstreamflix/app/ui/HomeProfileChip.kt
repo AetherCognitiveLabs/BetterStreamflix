@@ -6,6 +6,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.widget.TooltipCompat
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import androidx.fragment.app.Fragment
 import androidx.leanback.widget.HorizontalGridView
 import androidx.leanback.widget.VerticalGridView
@@ -121,14 +123,14 @@ object HomeProfileChip {
             root !is VerticalGridView
         ) {
             // Prefer a poster tile over a nested empty grid container.
-            if (root is ViewGroup && root.childCount > 0) {
+            if (root is ViewGroup && root.isNotEmpty()) {
                 val nestedGrid = root.findViewById<View>(R.id.hgv_category)
-                if (nestedGrid is ViewGroup && nestedGrid.childCount > 0) {
+                if (nestedGrid is ViewGroup && nestedGrid.isNotEmpty()) {
                     val poster = nestedGrid.getChildAt(0)
                     if (poster.isShown && poster.isFocusable) return poster
                 }
             }
-            if (root !is ViewGroup || root.childCount == 0) return root
+            if (root !is ViewGroup || root.isEmpty()) return root
         }
         if (root is ViewGroup) {
             for (i in 0 until root.childCount) {

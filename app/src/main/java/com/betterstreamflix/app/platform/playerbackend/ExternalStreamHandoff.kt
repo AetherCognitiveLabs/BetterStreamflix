@@ -12,6 +12,9 @@ import android.net.Uri
 import android.util.Base64
 import android.util.Log
 import androidx.core.content.FileProvider
+import androidx.core.net.toUri
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import com.betterstreamflix.app.R
 import com.betterstreamflix.app.cast.CastPlaybackHub
 import com.betterstreamflix.app.download.ExternalDownloadHandoff
@@ -78,7 +81,7 @@ object ExternalStreamHandoff {
             val playlist = decodeBase64Uri(raw) ?: return null
             val extracted = extractUrlFromPlaylist(playlist)
             if (!extracted.isNullOrBlank()) {
-                return Resolved(Uri.parse(extracted), mime, grantRead = false)
+                return Resolved(extracted.toUri(), mime, grantRead = false)
             }
             // Relative-only playlists: materialize a temp file so Play with can at least open.
             val temp = runCatching {
@@ -99,7 +102,7 @@ object ExternalStreamHandoff {
             )
         }
         return Resolved(
-            Uri.parse(raw),
+            raw.toUri(),
             mime,
             grantRead = raw.startsWith("content://") || raw.startsWith("file://"),
         )
@@ -145,7 +148,7 @@ object ExternalStreamHandoff {
                 putExtra(Intent.EXTRA_TITLE, request.title)
             }
             if (!request.subtitleUri.isNullOrBlank()) {
-                putExtra("subs", Uri.parse(request.subtitleUri))
+                putExtra("subs", request.subtitleUri.toUri())
                 putExtra("subtitle", request.subtitleUri)
                 putExtra("subtitles_location", request.subtitleUri)
             }
@@ -295,7 +298,7 @@ object ExternalStreamHandoff {
         )
         for (mime in probeMimes) {
             val probe = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(Uri.parse("content://com.betterstreamflix.app.player_probe/video.mp4"), mime)
+                setDataAndType("content://com.betterstreamflix.app.player_probe/video.mp4".toUri(), mime)
                 addCategory(Intent.CATEGORY_DEFAULT)
             }
             val matches = runCatching {
@@ -310,7 +313,7 @@ object ExternalStreamHandoff {
         }
         // HTTPS video probe catches players that ignore content:// probes.
         val httpsProbe = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(Uri.parse("https://example.com/video.mp4"), "video/*")
+            setDataAndType("https://example.com/video.mp4".toUri(), "video/*")
             addCategory(Intent.CATEGORY_DEFAULT)
         }
         val httpsMatches = runCatching {
@@ -328,7 +331,7 @@ object ExternalStreamHandoff {
             if (!isPackageInstalled(context, pkg)) continue
             if (!isEligiblePlayerPackage(pkg)) continue
             val packaged = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(Uri.parse("https://example.com/video.mp4"), "video/*")
+                setDataAndType("https://example.com/video.mp4".toUri(), "video/*")
                 setPackage(pkg)
                 addCategory(Intent.CATEGORY_DEFAULT)
             }
@@ -445,7 +448,7 @@ object ExternalStreamHandoff {
             )
             return resolved to request
         }
-        return Resolved(Uri.parse(proxied), resolved.mimeType, grantRead = false) to
+        return Resolved(proxied.toUri(), resolved.mimeType, grantRead = false) to
             request.copy(sourceUrl = proxied, headers = emptyMap())
     }
 

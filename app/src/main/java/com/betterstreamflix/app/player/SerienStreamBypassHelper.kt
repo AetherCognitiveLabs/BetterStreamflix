@@ -2,6 +2,7 @@ package com.betterstreamflix.app.player
 
 import android.net.Uri
 import android.webkit.CookieManager
+import androidx.core.net.toUri
 import com.betterstreamflix.app.models.Video
 import com.betterstreamflix.app.providers.SerienStreamEndpoints
 import com.betterstreamflix.app.providers.SerienStreamProvider
@@ -555,7 +556,7 @@ object SerienStreamBypassHelper {
     private fun seedCookieHeader(url: String, cookieHeader: String) {
         val cleaned = sanitizeSessionCookies(cookieHeader)
         if (cleaned.isBlank()) return
-        val host = runCatching { Uri.parse(url).host.orEmpty() }.getOrDefault("")
+        val host = runCatching { url.toUri().host.orEmpty() }.getOrDefault("")
         val targets = linkedSetOf<String>().apply {
             if (url.isNotBlank()) add(url)
             if (host.isNotBlank()) {
@@ -595,7 +596,7 @@ object SerienStreamBypassHelper {
             }
             targets.forEach { target ->
                 runCatching { cookieManager.setCookie(target, withPath) }
-                val targetHost = runCatching { Uri.parse(target).host }.getOrNull()
+                val targetHost = runCatching { target.toUri().host }.getOrNull()
                 if (!targetHost.isNullOrBlank() && !SerienStreamEndpoints.isProxyHost(targetHost)) {
                     // Explicit Domain helps hostname mirrors; skip for bare proxy IPs.
                     runCatching {

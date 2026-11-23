@@ -35,7 +35,7 @@ object OnlyflixProvider : Provider {
     override val logo = "https://onlyflix.to/favicon.ico"
     override val baseUrl = "https://onlyflix.to"
 
-    private const val AJAX = "$baseUrl/wp-admin/admin-ajax.php"
+    private const val AJAX = "https://onlyflix.to/wp-admin/admin-ajax.php"
     private val UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
 
     private fun request(url: String, referer: String = baseUrl): Request = Request.Builder()
@@ -95,7 +95,13 @@ object OnlyflixProvider : Provider {
                 out.add(Movie(id = url, title = title, poster = poster, banner = banner))
             }
         }
-        return out.distinctBy { it.id }
+        return out.distinctBy {
+            when (it) {
+                is Movie -> it.id
+                is TvShow -> it.id
+                else -> it
+            }
+        }
     }
 
     override suspend fun getHome(): List<Category> {
@@ -207,7 +213,7 @@ object OnlyflixProvider : Provider {
             .toIntOrNull()
         val title = obj.optString("title").takeIf { it.isNotBlank() }
             ?: obj.optString("name").takeIf { it.isNotBlank() }
-        return Episode(id = absolute(url), title = title, number = number)
+        return Episode(id = absolute(url), title = title, number = number ?: 0)
     }
 
     private fun absolute(url: String): String = when {

@@ -2,6 +2,8 @@ package com.betterstreamflix.app.logo
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
+import androidx.core.view.isNotEmpty
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -51,9 +53,7 @@ object ChannelLogoStore {
             }
         }
         if (prune.isNotEmpty()) {
-            val e = p.edit()
-            prune.forEach { e.remove(it) }
-            e.apply()
+            p.edit { prune.forEach { remove(it) } }
         }
     }
 
@@ -77,7 +77,7 @@ object ChannelLogoStore {
         val clean = normalize(url) ?: return
         val now = System.currentTimeMillis()
         hits[channelId] = clean to now
-        prefs?.edit()?.putString("$HIT_PREFIX$channelId", "$clean|$now")?.apply()
+        prefs?.edit { putString("$HIT_PREFIX$channelId", "$clean|$now") }
     }
 
     /** A trusted decode/load failure — suppress the URL for the blacklist TTL. */
@@ -85,7 +85,7 @@ object ChannelLogoStore {
         val clean = normalize(url) ?: return
         val now = System.currentTimeMillis()
         blacklist[clean] = now
-        prefs?.edit()?.putLong("$BL_PREFIX$clean", now)?.apply()
+        prefs?.edit { putLong("$BL_PREFIX$clean", now) }
         // Drop hits pointing at the now-broken URL.
         hits.forEach { (id, pair) ->
             if (pair.first == clean) evictHit(id)
@@ -97,7 +97,7 @@ object ChannelLogoStore {
         val at = blacklist[clean] ?: return false
         if (System.currentTimeMillis() - at > LogoConstants.FAIL_BLACKLIST_TTL_MS) {
             blacklist.remove(clean)
-            prefs?.edit()?.remove("$BL_PREFIX$clean")?.apply()
+            prefs?.edit { remove("$BL_PREFIX$clean") }
             return false
         }
         return true
@@ -106,12 +106,12 @@ object ChannelLogoStore {
     fun clearAll() {
         hits.clear()
         blacklist.clear()
-        prefs?.edit()?.clear()?.apply()
+        prefs?.edit { clear() }
     }
 
     private fun evictHit(channelId: String) {
         hits.remove(channelId)
-        prefs?.edit()?.remove("$HIT_PREFIX$channelId")?.apply()
+        prefs?.edit { remove("$HIT_PREFIX$channelId") }
     }
 
     /** Cleartext is blocked on modern targets — upgrade http → https upfront. */

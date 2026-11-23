@@ -401,6 +401,7 @@
         tools:progress="80" />
 
     <LinearLayout
+        android:baselineAligned="false"
         android:id="@+id/ll_tv_show_cta_row"
         android:layout_width="0dp"
         android:layout_height="wrap_content"

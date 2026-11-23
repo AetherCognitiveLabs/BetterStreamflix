@@ -2,6 +2,8 @@ package com.betterstreamflix.app.platform.trakt
 
 import android.content.Context
 import android.net.Uri
+import androidx.core.net.toUri
+import androidx.core.view.isNotEmpty
 import com.betterstreamflix.app.BuildConfig
 import com.betterstreamflix.app.profiles.ProfileManager
 import com.betterstreamflix.app.profiles.UserProfile
@@ -50,7 +52,7 @@ object TraktConfig {
     }
 
     fun authorizeUrl(state: String): String =
-        Uri.parse(AUTHORIZE_BASE).buildUpon()
+        AUTHORIZE_BASE.toUri().buildUpon()
             .appendQueryParameter("response_type", "code")
             .appendQueryParameter("client_id", clientId())
             .appendQueryParameter("redirect_uri", OAUTH_REDIRECT_URI)

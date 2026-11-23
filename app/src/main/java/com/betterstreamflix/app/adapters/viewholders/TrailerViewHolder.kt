@@ -2,6 +2,7 @@ package com.betterstreamflix.app.adapters.viewholders
 
 import android.graphics.drawable.Drawable
 import android.view.View
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.preference.PreferenceManager
@@ -124,7 +125,7 @@ class TrailerViewHolder(
     }
 
     private fun revealPlay(binding: ItemTrailerTvBinding) {
-        if (binding.ivTrailerPlay.visibility == View.VISIBLE && binding.ivTrailerPlay.alpha >= 0.99f) {
+        if (binding.ivTrailerPlay.isVisible && binding.ivTrailerPlay.alpha >= 0.99f) {
             return
         }
         binding.ivTrailerPlay.visibility = View.VISIBLE

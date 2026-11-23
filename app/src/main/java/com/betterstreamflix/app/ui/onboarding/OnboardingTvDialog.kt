@@ -8,6 +8,7 @@ import android.view.View
 import android.view.Window
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatDialog
+import androidx.core.graphics.drawable.toDrawable
 import androidx.fragment.app.FragmentActivity
 import com.betterstreamflix.app.R
 import com.betterstreamflix.app.databinding.DialogOnboardingTvBinding
@@ -32,7 +33,7 @@ class OnboardingTvDialog(
         setCanceledOnTouchOutside(false)
 
         window?.apply {
-            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
             val metrics = context.resources.displayMetrics
             val width = (metrics.widthPixels * 0.94f).toInt()
             val height = (metrics.heightPixels * 0.92f).toInt()

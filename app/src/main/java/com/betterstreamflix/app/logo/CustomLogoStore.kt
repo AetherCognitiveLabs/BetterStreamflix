@@ -2,6 +2,8 @@ package com.betterstreamflix.app.logo
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
+import androidx.core.view.isNotEmpty
 
 /**
  * User-supplied custom title-logo overrides (LogoSource.USER).
@@ -47,19 +49,19 @@ object CustomLogoStore {
         val k = key(isTv, id)
         val clean = url?.trim()?.takeIf { it.isNotEmpty() }
         if (clean == null) {
-            p.edit().remove(k).apply()
+            p.edit { remove(k) }
             return null
         }
-        p.edit().putString(k, clean).apply()
+        p.edit { putString(k, clean) }
         return clean
     }
 
     fun clear(isTv: Boolean, id: String?) {
         if (id.isNullOrBlank()) return
-        prefs?.edit()?.remove(key(isTv, id))?.apply()
+        prefs?.edit { remove(key(isTv, id)) }
     }
 
     fun clearAll() {
-        prefs?.edit()?.clear()?.apply()
+        prefs?.edit { clear() }
     }
 }

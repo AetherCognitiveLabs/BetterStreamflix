@@ -15,6 +15,43 @@
         android:progressTint="?attr/colorPrimary" />
 
     <TextView
+        android:id="@+id/tv_bypass_eyebrow"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="16dp"
+        android:fontFamily="@font/manrope"
+        android:letterSpacing="0.12"
+        android:text="@string/app_name"
+        android:textAllCaps="true"
+        android:textColor="#8AFFFFFF"
+        android:textSize="11sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tv_bypass_brand"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="16dp"
+        android:fontFamily="@font/syne"
+        android:text="@string/tg_gate_brand"
+        android:textAppearance="@style/TextAppearance.CinemaInk.Title"
+        android:textColor="@color/profile_text_primary"
+        android:textSize="20sp"
+        android:textStyle="bold" />
+
+    <View
+        android:id="@+id/v_bypass_rule"
+        android:layout_width="36dp"
+        android:layout_height="3dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_cinema_accent_rule" />
+
+    <TextView
         android:id="@+id/bypass_status"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -34,6 +71,7 @@
         android:background="#FFFFFFFF" />
 
     <LinearLayout
+        android:id="@+id/bypass_footer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="end"

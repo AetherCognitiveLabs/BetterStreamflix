@@ -8,7 +8,8 @@
     android:background="#FF000000"
     android:clickable="true"
     android:descendantFocusability="afterDescendants"
-    android:focusable="false">
+    android:focusable="false"
+    tools:ignore="KeyboardInaccessibleWidget">
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/sv_profile_picker"
@@ -124,5 +125,6 @@
         android:clickable="true"
         android:descendantFocusability="afterDescendants"
         android:focusable="false"
+        tools:ignore="KeyboardInaccessibleWidget"
         android:visibility="gone" />
 </FrameLayout>

@@ -7,6 +7,8 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -349,7 +351,7 @@ class DownloadsAdapter(
                     (item.state.isActive && pct <= 0 && item.entity.bytesDownloaded <= 0L)
                 )
             if (!progress.isIndeterminate) {
-                if (progress.visibility == View.VISIBLE
+                if (progress.isVisible
                 ) {
                     progress.animate().cancel()
                     progress.progress = pct

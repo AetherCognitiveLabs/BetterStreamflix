@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.Window
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatDialog
+import androidx.core.graphics.drawable.toDrawable
 import androidx.fragment.app.FragmentActivity
 import com.betterstreamflix.app.R
 import com.betterstreamflix.app.databinding.DialogOnboardingMobileBinding
@@ -32,7 +33,7 @@ class OnboardingMobileDialog(
         setCanceledOnTouchOutside(false)
 
         window?.apply {
-            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
             setLayout(
                 WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.MATCH_PARENT,

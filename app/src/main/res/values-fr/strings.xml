@@ -105,7 +105,7 @@
     <string name="taste_memory_more_like_cd">Plus comme %1$s</string>
     <string name="search_query_more_like">similaire à %1$s</string>
     <string name="search_empty_query">Veuillez saisir une requête de recherche</string>
-    <string name="searching">Recherche en cours...</string>
+    <string name="searching">Recherche en cours…</string>
     <string name="result">Résultat</string>
     <string name="results">Résultats</string>
     <string name="switching_to_provider">Passage à %s</string>
@@ -357,7 +357,7 @@
     <string name="voice_error_no_result">Aucune entrée vocale détectée.</string>
     <string name="voice_prompt">Parlez maintenant</string>
 
-    <string name="watch_trailer_with">Regarder la bande-annonce avec...</string>
+    <string name="watch_trailer_with">Regarder la bande-annonce avec…</string>
     <string name="youtube">YouTube</string>
     <string name="smarttube">SmartTube</string>
     <string name="smarttube_stable">SmartTube Stable</string>
@@ -1043,7 +1043,7 @@
     <string name="shared_watchlist_import_confirm_title">Importer la liste partagée</string>
     <string name="shared_watchlist_import_confirm_message">Ajouter %2$d titres de « %1$s » à vos favoris ?</string>
     <string name="shared_watchlist_import_confirm_action">Importer</string>
-    <string name="shared_watchlist_import_success">Importés %1$d · déjà sur la liste %2$d · ignorés %3$d</string>
+    <string name="shared_watchlist_import_success">Importés %1$d · déjà sur la liste %2$d · ignorés %3$d · soumis à une limite d’âge %4$d</string>
     <string name="shared_watchlist_import_failed">Impossible d\'importer la liste partagée : %1$s</string>
     <string name="trailer_player_in_app">Bande-annonce dans l\'app</string>
     <string name="trailer_player_unavailable">Aucune application trouvée pour lire cette bande-annonce</string>
@@ -2811,4 +2811,6 @@
     <string name="settings_backup_import_preview">%1$d réglages trouvés — %2$d modifient des valeurs existantes, %3$d sont nouveaux. Appliquer ?</string>
     <string name="settings_backup_import_apply">Appliquer</string>
     <string name="settings_backup_import_done">%1$d réglages importés</string>
+    <string name="manga_cover_desc">Couverture du manga</string>
+    <string name="manga_page_desc">Page du manga</string>
 </resources>

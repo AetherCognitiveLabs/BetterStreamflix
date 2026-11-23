@@ -1,5 +1,7 @@
 package com.betterstreamflix.app.adapters.viewholders
 
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import com.betterstreamflix.app.models.TrailerCatalog
 import com.betterstreamflix.app.adapters.viewholders.detail.bindTvShowMobileDetail
 import com.betterstreamflix.app.adapters.viewholders.detail.bindTvShowTvDetail
@@ -743,8 +745,21 @@ class TvShowViewHolder(
         binding.tvSwiperQuality.visibility = View.GONE
         binding.tvSwiperReleased.visibility = View.GONE
         binding.tvSwiperRating.visibility = View.GONE
-        binding.ivSwiperRatingIcon.visibility = View.GONE
         binding.pbSwiperProgress.visibility = View.GONE
+
+        val ratingText = DetailRating.format(tvShow.rating)
+        val swiperMeta = listOfNotNull(
+            tvShow.released?.format("yyyy"),
+            ratingText,
+            tvShow.quality?.takeIf { it.isNotBlank() },
+        ).joinToString("  ·  ")
+        binding.tvSwiperMeta.apply {
+            text = swiperMeta
+            visibility = if (swiperMeta.isEmpty()) View.GONE else View.VISIBLE
+        }
+        binding.llSwiperMeta.visibility = binding.tvSwiperMeta.visibility
+        binding.ivSwiperRatingIcon.visibility =
+            if (ratingText.isNullOrEmpty()) View.GONE else View.VISIBLE
 
         binding.tvSwiperGenres.apply {
             val genres = FeaturedHeroController.genresLine(tvShow)
@@ -1319,7 +1334,7 @@ class TvShowViewHolder(
         }
         val ids = listOfNotNull(tmdbPart, imdbPart).joinToString(" · ")
         bindFact(binding.tvDetailAboutIdsLabel, binding.tvDetailAboutIds, ids.ifBlank { null })
-        if (!tmdbPart.isNullOrBlank() && binding.tvDetailAboutIds.visibility == View.VISIBLE) {
+        if (!tmdbPart.isNullOrBlank() && binding.tvDetailAboutIds.isVisible) {
             val spanned = android.text.SpannableString(ids)
             val tmdbColor = ContextCompat.getColor(context, R.color.cinema_tmdb)
             spanned.setSpan(
@@ -1353,7 +1368,7 @@ class TvShowViewHolder(
             binding.tvDetailAboutIds,
             stripNetworks,
             stripWatch,
-        ).any { it != null && it.visibility == View.VISIBLE }
+        ).any { it != null && it.isVisible }
         binding.tvDetailAboutFactsLabel.visibility =
             if (anyFact) View.VISIBLE else View.GONE
         binding.llDetailAboutFacts.visibility =

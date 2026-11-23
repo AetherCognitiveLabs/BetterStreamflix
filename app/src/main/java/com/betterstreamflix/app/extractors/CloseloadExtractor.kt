@@ -2,6 +2,8 @@ package com.betterstreamflix.app.extractors
 
 import android.net.Uri
 import android.util.Base64
+import androidx.core.net.toUri
+import androidx.core.view.isNotEmpty
 import androidx.media3.common.MimeTypes
 import com.tanasi.retrofit_jsoup.converter.JsoupConverterFactory
 import com.betterstreamflix.app.models.Video
@@ -178,7 +180,7 @@ class CloseloadExtractor : Extractor() {
 
         if (source == null) throw Exception("No video found")
 
-        val url = Uri.parse(link)
+        val url = link.toUri()
         val referer = "${url.scheme}://${url.host}/"
 
         return Video(source, headers = mapOf("Referer" to referer), type = MimeTypes.APPLICATION_M3U8)

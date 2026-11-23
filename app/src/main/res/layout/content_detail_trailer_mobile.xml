@@ -11,9 +11,10 @@
 
     <!-- In-tab premium trailer stage (16:9). -->
     <FrameLayout
+        tools:targetApi="31"
         android:id="@+id/fl_detail_trailer_player"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="220dp"
         android:background="@drawable/bg_detail_trailer_stage"
         android:clipToOutline="true"
         android:clipToPadding="true"

@@ -7,6 +7,7 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.PictureDrawable
 import android.view.View
 import android.widget.ImageView
+import androidx.core.graphics.scale
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.engine.DiskCacheStrategy
@@ -79,7 +80,7 @@ object ProviderLogoLoader {
         val w = bitmap.width.coerceAtMost(8)
         val h = bitmap.height.coerceAtMost(8)
         if (w <= 0 || h <= 0) return
-        val scaled = Bitmap.createScaledBitmap(bitmap, w, h, true)
+        val scaled = bitmap.scale(w, h, true)
         var lum = 0.0
         var alphaTotal = 0
         val px = IntArray(w * h)

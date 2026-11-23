@@ -13,6 +13,7 @@
 
         <ImageView
             android:id="@+id/manga_detail_cover"
+            android:contentDescription="@string/manga_cover_desc"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"

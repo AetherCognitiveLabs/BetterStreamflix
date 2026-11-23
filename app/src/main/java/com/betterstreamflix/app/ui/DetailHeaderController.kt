@@ -5,6 +5,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.widget.TooltipCompat
 import androidx.fragment.app.Fragment
+import androidx.navigation.findNavController
 import com.betterstreamflix.app.R
 import com.betterstreamflix.app.logo.TitleLogoSurface
 import com.betterstreamflix.app.logo.TmdbLogoGlide
@@ -40,7 +41,7 @@ object DetailHeaderController {
         TooltipCompat.setTooltipText(back, back.context.getString(R.string.exp_back))
         back.setOnClickListener {
             ExpMotion.hapticTap(it)
-            androidx.navigation.Navigation.findNavController(root).navigateUp()
+            root.findNavController().navigateUp()
         }
     }
 

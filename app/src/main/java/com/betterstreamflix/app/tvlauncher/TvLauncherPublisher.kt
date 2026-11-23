@@ -7,6 +7,8 @@ import android.content.Intent
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Log
+import androidx.core.content.edit
+import androidx.core.net.toUri
 import androidx.tvprovider.media.tv.Channel
 import androidx.tvprovider.media.tv.ChannelLogoUtils
 import androidx.tvprovider.media.tv.PreviewProgram
@@ -393,7 +395,7 @@ object TvLauncherPublisher {
         item.durationMillis?.let { setDurationMillis(it) }
         setContentId(TvWatchDeepLink.contentId(item.kind, item.id))
         setInternalProviderId(providerName)
-        setIntentUri(Uri.parse(TvWatchDeepLink.buildUri(item.kind, item.id, providerName)))
+        setIntentUri((TvWatchDeepLink.buildUri(item.kind, item.id, providerName)).toUri())
         when (item.kind) {
             TvWatchDeepLink.Kind.MOVIE -> {
                 setType(TvContractCompat.PreviewPrograms.TYPE_MOVIE)
@@ -412,7 +414,7 @@ object TvLauncherPublisher {
                 item.seriesId?.let { setSeriesId(it) }
             }
         }
-        item.posterUri?.takeIf { it.isNotBlank() }?.let { setPosterArtUri(Uri.parse(it)) }
+        item.posterUri?.takeIf { it.isNotBlank() }?.let { setPosterArtUri(it.toUri()) }
     }
 
     private fun ensureChannel(
@@ -429,14 +431,14 @@ object TvLauncherPublisher {
 
         val existing = findChannelByInternalId(context, internalId)
         if (existing != null) {
-            prefs.edit().putLong(key, existing).apply()
+            prefs.edit { putLong(key, existing) }
             return existing
         }
 
         val values = Channel.Builder()
             .setType(TvContractCompat.Channels.TYPE_PREVIEW)
             .setDisplayName(displayName)
-            .setAppLinkIntentUri(Uri.parse("betterstreamflix://home"))
+            .setAppLinkIntentUri("betterstreamflix://home".toUri())
             .setInternalProviderId(internalId)
             .build()
             .toContentValues()
@@ -445,7 +447,7 @@ object TvLauncherPublisher {
             context.contentResolver.insert(TvContractCompat.Channels.CONTENT_URI, values)
         }.getOrNull() ?: return null
         val channelId = ContentUris.parseId(uri)
-        prefs.edit().putLong(key, channelId).apply()
+        prefs.edit { putLong(key, channelId) }
         storeChannelLogo(context, channelId)
         requestBrowsable(context, channelId)
         return channelId
@@ -529,7 +531,7 @@ object TvLauncherPublisher {
                 .apply { item.description?.let { setDescription(it) } }
                 .setContentId(TvWatchDeepLink.contentId(item.kind, item.id))
                 .setInternalProviderId(providerName)
-                .setIntentUri(Uri.parse(TvWatchDeepLink.buildUri(item.kind, item.id, providerName)))
+                .setIntentUri((TvWatchDeepLink.buildUri(item.kind, item.id, providerName)).toUri())
                 .setWeight(MAX_CHANNEL_PROGRAMS - index)
                 .apply {
                     when (item.kind) {
@@ -548,7 +550,7 @@ object TvLauncherPublisher {
                             item.seriesId?.let { setSeriesId(it) }
                         }
                     }
-                    item.posterUri?.takeIf { it.isNotBlank() }?.let { setPosterArtUri(Uri.parse(it)) }
+                    item.posterUri?.takeIf { it.isNotBlank() }?.let { setPosterArtUri(it.toUri()) }
                     item.positionMillis?.let { setLastPlaybackPositionMillis(it) }
                     item.durationMillis?.let { setDurationMillis(it) }
                 }

@@ -22,6 +22,10 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
+import androidx.core.graphics.drawable.toDrawable
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
 import com.betterstreamflix.app.R
@@ -55,7 +59,7 @@ class ProfilePickerDialog : DialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val dialog = Dialog(requireContext(), R.style.ProfilePickerDialogTheme)
         dialog.window?.apply {
-            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
             setLayout(
                 WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.WRAP_CONTENT,
@@ -323,7 +327,7 @@ class ProfilePickerDialog : DialogFragment() {
             .bind(profile, textSizeSp = 30f)
         item.findViewById<TextView>(R.id.tv_profile_name).text = profile.displayName
         item.findViewById<View>(R.id.v_profile_active_ring).apply {
-            val wasVisible = visibility == View.VISIBLE
+            val wasVisible = isVisible
             visibility = if (!manageMode && profile.id == activeId) View.VISIBLE else View.GONE
             if (visibility == View.VISIBLE) {
                 val primary = com.google.android.material.color.MaterialColors.getColor(
@@ -858,7 +862,7 @@ class ProfilePickerDialog : DialogFragment() {
         val dialog = (
             androidx.appcompat.app.AlertDialog.Builder(context)
         ).setView(view).create()
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.window?.setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
 
         view.findViewById<TextView>(R.id.btn_profile_pin_forgot)?.apply {
             visibility = android.view.View.VISIBLE
@@ -955,7 +959,7 @@ class ProfilePickerDialog : DialogFragment() {
         val dialog = (
             androidx.appcompat.app.AlertDialog.Builder(context)
         ).setView(view).create()
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.window?.setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
 
         view.findViewById<TextView>(R.id.btn_profile_pin_cancel).setOnClickListener {
             ExpMotion.hapticTap(it)
@@ -1119,7 +1123,7 @@ class ProfilePickerDialog : DialogFragment() {
             val dialog = (
                 androidx.appcompat.app.AlertDialog.Builder(context)
             ).setView(view).create()
-            dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            dialog.window?.setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
             val cancel = view.findViewById<TextView>(R.id.btn_profile_create_cancel)
             val ok = view.findViewById<TextView>(R.id.btn_profile_create_ok)
             with(com.betterstreamflix.app.utils.ExpPressEffects) {

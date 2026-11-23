@@ -1,6 +1,9 @@
 package com.betterstreamflix.app.utils
 
 import android.view.View
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
 
 /** DPAD focus among currently visible, enabled controls. */
 object TvFocusChain {
@@ -35,7 +38,7 @@ object TvFocusChain {
     )
 
     private fun link(views: Array<out View>, horizontal: Boolean) {
-        val visible = views.filter { it.visibility == View.VISIBLE && it.isFocusable && it.isEnabled }
+        val visible = views.filter { it.isVisible && it.isFocusable && it.isEnabled }
         views.filter { it !in visible }.forEach { view ->
             // Clear only the axis we are linking — preserve the orthogonal axis
             // so XML / prior vertical (or horizontal) links survive a rewire (FA-002).
@@ -68,10 +71,10 @@ object TvFocusChain {
     /** DPAD down from the primary CTA row onto the first visible secondary action. */
     fun linkDown(from: List<View>, target: View?) {
         val id = target
-            ?.takeIf { it.visibility == View.VISIBLE && it.isFocusable }
+            ?.takeIf { it.isVisible && it.isFocusable }
             ?.id
             ?: View.NO_ID
-        from.filter { it.visibility == View.VISIBLE }.forEach { view ->
+        from.filter { it.isVisible }.forEach { view ->
             view.nextFocusDownId = id
         }
     }

@@ -66,7 +66,7 @@
     <FrameLayout
         android:id="@+id/fl_trailer_player"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="220dp"
         android:background="@color/cinema_ink"
         android:minHeight="200dp">
 

@@ -1,5 +1,7 @@
 package com.betterstreamflix.app.adapters.viewholders.detail
 
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import com.betterstreamflix.app.models.TrailerCatalog
 import android.content.Intent
 import android.os.Bundle
@@ -62,7 +64,7 @@ internal fun TvShowViewHolder.bindTvShowTvDetail(binding: ContentTvShowTvBinding
     binding.ivTvShowPoster.run {
         loadTvShowPoster(tvShow) {
             fallback(R.drawable.glide_fallback_cover)
-            transition(DrawableTransitionOptions.withCrossFade())
+            .transition(DrawableTransitionOptions.withCrossFade())
         }
     }
     binding.tvTvShowTitle.text = tvShow.title
@@ -357,7 +359,7 @@ internal fun TvShowViewHolder.bindTvShowTvDetail(binding: ContentTvShowTvBinding
             com.betterstreamflix.app.utils.TvFocusChain.linkHorizontal(*secondary.toTypedArray())
         }
         val downTarget = listOfNotNull(watched, share).firstOrNull {
-            it.visibility == View.VISIBLE && it.isFocusable
+            it.isVisible && it.isFocusable
         }
         com.betterstreamflix.app.utils.TvFocusChain.linkDown(
             listOf(
@@ -369,7 +371,7 @@ internal fun TvShowViewHolder.bindTvShowTvDetail(binding: ContentTvShowTvBinding
             downTarget,
         )
         listOfNotNull(watched, share).forEach { button ->
-            if (button.visibility == View.VISIBLE) {
+            if (button.isVisible) {
                 button.nextFocusUpId = binding.btnTvShowWatchNow.id
             }
         }

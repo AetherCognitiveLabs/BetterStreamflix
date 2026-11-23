@@ -219,7 +219,7 @@ object Shahid4uProvider : Provider {
     override suspend fun getServers(id: String, videoType: Video.Type): List<Video.Server> {
         val detail = runCatching { doc(id) }.getOrNull()
         val watchUrl = watchUrlOf(id, detail)
-        val watchDoc = if (watchUrl == id) detail else runCatching { doc(watchUrl) }.getOrNull()
+        val watchDoc = (if (watchUrl == id) detail else runCatching { doc(watchUrl) }.getOrNull())
             ?: return emptyList()
         return realEmbeds(watchDoc).mapIndexed { i, embed ->
             Video.Server(id = embed, name = "Shahid4u ${i + 1}", src = embed)

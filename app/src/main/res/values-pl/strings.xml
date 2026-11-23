@@ -101,7 +101,7 @@
     <string name="taste_memory_more_like_cd">Więcej jak %1$s</string>
     <string name="search_query_more_like">podobne do %1$s</string>
     <string name="search_empty_query">Wpisz frazę wyszukiwania</string>
-    <string name="searching">Wyszukiwanie...</string>
+    <string name="searching">Wyszukiwanie…</string>
     <string name="result">Wynik</string>
     <string name="results">Wyniki</string>
     <string name="switching_to_provider">Przelaczanie na %s</string>
@@ -715,7 +715,7 @@
     <string name="shared_watchlist_import_confirm_title">Importuj udostępnioną listę</string>
     <string name="shared_watchlist_import_confirm_message">Dodać %2$d tytułów z „%1$s” do ulubionych?</string>
     <string name="shared_watchlist_import_confirm_action">Importuj</string>
-    <string name="shared_watchlist_import_success">Zaimportowano %1$d · już na liście %2$d · pominięto %3$d</string>
+    <string name="shared_watchlist_import_success">Zaimportowano %1$d · już na liście %2$d · pominięto %3$d · z ograniczeniem wiekowym %4$d</string>
     <string name="shared_watchlist_import_failed">Nie udało się zaimportować udostępnionej listy: %1$s</string>
     <string name="trailer_player_in_app">Zwiastun w aplikacji</string>
     <string name="trailer_player_unavailable">Nie znaleziono aplikacji do odtworzenia tego zwiastuna</string>
@@ -2800,4 +2800,6 @@
     <string name="settings_backup_import_preview">Znaleziono %1$d ustawień — %2$d zmienia istniejące wartości, %3$d jest nowych. Zastosować?</string>
     <string name="settings_backup_import_apply">Zastosuj</string>
     <string name="settings_backup_import_done">Zaimportowano %1$d ustawień</string>
+    <string name="manga_cover_desc">Okładka mangi</string>
+    <string name="manga_page_desc">Strona mangi</string>
 </resources>

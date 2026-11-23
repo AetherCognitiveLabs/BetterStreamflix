@@ -8,6 +8,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.flowWithLifecycle
@@ -97,7 +100,7 @@ class HomeTvFragment : Fragment() {
         val act = activity as? com.betterstreamflix.app.activities.main.MainTvActivity
         if (act?.isAmbientModalBlocking() == true) return true
         val loading = _binding?.isLoading?.root
-        if (loading != null && loading.visibility == View.VISIBLE) return true
+        if (loading != null && loading.isVisible) return true
         return false
     }
 
@@ -269,7 +272,7 @@ class HomeTvFragment : Fragment() {
         // Returning from detail often leaves DPAD on side nav; restore content focus.
         val grid = _binding?.vgvHome
         val contentVisible = grid != null &&
-            grid.visibility == View.VISIBLE &&
+            grid.isVisible &&
             (grid.adapter?.itemCount ?: 0) > 0 &&
             _binding?.isLoading?.root?.visibility != View.VISIBLE
         val navHasFocus = activity?.findViewById<View>(R.id.nav_main)?.hasFocus() == true ||
@@ -484,7 +487,7 @@ class HomeTvFragment : Fragment() {
         if (!grid.isAttachedToWindow || grid.adapter?.itemCount == 0) return
         grid.post {
             val b = _binding ?: return@post
-            if (b.isLoading.root.visibility == View.VISIBLE) return@post
+            if (b.isLoading.root.isVisible) return@post
             val featuredWatch = b.vgvHome.findViewById<View>(R.id.btn_swiper_watch_now)
             val landed = when {
                 featuredWatch != null &&
@@ -509,7 +512,7 @@ class HomeTvFragment : Fragment() {
         }
         walk(root)
         for (grid in grids) {
-            val child = if (grid is ViewGroup && grid.childCount > 0) grid.getChildAt(0) else grid
+            val child = if (grid is ViewGroup && grid.isNotEmpty()) grid.getChildAt(0) else grid
             if (child.isShown && child.isFocusable) return child
         }
         val outageCta = root.findViewById<View>(R.id.btn_provider_outage_cta)

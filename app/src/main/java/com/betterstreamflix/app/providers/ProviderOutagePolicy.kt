@@ -1,6 +1,9 @@
 package com.betterstreamflix.app.providers
 
 import android.content.Context
+import androidx.core.content.edit
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import com.betterstreamflix.app.profiles.ProfileManager
 import com.betterstreamflix.app.utils.UserPreferences
 
@@ -57,11 +60,11 @@ object ProviderOutagePolicy {
     }
 
     fun dismiss(context: Context) {
-        prefs(context).edit().putLong(KEY_DISMISS_AT, nowMs()).apply()
+        prefs(context).edit { putLong(KEY_DISMISS_AT, nowMs()) }
     }
 
     fun clearDismiss(context: Context) {
-        prefs(context).edit().remove(KEY_DISMISS_AT).apply()
+        prefs(context).edit { remove(KEY_DISMISS_AT) }
     }
 
     fun bannerTitle(snapshot: ProviderTrustLayer.Snapshot): String {

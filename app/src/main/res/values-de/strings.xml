@@ -228,7 +228,7 @@
     <string name="home_empty">Noch nichts zu zeigen — Anbieter wählen; Weiterschauen, Nächste Folgen und Kürzlich angesehen erscheinen, sobald du etwas schaust</string>
     <string name="exp_cd_search_clear">Suche löschen</string>
     <string name="exp_cd_voice_search">Sprachsuche</string>
-    <string name="searching">Suche läuft...</string>
+    <string name="searching">Suche läuft…</string>
     <string name="result">Ergebnis</string>
     <string name="results">Ergebnisse</string>
     <string name="switching_to_provider">Wechseln zu %s</string>
@@ -1441,7 +1441,7 @@
     <string name="player_skip_intro">Intro überspringen</string>
     <string name="player_skip_recap">Zusammenfassung überspringen</string>
     <string name="player_smart_mute_ads_skipped">Hängende Werbung übersprungen</string>
-    <string name="watch_trailer_with">Trailer ansehen mit...</string>
+    <string name="watch_trailer_with">Trailer ansehen mit…</string>
     <string name="youtube">YouTube</string>
     <string name="smarttube">SmartTube</string>
     <string name="smarttube_stable">SmartTube Stable</string>
@@ -2835,4 +2835,6 @@
     <string name="manga_chapter_fallback">Kapitel</string>
     <string name="manga_pages_empty">Keine Seiten gefunden</string>
     <string name="manga_pages_error">Seiten konnten nicht geladen werden</string>
+    <string name="manga_cover_desc">Manga-Cover</string>
+    <string name="manga_page_desc">Manga-Seite</string>
 </resources>

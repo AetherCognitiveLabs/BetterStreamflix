@@ -23,6 +23,8 @@ import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.RelativeLayout
+import androidx.core.graphics.toColorInt
+import androidx.core.view.isNotEmpty
 import com.betterstreamflix.app.R
 import com.betterstreamflix.app.BetterStreamflixApp
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -416,9 +418,9 @@ class WebViewResolver(private val context: Context) {
                             com.google.android.material.color.MaterialColors.getColor(
                                 uiContext,
                                 com.google.android.material.R.attr.colorSurface,
-                                Color.parseColor("#0B0B0F"),
+                                "#0B0B0F".toColorInt(),
                             )
-                        }.getOrElse { Color.parseColor("#0B0B0F") },
+                        }.getOrElse { "#0B0B0F".toColorInt() },
                     )
                     isFocusable = isTv
                     isFocusableInTouchMode = isTv

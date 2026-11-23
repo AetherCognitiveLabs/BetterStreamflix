@@ -1094,7 +1094,8 @@ class PlayerMobileFragment : Fragment(),
     private fun isInPipMode(): Boolean =
         // Some OEM / old FragmentActivity builds lack isInPictureInPictureMode
         // (BETTERSTREAMFLIX-43 NoSuchMethodError).
-        runCatching { activity?.isInPictureInPictureMode == true }.getOrDefault(false)
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
+            runCatching { activity?.isInPictureInPictureMode == true }.getOrDefault(false)
 
     override fun onPause() {
         super.onPause()
