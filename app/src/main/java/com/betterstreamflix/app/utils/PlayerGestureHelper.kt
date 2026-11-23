@@ -1,3 +1,5 @@
+@file:android.annotation.SuppressLint("ClickableViewAccessibility")
+
 package com.betterstreamflix.app.utils
 
 import android.content.Context

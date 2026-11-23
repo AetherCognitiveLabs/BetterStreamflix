@@ -101,10 +101,11 @@ class MangaReaderActivity : AppCompatActivity() {
         recycler.layoutManager = LinearLayoutManager(this)
         recycler.adapter = adapter
         recycler.setItemViewCacheSize(4)
-        recycler.setOnTouchListener { _, ev ->
+        recycler.setOnTouchListener { v, ev ->
             if (ev.action == android.view.MotionEvent.ACTION_UP &&
                 ev.eventTime - ev.downTime < 300
             ) {
+                v.performClick()
                 val third = recycler.width / 3f
                 val dy = (recycler.height * 0.75f).toInt()
                 when {

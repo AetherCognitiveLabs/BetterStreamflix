@@ -155,8 +155,9 @@ internal object SeasonSwitcher {
             if (leanback) {
                 // Spinner dropdowns are awkward on DPAD; prefer a single-choice AlertDialog.
                 spinner.onItemSelectedListener = null
-                spinner.setOnTouchListener { _, event ->
+                spinner.setOnTouchListener { v, event ->
                     if (event.action == MotionEvent.ACTION_UP) {
+                        v.performClick()
                         showSeasonDialog()
                     }
                     true
