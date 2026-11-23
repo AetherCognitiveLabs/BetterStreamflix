@@ -1,5 +1,8 @@
 package com.betterstreamflix.app.providers
 
+import androidx.core.net.toUri
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -251,7 +254,7 @@ object AnikotoProvider : Provider, ProviderConfigUrl {
     }
 
     override suspend fun getGenre(id: String, page: Int): Genre {
-        val path = if (id.startsWith("http")) Uri.parse(id).path.orEmpty().removePrefix("/") else "genre/$id"
+        val path = if (id.startsWith("http")) id.toUri().path.orEmpty().removePrefix("/") else "genre/$id"
         val document = service.getPage("$baseUrl/$path?page=$page")
         val name = document.selectFirst(".head .title, h1, h2")?.text()?.trim()
             ?: id.substringAfterLast("/").replace("-", " ").replaceFirstChar { it.titlecase() }

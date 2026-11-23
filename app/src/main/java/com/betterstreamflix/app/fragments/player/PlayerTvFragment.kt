@@ -28,7 +28,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.isEmpty
 import androidx.core.view.isGone
+import androidx.core.view.isNotEmpty
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -2407,13 +2409,13 @@ class PlayerTvFragment : Fragment(),
         private fun wireSkipIntroFocusChain() {
             val c = binding.pvPlayer.controllerOrNull()?.binding ?: return
             val skip = c.btnSkipIntro
-            if (skip.visibility != View.VISIBLE || !skip.isFocusable) {
+            if (!skip.isVisible || !skip.isFocusable) {
                 return
             }
             // Link Skip between settings/aspect and the transport play control.
-            val settings = c.exoSettings.takeIf { it.visibility == View.VISIBLE && it.isFocusable }
-            val aspect = c.btnExoAspectRatio.takeIf { it.visibility == View.VISIBLE && it.isFocusable }
-            val play = c.exoPlayPause.takeIf { it.visibility == View.VISIBLE && it.isFocusable }
+            val settings = c.exoSettings.takeIf { it.isVisible && it.isFocusable }
+            val aspect = c.btnExoAspectRatio.takeIf { it.isVisible && it.isFocusable }
+            val play = c.exoPlayPause.takeIf { it.isVisible && it.isFocusable }
             if (skip.id == View.NO_ID) skip.id = View.generateViewId()
             val anchor = settings ?: aspect
             if (anchor != null) {

@@ -1,5 +1,6 @@
 package com.betterstreamflix.app.extractors
 
+import androidx.core.net.toUri
 import okhttp3.OkHttpClient
 import com.betterstreamflix.app.utils.withExtractorTimeouts
 import android.annotation.SuppressLint
@@ -120,7 +121,7 @@ class UpzoneExtractor : Extractor() {
     }
 
     private fun buildVideo(source: String, pageUrl: String): Video {
-        val uri = Uri.parse(pageUrl)
+        val uri = pageUrl.toUri()
         return Video(
             source = source,
             headers = mapOf(
@@ -133,7 +134,7 @@ class UpzoneExtractor : Extractor() {
     }
 
     private fun buildReferer(link: String): String {
-        val uri = Uri.parse(link)
+        val uri = link.toUri()
         val reff = uri.getQueryParameter("reff")
         return when {
             !reff.isNullOrBlank() && reff.startsWith("http") -> reff

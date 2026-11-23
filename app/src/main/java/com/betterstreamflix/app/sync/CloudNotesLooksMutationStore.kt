@@ -1,6 +1,9 @@
 package com.betterstreamflix.app.sync
 
 import android.content.Context
+import androidx.core.content.edit
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import com.betterstreamflix.app.profiles.ProfileManager
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -124,7 +127,7 @@ object CloudNotesLooksMutationStore {
 
     @Synchronized
     fun clearProfile(context: Context, profileId: String) {
-        prefs(context).edit().remove(queueKey(profileId)).apply()
+        prefs(context).edit { remove(queueKey(profileId)) }
     }
 
     private fun enqueue(
@@ -147,9 +150,8 @@ object CloudNotesLooksMutationStore {
         profileId: String,
         states: List<PendingNotesLooksMutation>,
     ) {
-        prefs(context)
-            .edit()
-            .putString(queueKey(profileId), json.encodeToString(serializer, states))
-            .apply()
+        prefs(context).edit {
+            putString(queueKey(profileId), json.encodeToString(serializer, states))
+        }
     }
 }

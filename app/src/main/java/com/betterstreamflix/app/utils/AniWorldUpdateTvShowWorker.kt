@@ -64,7 +64,7 @@ class AniWorldUpdateTvShowWorker(
                             }
                         }
                         updateJobs.awaitAll()
-                        prefs.edit() { putBoolean(KEY_PROCESSED_FILE, true) }
+                        prefs.edit { putBoolean(KEY_PROCESSED_FILE, true) }
                         AniWorldProvider.invalidateCache()
                     } catch (e: Exception) {
                         Log.e("AniWorldWorker", "Failed to process JSON", e)
@@ -93,7 +93,7 @@ class AniWorldUpdateTvShowWorker(
                 }
                 jobs.awaitAll()
             }
-            prefs.edit() { putBoolean(AFTER_BOOTUP_ANIWORLD, true) }
+            prefs.edit { putBoolean(AFTER_BOOTUP_ANIWORLD, true) }
             AniWorldProvider.invalidateCache()
             Log.d("AniWorldWorker", "All updates completed")
             Result.success()

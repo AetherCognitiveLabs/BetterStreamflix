@@ -4,6 +4,9 @@ import android.content.Context
 import android.net.Uri
 import android.util.Base64
 import android.util.Log
+import androidx.core.net.toUri
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import androidx.media3.datasource.DataSource
 import java.io.BufferedOutputStream
 import java.net.ServerSocket
@@ -239,7 +242,7 @@ object OfflineCacheProxy {
 
     private fun open(context: Context, uri: String, cacheKey: String?): DataSource? {
         return runCatching {
-            StreamflixDownloadManager.openOfflineSource(context, Uri.parse(uri), cacheKey)
+            StreamflixDownloadManager.openOfflineSource(context, uri.toUri(), cacheKey)
         }.getOrNull()
     }
 

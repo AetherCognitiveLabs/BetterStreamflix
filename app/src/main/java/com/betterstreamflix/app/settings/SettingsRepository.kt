@@ -2,6 +2,7 @@ package com.betterstreamflix.app.settings
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -69,7 +70,7 @@ object SettingsRepository {
     fun markTouched(key: String) {
         if (!initialized || key.isBlank()) return
         val next = (listOf(key) + recentKeys().filter { it != key }).take(MAX_RECENTS)
-        shellPrefs.edit().putString(KEY_RECENTS, JSONArray(next).toString()).apply()
+        shellPrefs.edit { putString(KEY_RECENTS, JSONArray(next).toString()) }
     }
 
     // ---- Changed-from-default / reset -----------------------------------
@@ -84,22 +85,22 @@ object SettingsRepository {
      */
     fun resetToDefault(key: String) {
         if (!initialized) return
-        defaultPrefs.edit().remove(key).apply()
+        defaultPrefs.edit { remove(key) }
         _changes.value = key
     }
 
     /** Reset every [keys] entry (section-level reset). Returns count reset. */
     fun resetSection(keys: Collection<String>): Int {
         if (!initialized) return 0
-        val editor = defaultPrefs.edit()
         var count = 0
-        keys.forEach { key ->
-            if (defaultPrefs.contains(key)) {
-                editor.remove(key)
-                count++
+        defaultPrefs.edit {
+            keys.forEach { key ->
+                if (defaultPrefs.contains(key)) {
+                    remove(key)
+                    count++
+                }
             }
         }
-        editor.apply()
         _changes.value = "section_reset"
         return count
     }
@@ -151,20 +152,20 @@ object SettingsRepository {
     fun importJson(context: Context, json: JSONObject): Int {
         init(context)
         val values = json.optJSONObject("values") ?: return 0
-        val editor = defaultPrefs.edit()
         var count = 0
-        values.keys().forEach { key ->
-            when (val v = values.opt(key)) {
-                is Boolean -> editor.putBoolean(key, v)
-                is Int -> editor.putInt(key, v)
-                is Long -> editor.putLong(key, v)
-                is Float -> editor.putFloat(key, v)
-                is String -> editor.putString(key, v)
-                else -> return@forEach
+        defaultPrefs.edit {
+            values.keys().forEach { key ->
+                when (val v = values.opt(key)) {
+                    is Boolean -> putBoolean(key, v)
+                    is Int -> putInt(key, v)
+                    is Long -> putLong(key, v)
+                    is Float -> putFloat(key, v)
+                    is String -> putString(key, v)
+                    else -> return@forEach
+                }
+                count++
             }
-            count++
         }
-        editor.apply()
         _changes.value = "import"
         return count
     }

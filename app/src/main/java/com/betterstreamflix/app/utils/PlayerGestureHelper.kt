@@ -1,6 +1,7 @@
 package com.betterstreamflix.app.utils
 
 import android.content.Context
+import androidx.core.view.isVisible
 import com.betterstreamflix.app.R
 import android.media.AudioManager
 import android.os.SystemClock
@@ -68,7 +69,7 @@ class PlayerGestureHelper(
         val pill = seekFeedback ?: return
         val sign = if (seekAccumMs >= 0) "+" else "−"
         pill.text = "$sign${kotlin.math.abs(seekAccumMs) / 1000} s"
-        if (pill.visibility != View.VISIBLE) {
+        if (!pill.isVisible) {
             pill.visibility = View.VISIBLE
             pill.alpha = 0f
             pill.scaleX = 0.85f
@@ -224,7 +225,7 @@ class PlayerGestureHelper(
 
     private fun handleBrightness(delta: Float) {
         hideJob?.cancel()
-        val wasGone = brightnessLayout.visibility != View.VISIBLE
+        val wasGone = !brightnessLayout.isVisible
         brightnessLayout.visibility = View.VISIBLE
         volumeLayout.visibility = View.GONE
         if (wasGone) {
@@ -259,7 +260,7 @@ class PlayerGestureHelper(
 
     private fun handleVolume(delta: Float) {
         hideJob?.cancel()
-        val wasGone = volumeLayout.visibility != View.VISIBLE
+        val wasGone = !volumeLayout.isVisible
         volumeLayout.visibility = View.VISIBLE
         brightnessLayout.visibility = View.GONE
         if (wasGone) {
@@ -287,12 +288,12 @@ class PlayerGestureHelper(
         hideJob?.cancel()
         hideJob = CoroutineScope(Dispatchers.Main).launch {
             delay(1000)
-            if (brightnessLayout.visibility == View.VISIBLE) {
+            if (brightnessLayout.isVisible) {
                 ExpMotion.fadeOutAndHide(brightnessLayout)
             } else {
                 brightnessLayout.visibility = View.GONE
             }
-            if (volumeLayout.visibility == View.VISIBLE) {
+            if (volumeLayout.isVisible) {
                 ExpMotion.fadeOutAndHide(volumeLayout)
             } else {
                 volumeLayout.visibility = View.GONE

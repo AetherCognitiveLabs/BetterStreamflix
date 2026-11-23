@@ -1,6 +1,7 @@
 package com.betterstreamflix.app.sync
 
 import android.content.Context
+import androidx.core.content.edit
 import com.betterstreamflix.app.profiles.ProfileManager
 
 /** Offline queue for share-link imports until network + Supabase are available (per profile). */
@@ -28,7 +29,7 @@ object SharedWatchlistPendingImport {
 
     @Synchronized
     fun clear(context: Context) {
-        prefs(context).edit().remove(KEY_TOKENS).apply()
+        prefs(context).edit { remove(KEY_TOKENS) }
     }
 
     private fun prefs(context: Context) =
@@ -43,8 +44,8 @@ object SharedWatchlistPendingImport {
     }
 
     private fun write(context: Context, tokens: List<String>) {
-        prefs(context).edit()
-            .putString(KEY_TOKENS, tokens.joinToString("\n"))
-            .apply()
+        prefs(context).edit {
+            putString(KEY_TOKENS, tokens.joinToString("\n"))
+        }
     }
 }

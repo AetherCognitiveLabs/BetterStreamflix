@@ -13,6 +13,9 @@ import androidx.core.view.children
 import android.content.res.ColorStateList
 import android.transition.AutoTransition
 import android.transition.TransitionManager
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
 import com.google.android.material.color.MaterialColors
 import kotlin.math.abs
 import androidx.core.os.bundleOf
@@ -251,7 +254,7 @@ class CategoryViewHolder(
             else -> R.string.shelf_weather_cd_haze
         }
         val provider = forecast.providerName.orEmpty()
-        val wasVisible = pill.visibility == View.VISIBLE
+        val wasVisible = pill.isVisible
         val previousLevel = pill.getTag(R.id.tv_shelf_weather) as? ShelfWeather.Level
         pill.text = context.getString(labelRes)
         val cd = context.getString(cdRes, provider)
@@ -440,7 +443,7 @@ class CategoryViewHolder(
         )
         bindShelfPin(binding.btnShelfPin)
         // LD-037: Compact density shrinks shelf pin chrome.
-        if (binding.btnShelfPin.visibility == View.VISIBLE) {
+        if (binding.btnShelfPin.isVisible) {
             com.betterstreamflix.app.ui.LeanbackDensityPolicy.applyChromeIconSize(binding.btnShelfPin)
         }
 
@@ -480,7 +483,7 @@ class CategoryViewHolder(
                 val chip = binding.chipSeriesFastForward
                 val pin = binding.btnShelfPin
                 val downTarget = when {
-                    pin.visibility == View.VISIBLE && pin.isFocusable -> pin.id
+                    pin.isVisible && pin.isFocusable -> pin.id
                     else -> chip.id
                 }
                 chip.nextFocusDownId = downTarget
@@ -892,10 +895,10 @@ class CategoryViewHolder(
                         ?.let { page ->
                             val logoView = page.findViewById<View>(R.id.iv_swiper_logo)
                             logoView?.let {
-                                if (it.visibility == View.VISIBLE) ExpMotion.revealHeader(it)
+                                if (it.isVisible) ExpMotion.revealHeader(it)
                             }
                             page.findViewById<View>(R.id.tv_swiper_title)?.let {
-                                if (it.visibility == View.VISIBLE) ExpMotion.revealHeader(it)
+                                if (it.isVisible) ExpMotion.revealHeader(it)
                             }
                             page.findViewById<View>(R.id.btn_swiper_watch_now)?.let { btn ->
                                 with(com.betterstreamflix.app.utils.ExpPressEffects) {
@@ -1482,7 +1485,7 @@ class CategoryViewHolder(
                     event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT
                 ) {
                     // RIGHT moves focus to My List — do not rotate the carousel.
-                    if (binding.btnSwiperAddToList.visibility == View.VISIBLE &&
+                    if (binding.btnSwiperAddToList.isVisible &&
                         binding.btnSwiperAddToList.isFocusable
                     ) {
                         binding.btnSwiperAddToList.requestFocus()

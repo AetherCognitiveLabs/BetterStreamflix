@@ -4,6 +4,9 @@ import android.os.SystemClock
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.widget.ImageView
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -170,7 +173,7 @@ object TrailerStreamCrossfade {
             bridge.setImageDrawable(null)
         }
         val timeout = Runnable {
-            if (bridge.visibility == View.VISIBLE) onTimeout()
+            if (bridge.isVisible) onTimeout()
         }
         bridgeTimeouts[bridge] = timeout
         bridge.postDelayed(timeout, BRIDGE_MAX_MS)
@@ -179,7 +182,7 @@ object TrailerStreamCrossfade {
 
     /** Short dissolve once the stream has a first ready frame. */
     fun revealStream(bridge: ImageView, durationMs: Long = CROSSFADE_MS) {
-        if (bridge.visibility != View.VISIBLE) return
+        if (!bridge.isVisible) return
         cancelBridgeTimeout(bridge)
         bridge.animate().cancel()
         val reduce = durationMs <= 0L ||

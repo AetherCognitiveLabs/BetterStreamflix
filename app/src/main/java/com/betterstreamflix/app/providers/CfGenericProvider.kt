@@ -1,5 +1,8 @@
 package com.betterstreamflix.app.providers
 
+import androidx.core.net.toUri
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import com.betterstreamflix.app.adapters.AppAdapter
 import com.betterstreamflix.app.extractors.Extractor
 import com.betterstreamflix.app.models.Category
@@ -51,7 +54,7 @@ open class CfGenericProvider(
     }
 
     private fun hostOf(url: String): String =
-        runCatching { android.net.Uri.parse(url).host.orEmpty().lowercase() }
+        runCatching { url.toUri().host.orEmpty().lowercase() }
             .getOrDefault("")
 
     private fun isInternal(url: String): Boolean {
@@ -73,7 +76,7 @@ open class CfGenericProvider(
 
     private fun isDetailHref(href: String): Boolean {
         if (!href.startsWith("http") || !isInternal(href) || isAsset(href)) return false
-        val path = runCatching { android.net.Uri.parse(href).path.orEmpty() }.getOrDefault("")
+        val path = runCatching { href.toUri().path.orEmpty() }.getOrDefault("")
         if (path.isBlank() || path == "/" || path.count { it == '/' } < 2) return false
         return !path.contains("/category") && !path.contains("/genre") &&
             !path.contains("/page/") && !path.contains("/tag") &&
@@ -86,7 +89,7 @@ open class CfGenericProvider(
             ?: a.selectFirst("img[alt]")?.attr("alt")?.takeIf { it.isNotBlank() }
             ?: a.parent()?.selectFirst("h1,h2,h3,.title,.name")?.text()?.takeIf { it.isNotBlank() }
             ?: a.text().takeIf { it.isNotBlank() && it.length < 150 }
-            ?: runCatching { android.net.Uri.parse(href).lastPathSegment }
+            ?: runCatching { href.toUri().lastPathSegment }
                 .getOrNull()?.replace('-', ' ')?.takeIf { it.isNotBlank() }
 
     private fun posterOf(a: Element): String? {

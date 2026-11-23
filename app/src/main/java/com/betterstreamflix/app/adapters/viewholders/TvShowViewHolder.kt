@@ -1,5 +1,7 @@
 package com.betterstreamflix.app.adapters.viewholders
 
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import com.betterstreamflix.app.models.TrailerCatalog
 import com.betterstreamflix.app.adapters.viewholders.detail.bindTvShowMobileDetail
 import com.betterstreamflix.app.adapters.viewholders.detail.bindTvShowTvDetail
@@ -1332,7 +1334,7 @@ class TvShowViewHolder(
         }
         val ids = listOfNotNull(tmdbPart, imdbPart).joinToString(" · ")
         bindFact(binding.tvDetailAboutIdsLabel, binding.tvDetailAboutIds, ids.ifBlank { null })
-        if (!tmdbPart.isNullOrBlank() && binding.tvDetailAboutIds.visibility == View.VISIBLE) {
+        if (!tmdbPart.isNullOrBlank() && binding.tvDetailAboutIds.isVisible) {
             val spanned = android.text.SpannableString(ids)
             val tmdbColor = ContextCompat.getColor(context, R.color.cinema_tmdb)
             spanned.setSpan(
@@ -1366,7 +1368,7 @@ class TvShowViewHolder(
             binding.tvDetailAboutIds,
             stripNetworks,
             stripWatch,
-        ).any { it != null && it.visibility == View.VISIBLE }
+        ).any { it != null && it.isVisible }
         binding.tvDetailAboutFactsLabel.visibility =
             if (anyFact) View.VISIBLE else View.GONE
         binding.llDetailAboutFacts.visibility =

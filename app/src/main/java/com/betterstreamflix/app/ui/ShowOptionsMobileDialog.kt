@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
+import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.NavHostFragment
 import com.bumptech.glide.Glide
@@ -116,7 +117,7 @@ class ShowOptionsMobileDialog(
             R.id.btn_option_recently_watched_clear,
             R.id.btn_option_cancel,
         ).forEachIndexed { index, id ->
-            binding.root.findViewById<View>(id)?.takeIf { it.visibility == View.VISIBLE }?.let { row ->
+            binding.root.findViewById<View>(id)?.takeIf { it.isVisible }?.let { row ->
                 row.postDelayed({ ExpMotion.popIn(row) }, 36L * index)
             }
         }

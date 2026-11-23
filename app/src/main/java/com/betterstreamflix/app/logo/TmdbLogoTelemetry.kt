@@ -3,6 +3,8 @@ package com.betterstreamflix.app.logo
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
+import androidx.core.view.isNotEmpty
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -104,7 +106,7 @@ object TmdbLogoTelemetry {
             glideFailNotFound, glideFailCorrupt, glideFailOther,
         ).forEach { it.set(0) }
         perProviderResolves.clear()
-        prefs?.edit()?.clear()?.apply()
+        prefs?.edit { clear() }
     }
 
     // ------------------------------------------------------------------
@@ -122,11 +124,13 @@ object TmdbLogoTelemetry {
     fun flush() {
         val p = prefs ?: return
         val s = snapshot()
-        p.edit().putString(todayKey(), listOf(
-            s.cacheHits, s.cacheMisses, s.knownMisses, s.networkSuccess,
-            s.networkFailure, s.upgrades, s.glideFails, s.failBlacklists,
-            s.resolves, s.rateLimited,
-        ).joinToString(",")).apply()
+        p.edit {
+            putString(todayKey(), listOf(
+                s.cacheHits, s.cacheMisses, s.knownMisses, s.networkSuccess,
+                s.networkFailure, s.upgrades, s.glideFails, s.failBlacklists,
+                s.resolves, s.rateLimited,
+            ).joinToString(","))
+        }
     }
 
     private fun pruneOldDays() {
@@ -137,9 +141,7 @@ object TmdbLogoTelemetry {
                 .getOrDefault(0L) < cutoff
         }
         if (stale.isNotEmpty()) {
-            val e = p.edit()
-            stale.forEach { e.remove(it) }
-            e.apply()
+            p.edit { stale.forEach { remove(it) } }
         }
     }
 

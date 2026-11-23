@@ -1,6 +1,7 @@
 package com.betterstreamflix.app.sync
 
 import android.content.Context
+import androidx.core.content.edit
 import com.betterstreamflix.app.profiles.ProfileManager
 import java.util.UUID
 
@@ -19,7 +20,7 @@ object WatchPartyMemberIdentity {
             return existing
         }
         val minted = UUID.randomUUID().toString().replace("-", "").take(32)
-        prefs.edit().putString(KEY_MEMBER, minted).apply()
+        prefs.edit { putString(KEY_MEMBER, minted) }
         return minted
     }
 

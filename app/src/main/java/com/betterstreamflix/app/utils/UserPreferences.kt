@@ -3,6 +3,8 @@ package com.betterstreamflix.app.utils
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.CaptionStyleCompat
 import com.betterstreamflix.app.BetterStreamflixApp
@@ -1807,9 +1809,8 @@ object UserPreferences {
             if (storedValue.isNullOrEmpty()) return DEFAULT_STREAMINGCOMMUNITY_DOMAIN
             // streamingunity.cc now redirects to streamingunity.win; migrate stale domains.
             if (storedValue.removePrefix("www.").lowercase() in DEPRECATED_STREAMINGCOMMUNITY_DOMAINS) {
-                with(prefs.edit()) {
+                prefs.edit {
                     putString(Key.STREAMINGCOMMUNITY_DOMAIN.name, DEFAULT_STREAMINGCOMMUNITY_DOMAIN)
-                    apply()
                 }
                 clearProviderCache("StreamingCommunity")
                 return DEFAULT_STREAMINGCOMMUNITY_DOMAIN
@@ -1827,13 +1828,12 @@ object UserPreferences {
                 clearProviderCache("StreamingCommunity")
             }
 
-            with(prefs.edit()) {
+            prefs.edit {
                 if (value.isNullOrEmpty()) {
                     remove(Key.STREAMINGCOMMUNITY_DOMAIN.name)
                 } else {
                     putString(Key.STREAMINGCOMMUNITY_DOMAIN.name, value)
                 }
-                apply()
             }
         }
 
@@ -1848,9 +1848,8 @@ object UserPreferences {
             if (storedValue.isNullOrEmpty()) return DEFAULT_SERIENSTREAM_DOMAIN
             // s.to is dead (serien.domains); migrate to the official CUII proxy IP.
             if (storedValue.lowercase() in DEPRECATED_SERIENSTREAM_DOMAINS) {
-                with(prefs.edit()) {
+                prefs.edit {
                     putString(Key.SERIENSTREAM_DOMAIN.name, DEFAULT_SERIENSTREAM_DOMAIN)
-                    apply()
                 }
                 clearProviderCache("SerienStream")
                 return DEFAULT_SERIENSTREAM_DOMAIN
@@ -1878,9 +1877,8 @@ object UserPreferences {
                 clearProviderCache("SerienStream")
             }
 
-            with(prefs.edit()) {
+            prefs.edit {
                 putString(Key.SERIENSTREAM_DOMAIN.name, effective)
-                apply()
             }
         }
 
@@ -1895,9 +1893,8 @@ object UserPreferences {
             if (storedValue.isNullOrEmpty()) return DEFAULT_CUEVANA_DOMAIN
             // cuevana.gs redirects to cuevana3.gs; migrate stale stored domains.
             if (storedValue.removePrefix("www.").lowercase() in DEPRECATED_CUEVANA_DOMAINS) {
-                with(prefs.edit()) {
+                prefs.edit {
                     putString(Key.CUEVANA_DOMAIN.name, DEFAULT_CUEVANA_DOMAIN)
-                    apply()
                 }
                 clearProviderCache("Cuevana 3")
                 return DEFAULT_CUEVANA_DOMAIN
@@ -1912,13 +1909,12 @@ object UserPreferences {
                 clearProviderCache("Cuevana 3")
             }
 
-            with(prefs.edit()) {
+            prefs.edit {
                 if (value.isNullOrEmpty()) {
                     remove(Key.CUEVANA_DOMAIN.name)
                 } else {
                     putString(Key.CUEVANA_DOMAIN.name, value)
                 }
-                apply()
             }
         }
 
@@ -1936,13 +1932,12 @@ object UserPreferences {
                 clearProviderCache("Poseidonhd2")
             }
 
-            with(prefs.edit()) {
+            prefs.edit {
                 if (value.isNullOrEmpty()) {
                     remove(Key.POSEIDON_DOMAIN.name)
                 } else {
                     putString(Key.POSEIDON_DOMAIN.name, value)
                 }
-                apply()
             }
         }
 
@@ -1955,13 +1950,12 @@ object UserPreferences {
         set(value) {
             if (!::prefs.isInitialized) return
 
-            with(prefs.edit()) {
+            prefs.edit {
                 if (value.isNullOrEmpty()) {
                     remove(Key.MOFLIX_DOMAIN.name)
                 } else {
                     putString(Key.MOFLIX_DOMAIN.name, value)
                 }
-                apply()
             }
         }
 
@@ -2456,9 +2450,8 @@ object UserPreferences {
         fun setStringSet(value: Set<String>?) {
             if (!::prefs.isInitialized) return
             value?.let {
-                with(prefs.edit()) {
+                prefs.edit {
                     putStringSet(name, value)
-                    apply()
                 }
             } ?: remove()
         }
@@ -2520,9 +2513,8 @@ object UserPreferences {
         fun setBoolean(value: Boolean?) {
             if (!::prefs.isInitialized) return
             value?.let {
-                with(prefs.edit()) {
+                prefs.edit {
                     putBoolean(name, value)
-                    apply()
                 }
             } ?: remove()
         }
@@ -2530,9 +2522,8 @@ object UserPreferences {
         fun setFloat(value: Float?) {
             if (!::prefs.isInitialized) return
             value?.let {
-                with(prefs.edit()) {
+                prefs.edit {
                     putFloat(name, value)
-                    apply()
                 }
             } ?: remove()
         }
@@ -2540,9 +2531,8 @@ object UserPreferences {
         fun setInt(value: Int?) {
             if (!::prefs.isInitialized) return
             value?.let {
-                with(prefs.edit()) {
+                prefs.edit {
                     putInt(name, value)
-                    apply()
                 }
             } ?: remove()
         }
@@ -2550,9 +2540,8 @@ object UserPreferences {
         fun setLong(value: Long?) {
             if (!::prefs.isInitialized) return
             value?.let {
-                with(prefs.edit()) {
+                prefs.edit {
                     putLong(name, value)
-                    apply()
                 }
             } ?: remove()
         }
@@ -2560,18 +2549,16 @@ object UserPreferences {
         fun setString(value: String?) {
             if (!::prefs.isInitialized) return
             value?.let {
-                with(prefs.edit()) {
+                prefs.edit {
                     putString(name, value)
-                    apply()
                 }
             } ?: remove()
         }
 
         fun remove() {
             if (!::prefs.isInitialized) return
-            with(prefs.edit()) {
+            prefs.edit {
                 remove(name)
-                apply()
             }
         }
     }

@@ -1,5 +1,8 @@
 package com.betterstreamflix.app.providers
 
+import androidx.core.net.toUri
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -346,7 +349,7 @@ object Altadefinizione01Provider : Provider, ProviderConfigUrl {
                 }
                 if (imdbId != null) {
                     try {
-                        val uri = Uri.parse(id)
+                        val uri = id.toUri()
                         val referer = "${uri.scheme}://${uri.host}/"
                         val vidxgoDoc = service.getPage("https://v.vidxgo.co/$imdbId", referer, "iframe")
                         val seasonTabs = vidxgoDoc.select(".ep-season-tab")
@@ -464,7 +467,7 @@ object Altadefinizione01Provider : Provider, ProviderConfigUrl {
                 }
                 if (imdbId != null) {
                     try {
-                        val uri = Uri.parse(showUrl)
+                        val uri = showUrl.toUri()
                         val referer = "${uri.scheme}://${uri.host}/"
                         val responseBody = service.getVidxGoSeasons(imdbId, seasonNumber, referer)
                         val json = org.json.JSONObject(responseBody.string())

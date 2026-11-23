@@ -8,6 +8,7 @@ import androidx.browser.customtabs.CustomTabsClient
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.browser.customtabs.CustomTabsServiceConnection
 import androidx.browser.customtabs.CustomTabsSession
+import androidx.core.net.toUri
 
 class CustomTabHelper {
 
@@ -55,13 +56,13 @@ class CustomTabHelper {
             throw IllegalArgumentException("CustomTabs requires Activity context")
         }
 
-        session?.mayLaunchUrl(Uri.parse(url), null, null)
+        session?.mayLaunchUrl(url.toUri(), null, null)
 
         val intent = CustomTabsIntent.Builder(session)
             .setShowTitle(true)
             .build()
 
-        intent.launchUrl(context, Uri.parse(url))
+        intent.launchUrl(context, url.toUri())
     }
 
     fun release() {

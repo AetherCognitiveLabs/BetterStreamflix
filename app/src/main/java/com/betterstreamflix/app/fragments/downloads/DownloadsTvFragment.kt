@@ -7,7 +7,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
+import androidx.core.net.toUri
 import androidx.core.os.bundleOf
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -723,7 +726,7 @@ class DownloadsTvFragment : Fragment() {
                 showDownloadError(R.string.downloads_play_with_cache_only)
                 return@launch
             }
-            val shareUri = android.net.Uri.parse(localUri)
+            val shareUri = localUri.toUri()
             ExternalStreamHandoff.launch(
                 requireActivity(),
                 ExternalStreamHandoff.Request(

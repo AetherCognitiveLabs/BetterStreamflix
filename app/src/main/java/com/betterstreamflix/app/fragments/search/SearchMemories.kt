@@ -1,6 +1,9 @@
 package com.betterstreamflix.app.fragments.search
 
 import android.content.Context
+import androidx.core.content.edit
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import com.betterstreamflix.app.profiles.ProfileManager
 import org.json.JSONArray
 import org.json.JSONObject
@@ -78,17 +81,17 @@ object SearchMemories {
     }
 
     fun clear(context: Context) {
-        prefs(context).edit().remove(storageKey()).apply()
+        prefs(context).edit { remove(storageKey()) }
     }
 
     fun wipeProfile(context: Context, profileId: String) {
         val p = prefs(context)
         val key = ProfileManager.scopedPrefKeyFor(KEY, profileId)
-        p.edit().remove(key).apply()
+        p.edit { remove(key) }
         val suffix = "_p_$profileId"
-        p.edit().also { editor ->
-            p.all.keys.filter { it.endsWith(suffix) }.forEach { editor.remove(it) }
-        }.apply()
+        p.edit {
+            p.all.keys.filter { it.endsWith(suffix) }.forEach { remove(it) }
+        }
     }
 
     /** Export JSON array for profile transfer. */
@@ -142,7 +145,7 @@ object SearchMemories {
                     .put("g", e.global),
             )
         }
-        prefs(context).edit().putString(storageKey(), arr.toString()).apply()
+        prefs(context).edit { putString(storageKey(), arr.toString()) }
     }
 
     private fun parse(raw: String): List<Entry> = runCatching {
@@ -194,7 +197,7 @@ object SearchMemories {
         if (p.contains(key)) return
         // Non-default profiles get an empty scoped list — never the device-wide legacy.
         if (ProfileManager.activeProfileId != ProfileManager.DEFAULT_PROFILE_ID) {
-            p.edit().putString(key, "[]").apply()
+            p.edit { putString(key, "[]") }
             return
         }
         val legacy = runCatching {
@@ -203,7 +206,7 @@ object SearchMemories {
                 .getString("queries", null)
         }.getOrNull()
         if (legacy.isNullOrBlank()) {
-            p.edit().putString(key, "[]").apply()
+            p.edit { putString(key, "[]") }
             return
         }
         val migrated = parse(legacy).map {

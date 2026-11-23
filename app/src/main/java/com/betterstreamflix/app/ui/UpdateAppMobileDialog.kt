@@ -2,9 +2,11 @@ package com.betterstreamflix.app.ui
 
 import android.app.Dialog
 import android.content.Context
+import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
+import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.isVisible
 import com.betterstreamflix.app.BuildConfig
 import com.betterstreamflix.app.R
@@ -51,7 +53,7 @@ class UpdateAppMobileDialog(
             )
         }.joinToString("\n")
 
-        window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        window?.setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
         binding.root.setBackgroundResource(R.drawable.bg_profile_dialog)
         ExpMotion.enterScreen(binding.root)
         binding.root.findViewById<View>(R.id.sv_release_notes)

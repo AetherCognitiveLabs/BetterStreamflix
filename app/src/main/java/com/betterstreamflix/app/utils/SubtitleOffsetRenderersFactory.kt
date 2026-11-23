@@ -2,6 +2,7 @@ package com.betterstreamflix.app.utils
 
 import android.content.Context
 import android.os.Looper
+import androidx.core.content.edit
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ForwardingRenderer
@@ -35,7 +36,7 @@ object SubtitleOffset {
     /** Saves the current offset under the key set by [restore]. */
     fun persist(context: Context) {
         val key = videoKey ?: return
-        prefs(context).edit().putLong(key, offsetMs).apply()
+        prefs(context).edit { putLong(key, offsetMs) }
     }
 
     private fun prefs(context: Context) =

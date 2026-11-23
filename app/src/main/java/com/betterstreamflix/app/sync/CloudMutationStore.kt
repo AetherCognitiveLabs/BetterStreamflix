@@ -1,6 +1,9 @@
 package com.betterstreamflix.app.sync
 
 import android.content.Context
+import androidx.core.content.edit
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import com.betterstreamflix.app.profiles.ProfileManager
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
@@ -22,13 +25,13 @@ object CloudMutationStore {
         if (p.getBoolean(MIGRATED, false)) return
         val legacy = p.getString(QUEUE, null)
         if (!legacy.isNullOrBlank() && p.getString(queueKey(ProfileManager.DEFAULT_PROFILE_ID), null) == null) {
-            p.edit()
-                .putString(queueKey(ProfileManager.DEFAULT_PROFILE_ID), legacy)
-                .remove(QUEUE)
-                .putBoolean(MIGRATED, true)
-                .apply()
+            p.edit {
+                putString(queueKey(ProfileManager.DEFAULT_PROFILE_ID), legacy)
+                remove(QUEUE)
+                putBoolean(MIGRATED, true)
+            }
         } else {
-            p.edit().putBoolean(MIGRATED, true).apply()
+            p.edit { putBoolean(MIGRATED, true) }
         }
     }
 
@@ -73,7 +76,7 @@ object CloudMutationStore {
     @Synchronized
     fun clearProfile(context: Context, profileId: String) {
         migrateIfNeeded(context)
-        prefs(context).edit().remove(queueKey(profileId)).apply()
+        prefs(context).edit { remove(queueKey(profileId)) }
     }
 
     private fun read(context: Context, profileId: String): List<RemoteMediaState> {
@@ -82,9 +85,8 @@ object CloudMutationStore {
     }
 
     private fun write(context: Context, profileId: String, states: List<RemoteMediaState>) {
-        prefs(context)
-            .edit()
-            .putString(queueKey(profileId), json.encodeToString(serializer, states))
-            .apply()
+        prefs(context).edit {
+            putString(queueKey(profileId), json.encodeToString(serializer, states))
+        }
     }
 }

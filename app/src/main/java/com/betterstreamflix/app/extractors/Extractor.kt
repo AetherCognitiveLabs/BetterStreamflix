@@ -2,6 +2,9 @@ package com.betterstreamflix.app.extractors
 
 import android.net.Uri
 import android.util.Log
+import androidx.core.net.toUri
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import com.betterstreamflix.app.models.Video
 import com.betterstreamflix.app.utils.MeinecloudEmbedHelper
 import kotlinx.coroutines.delay
@@ -253,7 +256,7 @@ abstract class Extractor {
                 Log.i("BetterStreamflix", "[EXTRACTOR] -> Starting: ${foundExtractor.name} (URL: $finalLink)")
                 val video = foundExtractor.extract(finalLink)
                 // Don't log the full source URL — signed streams carry secret tokens.
-                val src = runCatching { Uri.parse(video.source) }.getOrNull()
+                val src = runCatching { video.source.toUri() }.getOrNull()
                 Log.i(
                     "BetterStreamflix",
                     "[VIDEO] -> Extracted: ${src?.scheme ?: "?"}://${src?.host ?: "?"} (${video.source.length} chars)"

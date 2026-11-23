@@ -9,6 +9,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.Window
 import android.view.WindowManager
+import androidx.core.graphics.drawable.toDrawable
 import com.betterstreamflix.app.R
 import com.betterstreamflix.app.databinding.DialogSupportStartupTvBinding
 import com.betterstreamflix.app.support.SupportLinkOpener
@@ -31,7 +32,7 @@ class SupportStartupTvDialog(
         setCanceledOnTouchOutside(true)
 
         window?.apply {
-            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
             val metrics = context.resources.displayMetrics
             val width = (metrics.widthPixels * 0.92f).toInt()
             val maxHeight = (metrics.heightPixels * 0.88f).toInt()

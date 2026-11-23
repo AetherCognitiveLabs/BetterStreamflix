@@ -3,6 +3,7 @@ package com.betterstreamflix.app.extractors
 import android.util.Base64
 import android.util.Log
 import android.net.Uri
+import androidx.core.net.toUri
 import com.betterstreamflix.app.models.Video
 import com.betterstreamflix.app.utils.DnsResolver
 import okhttp3.OkHttpClient
@@ -47,7 +48,7 @@ class VidxGoExtractor : Extractor() {
             .callTimeout(20, TimeUnit.SECONDS)
             .build()
 
-        val uri = Uri.parse(link)
+        val uri = link.toUri()
         val referer = "${uri.scheme}://${uri.host}/"
         val requestBuilder = Request.Builder()
             .url(link)
@@ -79,7 +80,7 @@ class VidxGoExtractor : Extractor() {
             
             var expireTime = Regex("\"expire\"\\s*:\\s*(\\d+)").find(html)?.groupValues?.get(1)?.toLongOrNull()
             
-            val initialUri = Uri.parse(videoUrl)
+            val initialUri = videoUrl.toUri()
             TokenManager.latestQuery = initialUri.encodedQuery
             Log.d("TokenManager", "[INIT] Initial token set. expire=${expireTime}")
 
@@ -97,7 +98,7 @@ class VidxGoExtractor : Extractor() {
 
                     delay(delayMs)
                     ensureActive()
-                    Log.d("TokenManager", "[REFRESH] Starting token refresh request at: ${runCatching { Uri.parse(link).host }.getOrNull()}")
+                    Log.d("TokenManager", "[REFRESH] Starting token refresh request at: ${runCatching { link.toUri().host }.getOrNull()}")
                     try {
                         val updateRequest = Request.Builder()
                             .url(link)
@@ -122,7 +123,7 @@ class VidxGoExtractor : Extractor() {
                             expireTime = Regex("\"expire\"\\s*:\\s*(\\d+)").find(newHtml)?.groupValues?.get(1)?.toLongOrNull()
                             val newUrlStr = Regex("\"url\"\\s*:\\s*\"([^\"]+)\"").find(newHtml)?.groupValues?.get(1)?.replace("\\/", "/")
                             if (newUrlStr != null) {
-                                val newUri = Uri.parse(newUrlStr)
+                                val newUri = newUrlStr.toUri()
                                 TokenManager.latestQuery = newUri.encodedQuery
                                 Log.d("TokenManager", "[REFRESH] New token saved. New expire=${expireTime}")
                             } else {
@@ -199,7 +200,7 @@ class VidxGoExtractor : Extractor() {
         val filmPathSegment = uri.pathSegments.firstOrNull()
         val filmRefreshUrl = if (filmPathSegment != null) "https://v.vidxgo.co/t/$filmPathSegment" else null
 
-        val initialUri = Uri.parse(videoUrl)
+        val initialUri = videoUrl.toUri()
         TokenManager.latestQuery = initialUri.encodedQuery
 
         val initialExpireTime = initialExpireRaw
@@ -221,7 +222,7 @@ class VidxGoExtractor : Extractor() {
 
                     delay(delayMs)
                     ensureActive()
-                    Log.d("TokenManager", "[FILM-REFRESH] Starting refresh at: ${runCatching { Uri.parse(filmRefreshUrl).host }.getOrNull()}")
+                    Log.d("TokenManager", "[FILM-REFRESH] Starting refresh at: ${runCatching { filmRefreshUrl.toUri().host }.getOrNull()}")
                     try {
                         val updateRequest = Request.Builder()
                             .url(filmRefreshUrl)
@@ -246,7 +247,7 @@ class VidxGoExtractor : Extractor() {
                             expireTime = Regex("\"expire\"\\s*:\\s*(\\d+)").find(newHtml)?.groupValues?.get(1)?.toLongOrNull()
                             val newUrlStr = Regex("\"url\"\\s*:\\s*\"([^\"]+)\"").find(newHtml)?.groupValues?.get(1)?.replace("\\/", "/")
                             if (newUrlStr != null) {
-                                val newUri = Uri.parse(newUrlStr)
+                                val newUri = newUrlStr.toUri()
                                 TokenManager.latestQuery = newUri.encodedQuery
                                 Log.d("TokenManager", "[FILM-REFRESH] New token saved. expire=${expireTime}")
                             } else {

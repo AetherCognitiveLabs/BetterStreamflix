@@ -7,6 +7,9 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
 import com.betterstreamflix.app.R
 import com.betterstreamflix.app.utils.ExpMotion
 import com.google.android.material.color.MaterialColors
@@ -125,7 +128,7 @@ object SupportHubBinder {
             answer.visibility = View.GONE
             row.setOnClickListener {
                 ExpMotion.hapticTap(it)
-                val open = answer.visibility != View.VISIBLE
+                val open = !answer.isVisible
                 if (open) {
                     row.setBackgroundResource(R.drawable.bg_outlined_chip)
                     question.setTextColor(

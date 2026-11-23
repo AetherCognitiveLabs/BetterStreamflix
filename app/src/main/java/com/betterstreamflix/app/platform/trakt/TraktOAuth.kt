@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
+import androidx.core.content.edit
 import androidx.core.net.toUri
 import com.betterstreamflix.app.utils.UserPreferences
 import java.util.UUID
@@ -22,10 +23,9 @@ object TraktOAuth {
         val clientId = TraktConfig.clientId()
         if (clientId.isBlank()) return null
         val state = UUID.randomUUID().toString()
-        context.getSharedPreferences("trakt_oauth", Context.MODE_PRIVATE)
-            .edit()
-            .putString(PREF_STATE, state)
-            .apply()
+        context.getSharedPreferences("trakt_oauth", Context.MODE_PRIVATE).edit {
+            putString(PREF_STATE, state)
+        }
         val url = TraktConfig.authorizeUrl(state)
         return Intent(Intent.ACTION_VIEW, url.toUri())
     }
@@ -43,10 +43,9 @@ object TraktOAuth {
         val state = uri.getQueryParameter("state").orEmpty()
         val expected = context.getSharedPreferences("trakt_oauth", Context.MODE_PRIVATE)
             .getString(PREF_STATE, null)
-        context.getSharedPreferences("trakt_oauth", Context.MODE_PRIVATE)
-            .edit()
-            .remove(PREF_STATE)
-            .apply()
+        context.getSharedPreferences("trakt_oauth", Context.MODE_PRIVATE).edit {
+            remove(PREF_STATE)
+        }
         if (code.isBlank()) return Result.Failed("missing_code")
         if (expected.isNullOrBlank() || state != expected) {
             Log.w(TAG, "OAuth state mismatch")

@@ -1,5 +1,7 @@
 package com.betterstreamflix.app.fragments.season
 
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import com.betterstreamflix.app.models.TrailerCatalog
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -339,7 +341,7 @@ class SeasonTvFragment : Fragment() {
         )
         val emptyCta = ui.root.findViewById<View>(R.id.btn_season_empty_cta)
         val episodeTarget = when {
-            ui.hgvEpisodes.isVisible && ui.hgvEpisodes.childCount > 0 -> {
+            ui.hgvEpisodes.isVisible && ui.hgvEpisodes.isNotEmpty() -> {
                 val focusedChild = ui.hgvEpisodes.focusedChild
                 focusedChild
                     ?: ui.hgvEpisodes

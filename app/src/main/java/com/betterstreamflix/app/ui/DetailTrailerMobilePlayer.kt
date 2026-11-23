@@ -16,9 +16,13 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.findViewTreeLifecycleOwner
@@ -109,7 +113,7 @@ class DetailTrailerMobilePlayer(
         muted = readStartMuted()
 
         val key = listOf(tmdbId.orEmpty(), imdbId.orEmpty(), title, seedUrl.orEmpty()).joinToString("|")
-        if (contentKey == key && binding.llDetailTrailerList.childCount > 0) {
+        if (contentKey == key && binding.llDetailTrailerList.isNotEmpty()) {
             // Refresh session hooks (watch CTA / warm target) on rebind of same title.
             wireStreamNowCta()
             return
@@ -303,7 +307,7 @@ class DetailTrailerMobilePlayer(
             hideStreamNowCta()
             return
         }
-        val wasGone = streamNowBtn.visibility != View.VISIBLE
+        val wasGone = !streamNowBtn.isVisible
         streamNowBtn.visibility = View.VISIBLE
         if (wasGone) {
             ExpMotion.popIn(streamNowBtn)
@@ -616,9 +620,9 @@ class DetailTrailerMobilePlayer(
             .getBoolean(TrailerCatalog.KEY_TRAILER_START_MUTED, true)
 
     private fun persistStartMuted(value: Boolean) {
-        PreferenceManager.getDefaultSharedPreferences(context).edit()
-            .putBoolean(TrailerCatalog.KEY_TRAILER_START_MUTED, value)
-            .apply()
+        PreferenceManager.getDefaultSharedPreferences(context).edit {
+            putBoolean(TrailerCatalog.KEY_TRAILER_START_MUTED, value)
+        }
     }
 
     private fun readThumbQuality(): String =

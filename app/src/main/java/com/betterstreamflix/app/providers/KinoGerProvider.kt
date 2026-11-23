@@ -3,6 +3,9 @@ package com.betterstreamflix.app.providers
 import android.content.Context
 import android.util.Log
 import android.webkit.CookieManager
+import androidx.core.net.toUri
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import com.betterstreamflix.app.BetterStreamflixApp
 import com.betterstreamflix.app.adapters.AppAdapter
 import com.betterstreamflix.app.extractors.Extractor
@@ -133,7 +136,7 @@ object KinoGerProvider : Provider, ProviderConfigUrl {
         if (hostOrUrl.isNullOrBlank()) return false
         val host = runCatching {
             if (hostOrUrl.contains("://")) {
-                android.net.Uri.parse(hostOrUrl).host
+                hostOrUrl.toUri().host
             } else {
                 hostOrUrl
             }

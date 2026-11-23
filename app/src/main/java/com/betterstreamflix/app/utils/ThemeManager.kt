@@ -4,6 +4,7 @@ import android.graphics.Color
 import androidx.annotation.ColorInt
 import androidx.annotation.StringRes
 import androidx.annotation.StyleRes
+import androidx.core.graphics.toColorInt
 import com.betterstreamflix.app.R
 
 /**
@@ -94,5 +95,5 @@ object ThemeManager {
     }
 
     @ColorInt
-    private fun color(hex: String): Int = Color.parseColor(hex)
+    private fun color(hex: String): Int = hex.toColorInt()
 }

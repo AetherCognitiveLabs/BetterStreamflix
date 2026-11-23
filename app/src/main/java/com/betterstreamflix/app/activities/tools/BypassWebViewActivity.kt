@@ -21,6 +21,7 @@ import android.widget.Button
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -309,7 +310,7 @@ class BypassWebViewActivity : AppCompatActivity() {
     private fun maybeCaptureHoster(url: String) {
         if (url.isBlank() || isAllowedBypassHost(url)) return
         if (url.startsWith("about:") || url.startsWith("data:")) return
-        val host = runCatching { Uri.parse(url).host.orEmpty().lowercase() }.getOrDefault("")
+        val host = runCatching { url.toUri().host.orEmpty().lowercase() }.getOrDefault("")
         if (host.isBlank()) return
         // Ignore pure asset CDNs / tracking
         if (host.contains("google") || host.contains("gstatic") || host.contains("facebook")) return
@@ -342,7 +343,7 @@ class BypassWebViewActivity : AppCompatActivity() {
         }
 
         if (!currentUrl.isNullOrBlank()) {
-            title = Uri.parse(currentUrl).host ?: getString(R.string.app_name)
+            title = currentUrl.toUri().host ?: getString(R.string.app_name)
         }
     }
 
@@ -360,7 +361,7 @@ class BypassWebViewActivity : AppCompatActivity() {
             candidates += targetUrl
         }
 
-        val host = runCatching { Uri.parse(currentUrl ?: targetUrl).host.orEmpty() }.getOrDefault("")
+        val host = runCatching { (currentUrl ?: targetUrl).toUri().host.orEmpty() }.getOrDefault("")
         if (host.isNotBlank()) {
             candidates += "https://$host/"
             candidates += "http://$host/"
@@ -375,7 +376,7 @@ class BypassWebViewActivity : AppCompatActivity() {
     private fun isAllowedBypassHost(url: String): Boolean {
         if (SerienStreamProvider.isSerienStreamHost(url)) return true
         if (KinoGerProvider.isKinoGerHost(url)) return true
-        val host = runCatching { Uri.parse(url).host.orEmpty().lowercase() }.getOrDefault("")
+        val host = runCatching { url.toUri().host.orEmpty().lowercase() }.getOrDefault("")
         // Narrow challenge allowlist (SEC-WV-07): specific CF challenge hosts only.
         return host == "challenges.cloudflare.com" ||
             host == "cdn-cgi.challenge-platform.com" ||

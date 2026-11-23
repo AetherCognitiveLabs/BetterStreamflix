@@ -10,6 +10,9 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.util.Log
+import androidx.core.net.toUri
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import com.betterstreamflix.app.R
 import com.betterstreamflix.app.utils.ExpDialogChrome
 import com.betterstreamflix.app.utils.UserPreferences
@@ -153,7 +156,7 @@ object ExternalDownloadHandoff {
         val spec = describeForPackage(request, packageName)
         return Intent(spec.action).apply {
             if (spec.dataUri != null) {
-                data = Uri.parse(spec.dataUri)
+                data = spec.dataUri.toUri()
             }
             if (spec.className != null) {
                 component = ComponentName(spec.packageName, spec.className)
@@ -252,7 +255,7 @@ object ExternalDownloadHandoff {
         packageName: String,
         request: Request,
     ): Intent {
-        return Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+        return Intent(Intent.ACTION_VIEW, url.toUri()).apply {
             setPackage(packageName)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             putExtra(Intent.EXTRA_TEXT, url)

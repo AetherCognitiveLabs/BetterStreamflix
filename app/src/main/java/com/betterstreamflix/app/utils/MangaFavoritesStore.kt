@@ -1,6 +1,8 @@
 package com.betterstreamflix.app.utils
 
 import android.content.Context
+import androidx.core.content.edit
+import androidx.core.view.isNotEmpty
 
 /**
  * Manga favorites backed by a single SharedPreferences StringSet. Each
@@ -57,7 +59,7 @@ object MangaFavoritesStore {
         else items.add(pack(Fav(provider, mangaId, title, cover,
             System.currentTimeMillis())))
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit().putStringSet(KEY, items).apply()
+            .edit { putStringSet(KEY, items) }
         return nowFav
     }
 

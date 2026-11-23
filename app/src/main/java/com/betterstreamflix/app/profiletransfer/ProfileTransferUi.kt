@@ -15,6 +15,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.toDrawable
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
@@ -138,7 +139,7 @@ object ProfileTransferUi {
             addView(subtitle)
             if (bitmap != null) {
                 val image = ImageView(context).apply {
-                    setImageDrawable(BitmapDrawable(resources, bitmap))
+                    setImageDrawable(bitmap.toDrawable(resources))
                     setBackgroundColor(ContextCompat.getColor(context, R.color.cinema_cta_fill))
                     scaleType = ImageView.ScaleType.FIT_CENTER
                     adjustViewBounds = true

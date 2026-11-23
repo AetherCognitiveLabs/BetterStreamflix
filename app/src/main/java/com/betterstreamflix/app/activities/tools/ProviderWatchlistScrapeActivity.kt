@@ -21,9 +21,13 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.betterstreamflix.app.R
 import com.betterstreamflix.app.providers.AniWorldProvider
@@ -267,7 +271,7 @@ class ProviderWatchlistScrapeActivity : AppCompatActivity() {
         ) {
             return false
         }
-        val host = runCatching { android.net.Uri.parse(url).host }.getOrNull()
+        val host = runCatching { url.toUri().host }.getOrNull()
             ?.lowercase()
             ?.removePrefix("www.")
             .orEmpty()
@@ -312,9 +316,9 @@ class ProviderWatchlistScrapeActivity : AppCompatActivity() {
             override fun onProgressChanged(view: WebView?, newProgress: Int) {
                 progressBar.progress = newProgress
                 val show = newProgress in 1..99
-                if (show && progressBar.visibility != android.view.View.VISIBLE) {
+                if (show && !progressBar.isVisible) {
                     com.betterstreamflix.app.utils.ExpMotion.fadeInAndShow(progressBar)
-                } else if (!show && progressBar.visibility == android.view.View.VISIBLE) {
+                } else if (!show && progressBar.isVisible) {
                     com.betterstreamflix.app.utils.ExpMotion.fadeOutAndHide(progressBar)
                 }
             }

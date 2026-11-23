@@ -1,5 +1,6 @@
 package com.betterstreamflix.app.providers
 
+import androidx.core.net.toUri
 import com.betterstreamflix.app.player.SerienStreamBypassHelper
 import com.betterstreamflix.app.ui.StickEnergyMode
 import com.betterstreamflix.app.utils.UserPreferences
@@ -270,7 +271,7 @@ object ProviderPassport {
                 isLoggedIn = loggedIn,
                 displayName = username,
                 domain = runCatching {
-                    android.net.Uri.parse(GuardaFlixProvider.baseUrl).host
+                    GuardaFlixProvider.baseUrl.toUri().host
                 }.getOrNull(),
             ),
         )

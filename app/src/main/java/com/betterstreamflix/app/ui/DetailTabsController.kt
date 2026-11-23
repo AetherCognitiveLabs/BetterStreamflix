@@ -2,6 +2,7 @@ package com.betterstreamflix.app.ui
 
 import android.view.View
 import androidx.core.view.ViewCompat
+import androidx.core.view.isVisible
 import com.betterstreamflix.app.R
 import com.betterstreamflix.app.databinding.ContentDetailTabsMobileBinding
 import com.betterstreamflix.app.utils.ExpMotion
@@ -28,7 +29,7 @@ object DetailTabsController {
                 binding.tabDetailTrailer,
                 binding.tabDetailAbout,
             ).forEach { tab ->
-                if (tab.visibility != View.VISIBLE) return@forEach
+                if (!tab.isVisible) return@forEach
                 val on = tab === active
                 val colorRes = if (on) R.color.cinema_text else R.color.cinema_text_faint
                 tab.setTextColor(tab.context.getColor(colorRes))
@@ -45,8 +46,8 @@ object DetailTabsController {
             DetailTab.ABOUT -> binding.tabDetailAbout
         }.let { candidate ->
             when {
-                candidate.visibility == View.VISIBLE -> candidate
-                binding.tabDetailSimilar.visibility == View.VISIBLE -> binding.tabDetailSimilar
+                candidate.isVisible -> candidate
+                binding.tabDetailSimilar.isVisible -> binding.tabDetailSimilar
                 else -> binding.tabDetailAbout
             }
         }

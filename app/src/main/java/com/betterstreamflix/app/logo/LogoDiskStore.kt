@@ -3,6 +3,7 @@ package com.betterstreamflix.app.logo
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import androidx.core.content.edit
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
@@ -191,10 +192,10 @@ object LogoDiskStore {
         }
         if (imported > 0) flushNow()
         // Clear only the logo rows — keep the meta_version flag write below.
-        val e = p.edit()
-        p.all.keys.filter { it.startsWith("logo|") || it.startsWith("bl|") }
-            .forEach { e.remove(it) }
-        e.apply()
-        marker.edit().putBoolean(MIGRATION_PREFS_DONE, true).apply()
+        p.edit {
+            p.all.keys.filter { it.startsWith("logo|") || it.startsWith("bl|") }
+                .forEach { remove(it) }
+        }
+        marker.edit { putBoolean(MIGRATION_PREFS_DONE, true) }
     }
 }

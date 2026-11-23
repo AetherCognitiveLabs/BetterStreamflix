@@ -35,6 +35,11 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.constraintlayout.widget.Group
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
+import androidx.core.graphics.drawable.toDrawable
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
 import androidx.leanback.preference.LeanbackPreferenceFragmentCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
@@ -1526,10 +1531,9 @@ class SettingsTvSectionFragment : LeanbackPreferenceFragmentCompat() {
         }
 
         findPreference<Preference>("preferred_player_reset")?.setOnPreferenceClickListener {
-            PreferenceManager.getDefaultSharedPreferences(requireContext())
-                .edit()
-                .remove("preferred_smarttube_package")
-                .apply()
+            PreferenceManager.getDefaultSharedPreferences(requireContext()).edit {
+                remove("preferred_smarttube_package")
+            }
             showSettingsInfo(getString(R.string.settings_trailer_player_reset))
             true
         }
@@ -2980,7 +2984,7 @@ class SettingsTvSectionFragment : LeanbackPreferenceFragmentCompat() {
         val qrView = ImageView(requireContext()).apply {
             adjustViewBounds = true
             scaleType = ImageView.ScaleType.FIT_CENTER
-            setImageDrawable(BitmapDrawable(resources, QrUtils.generate(deepLink, qrSize)))
+            setImageDrawable(QrUtils.generate(deepLink, qrSize).toDrawable(resources))
         }
 
         val instructionsView = TextView(requireContext()).apply {

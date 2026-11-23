@@ -1,6 +1,7 @@
 package com.betterstreamflix.app.utils
 
 import android.webkit.CookieManager
+import androidx.core.net.toUri
 import com.betterstreamflix.app.BetterStreamflixApp
 import com.betterstreamflix.app.providers.ProviderSmoke
 import kotlinx.coroutines.Dispatchers
@@ -80,7 +81,7 @@ class CloudflareDocumentFetch(
     }
 
     private fun isProviderUrl(url: String): Boolean {
-        val u = runCatching { android.net.Uri.parse(url).host.orEmpty().lowercase() }
+        val u = runCatching { url.toUri().host.orEmpty().lowercase() }
             .getOrDefault("")
         val h = host.lowercase().removePrefix("www.")
         return u == h || u.endsWith(".$h")

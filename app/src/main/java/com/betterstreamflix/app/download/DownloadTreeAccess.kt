@@ -8,6 +8,8 @@ import android.os.Environment
 import android.os.storage.StorageManager
 import android.util.Log
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.net.toUri
+import androidx.core.view.isNotEmpty
 import androidx.documentfile.provider.DocumentFile
 import com.betterstreamflix.app.R
 import com.betterstreamflix.app.utils.UserPreferences
@@ -27,7 +29,7 @@ object DownloadTreeAccess {
     private const val README_NAME = "BetterStreamflix-offline.txt"
 
     fun treeUri(): Uri? =
-        UserPreferences.downloadTreeUri.trim().takeIf { it.isNotEmpty() }?.let { Uri.parse(it) }
+        UserPreferences.downloadTreeUri.trim().takeIf { it.isNotEmpty() }?.let { it.toUri() }
 
     fun hasTree(): Boolean = treeUri() != null
 

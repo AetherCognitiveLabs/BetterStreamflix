@@ -1,5 +1,8 @@
 package com.betterstreamflix.app.providers
 
+import androidx.core.net.toUri
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -323,7 +326,7 @@ object CineHaxProvider : Provider, ProviderConfigUrl {
         val embedDataUrl = Regex("""data-url="(https://$UNLIMPLAY_HOST[^"]*)"""")
             .find(html)?.groupValues?.get(1)?.replace("&#038;", "&")
             ?: throw Exception("No se pudo leer la metadata de CineHax")
-        val embedUri = Uri.parse(embedDataUrl)
+        val embedUri = embedDataUrl.toUri()
 
         val overview = Regex("""Descripción</h3>\s*<p[^>]*>([^<]*)</p>""")
             .find(html)?.groupValues?.get(1)?.trim()?.takeIf { it.isNotEmpty() }

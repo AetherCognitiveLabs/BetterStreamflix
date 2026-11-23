@@ -4,6 +4,9 @@ import android.view.View
 import android.view.animation.AnimationUtils
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.findNavController
@@ -175,7 +178,7 @@ class EpisodeViewHolder(
             ExpMotion.kenBurns(this)
         }
         binding.ivEpisodeWatchedRibbon.let { ribbon ->
-            val wasVisible = ribbon.visibility == View.VISIBLE
+            val wasVisible = ribbon.isVisible
             ribbon.visibility = if (episode.isWatched) View.VISIBLE else View.GONE
             if (episode.isWatched) {
                 ribbon.setBackgroundResource(R.drawable.bg_detail_icon_chip)
@@ -206,7 +209,7 @@ class EpisodeViewHolder(
         binding.tvEpisodeReleased.apply {
             text = episode.released?.let { " • ${it.format("yyyy-MM-dd")}" }
             val show = !text.isNullOrEmpty()
-            val wasVisible = visibility == View.VISIBLE
+            val wasVisible = isVisible
             visibility = if (show) View.VISIBLE else View.GONE
             if (show) {
                 setBackgroundResource(R.drawable.bg_meta_pill)
@@ -977,7 +980,7 @@ class EpisodeViewHolder(
         val boundEpisodeId = episode.id
         val contentKey = episodeDownloadContentKey()
         val show = contentKey != null && OfflineBadgeStore.isCompleted(context, contentKey)
-        val wasVisible = downloadRibbon.visibility == View.VISIBLE
+        val wasVisible = downloadRibbon.isVisible
         downloadRibbon.visibility = if (show) View.VISIBLE else View.GONE
         if (show) {
             downloadRibbon.setBackgroundResource(R.drawable.bg_detail_icon_chip)
@@ -998,7 +1001,7 @@ class EpisodeViewHolder(
                 if (episode.id != boundEpisodeId) return@collect
                 val key = episodeDownloadContentKey()
                 val visible = key != null && keys.contains(key)
-                val was = downloadRibbon.visibility == View.VISIBLE
+                val was = downloadRibbon.isVisible
                 downloadRibbon.visibility = if (visible) View.VISIBLE else View.GONE
                 if (visible) {
                     downloadRibbon.setBackgroundResource(R.drawable.bg_detail_icon_chip)
@@ -1131,7 +1134,7 @@ class EpisodeViewHolder(
                     (8 * density).toInt(),
                     (2 * density).toInt(),
                 )
-                val wasVisible = remaining.visibility == View.VISIBLE
+                val wasVisible = remaining.isVisible
                 remaining.visibility = View.VISIBLE
                 if (!wasVisible) ExpMotion.popIn(remaining)
             }
@@ -1139,7 +1142,7 @@ class EpisodeViewHolder(
             !episode.isWatched -> {
                 remaining.text = context.getString(R.string.detail_up_next)
                 remaining.setBackgroundResource(R.drawable.bg_meta_pill)
-                val wasVisible = remaining.visibility == View.VISIBLE
+                val wasVisible = remaining.isVisible
                 remaining.visibility = View.VISIBLE
                 if (!wasVisible) ExpMotion.popIn(remaining)
             }
@@ -1156,7 +1159,7 @@ class EpisodeViewHolder(
             else -> 0
         }
         val show = (watchHistory != null && watchHistory.durationMillis > 0) || episode.isWatched
-        val wasVisible = bar.visibility == View.VISIBLE
+        val wasVisible = bar.isVisible
         bar.visibility = if (show) View.VISIBLE else View.GONE
         if (show && (!wasVisible || bar.progress != target)) {
             android.animation.ObjectAnimator.ofInt(bar, "progress", 0, target)

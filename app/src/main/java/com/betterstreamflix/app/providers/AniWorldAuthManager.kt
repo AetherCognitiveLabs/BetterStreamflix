@@ -3,6 +3,7 @@ package com.betterstreamflix.app.providers
 import android.net.Uri
 import android.util.Log
 import android.webkit.CookieManager
+import androidx.core.net.toUri
 import com.betterstreamflix.app.player.SerienStreamBypassHelper
 import com.betterstreamflix.app.utils.NetworkClient
 import com.betterstreamflix.app.utils.UserPreferences
@@ -432,7 +433,7 @@ object AniWorldAuthManager {
 
     private fun hostFromBaseUrl(): String {
         val base = AniWorldProvider.baseUrl.trimEnd('/').ifBlank { "https://$DEFAULT_HOST" }
-        return runCatching { Uri.parse(base).host }.getOrNull()?.ifBlank { null } ?: DEFAULT_HOST
+        return runCatching { base.toUri().host }.getOrNull()?.ifBlank { null } ?: DEFAULT_HOST
     }
 
     private fun origins(): LinkedHashSet<String> = linkedSetOf<String>().apply {
@@ -477,7 +478,7 @@ object AniWorldAuthManager {
             )
         }
         origins().forEach { target ->
-            val host = runCatching { Uri.parse(target).host }.getOrNull()
+            val host = runCatching { target.toUri().host }.getOrNull()
             names.forEach { name ->
                 runCatching {
                     cookieManager.setCookie(target, "$name=; Max-Age=0; Path=/")

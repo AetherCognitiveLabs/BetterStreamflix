@@ -12,6 +12,8 @@ import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
@@ -432,7 +434,7 @@ class LiveCommandController(
             }
             host.addView(chip)
         }
-        host.isVisible = host.childCount > 0
+        host.isVisible = host.isNotEmpty()
         updateSearchNextFocus()
         if (isTv) wireChromeFocusChain()
     }

@@ -1,5 +1,8 @@
 package com.betterstreamflix.app.extractors
 
+import androidx.core.net.toUri
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import okhttp3.OkHttpClient
 import com.betterstreamflix.app.utils.withExtractorTimeouts
 import android.annotation.SuppressLint
@@ -124,7 +127,7 @@ open class StreamWishExtractor : Extractor() {
 
     override suspend fun extract(link: String): Video {
         if (referer.isEmpty()) {
-            val uri = Uri.parse(link)
+            val uri = link.toUri()
             if (uri.scheme != null && uri.host != null) {
                 referer = "${uri.scheme}://${uri.host}/"
             }
@@ -151,7 +154,7 @@ open class StreamWishExtractor : Extractor() {
             ?: throw Exception("Can't retrieve m3u8")
 
         val finalSource = if (source.startsWith("/")) {
-            val uri = Uri.parse(redirectedUrl)
+            val uri = redirectedUrl.toUri()
             "${uri.scheme}://${uri.host}$source"
         } else {
             source
@@ -177,7 +180,7 @@ open class StreamWishExtractor : Extractor() {
             subtitles = subtitles,
             headers = mapOf(
                 "Referer" to referer,
-                "Origin" to "https://${Uri.parse(redirectedUrl).host}",
+                "Origin" to "https://${redirectedUrl.toUri().host}",
                 "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
                 "Accept" to "*/*",
                 "Accept-Language" to "en-US,en;q=0.5",
@@ -191,7 +194,7 @@ open class StreamWishExtractor : Extractor() {
     @SuppressLint("SetJavaScriptEnabled")
     suspend fun resolveRedirectWithWebView(context: Context, url: String, mainUrl: String): String =
         withContext(Dispatchers.Main) {
-            val startHost = Uri.parse(url).host
+            val startHost = url.toUri().host
             val result = withTimeoutOrNull(12_000) {
                 suspendCancellableCoroutine { cont ->
                     val webView = WebView(context)
@@ -200,7 +203,7 @@ open class StreamWishExtractor : Extractor() {
 
                     fun accept(candidate: String?): Boolean {
                         if (candidate.isNullOrBlank() || candidate.contains("about:blank")) return false
-                        val host = Uri.parse(candidate).host
+                        val host = candidate.toUri().host
                         val hopped = !host.isNullOrBlank() && host != startHost
                         return hopped || candidate.contains("/e/") || candidate.contains("/f/")
                     }

@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.view.isVisible
 import com.betterstreamflix.app.R
 import com.betterstreamflix.app.utils.ExpMotion
 import com.betterstreamflix.app.utils.ExpPressEffects.applyExpPress
@@ -33,7 +34,7 @@ class CastExpandedControllerActivity : ExpandedControllerActivity() {
         fun walk(view: View) {
             when (view) {
                 is TextView -> {
-                    if (view.text.isNotBlank() && view.visibility == View.VISIBLE) {
+                    if (view.text.isNotBlank() && view.isVisible) {
                         titleViews += view
                     }
                 }

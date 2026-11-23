@@ -6,6 +6,7 @@ import android.provider.Settings
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.widget.Toast
+import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -215,7 +216,7 @@ class TelegramJoinGateUiBinder(
         target.setPadding(0, 0, 0, 0)
         runCatching {
             Glide.with(target)
-                .load(Uri.parse(url))
+                .load(url.toUri())
                 .circleCrop()
                 .placeholder(placeholder)
                 .error(placeholder)

@@ -3,6 +3,10 @@ package com.betterstreamflix.app.fragments.settings
 import android.content.Intent
 import android.net.Uri
 import androidx.appcompat.app.AlertDialog
+import androidx.core.net.toUri
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
 import com.betterstreamflix.app.utils.ExpMotion
 import com.betterstreamflix.app.utils.ExpDialogChrome
 import androidx.fragment.app.Fragment
@@ -345,7 +349,7 @@ object PlatformSettingsController {
                 return@setOnPreferenceClickListener true
             }
             context.startActivity(
-                Intent(Intent.ACTION_VIEW, Uri.parse(TraktConfig.authorizeHelpUrl(context))),
+                Intent(Intent.ACTION_VIEW, TraktConfig.authorizeHelpUrl(context).toUri()),
             )
             true
         }
@@ -405,7 +409,7 @@ object PlatformSettingsController {
                 )
                 runCatching {
                     context.startActivity(
-                        Intent(Intent.ACTION_VIEW, Uri.parse(code.verificationUrl)),
+                        Intent(Intent.ACTION_VIEW, code.verificationUrl.toUri()),
                     )
                 }
                 val ok = TraktClient.pollDeviceToken(
@@ -515,7 +519,7 @@ object PlatformSettingsController {
             haptic(fragment)
             runCatching {
                 context.startActivity(
-                    Intent(Intent.ACTION_VIEW, Uri.parse("https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/")),
+                    Intent(Intent.ACTION_VIEW, "https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/".toUri()),
                 )
             }
             true
@@ -525,7 +529,7 @@ object PlatformSettingsController {
             haptic(fragment)
             runCatching {
                 context.startActivity(
-                    Intent(Intent.ACTION_VIEW, Uri.parse("https://simkl.docs.apiary.io/")),
+                    Intent(Intent.ACTION_VIEW, "https://simkl.docs.apiary.io/".toUri()),
                 )
             }
             true

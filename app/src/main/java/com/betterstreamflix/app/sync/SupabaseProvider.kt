@@ -2,6 +2,9 @@ package com.betterstreamflix.app.sync
 
 import android.content.Context
 import android.net.Uri
+import androidx.core.content.edit
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import com.betterstreamflix.app.BetterStreamflixApp
 import com.betterstreamflix.app.profiles.ProfileManager
 import io.github.jan.supabase.SupabaseClient
@@ -62,11 +65,10 @@ object SupabaseProvider {
     fun saveConfig(context: Context, url: String, publicKey: String) {
         val normalizedUrl = normalizeUrl(url)
             ?: throw IllegalArgumentException("Enter a valid HTTPS Supabase URL")
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit()
-            .putString(URL_KEY, normalizedUrl)
-            .putString(PUBLIC_KEY, publicKey.trim())
-            .apply()
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit {
+            putString(URL_KEY, normalizedUrl)
+            putString(PUBLIC_KEY, publicKey.trim())
+        }
         // Drop cached clients so the next initialize rebuilds against the new project.
         val stale = synchronized(mapLock) {
             val snapshot = clients.values.map { it.client }
@@ -143,10 +145,9 @@ object SupabaseProvider {
             }
         }
         closeQuietly(stale)
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit()
-            .clear()
-            .apply()
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit {
+            clear()
+        }
     }
 
     private fun closeQuietly(clientsToClose: List<SupabaseClient>) {

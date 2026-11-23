@@ -24,6 +24,11 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.edit
+import androidx.core.net.toUri
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.preference.PreferenceManager
@@ -333,7 +338,7 @@ object TrailerPlaybackController {
             ?.let { return it }
         // Fallback for short paths / odd hosts when Android Uri is available.
         return runCatching {
-            val uri = Uri.parse(trailerUrl)
+            val uri = trailerUrl.toUri()
             val host = uri.host.orEmpty().lowercase()
             when {
                 host.contains("youtu.be") -> uri.lastPathSegment?.takeIf { it.length >= 6 }
@@ -438,7 +443,7 @@ object TrailerPlaybackController {
     }
 
     private fun openYoutube(context: Context, trailerUrl: String) {
-        val uri = Uri.parse(trailerUrl)
+        val uri = trailerUrl.toUri()
         val leanback = DeviceCapabilities.isLeanbackDevice(context) ||
             DeviceCapabilities.isAmazonFireTv(context)
         val candidates = youtubePackagePreferenceOrder(leanback)
@@ -460,7 +465,7 @@ object TrailerPlaybackController {
     }
 
     private fun openGenericExternal(context: Context, trailerUrl: String) {
-        val uri = Uri.parse(trailerUrl)
+        val uri = trailerUrl.toUri()
         try {
             val intent = Intent(Intent.ACTION_VIEW, uri)
             applyExternalLaunchFlags(context, intent)
@@ -520,9 +525,9 @@ object TrailerPlaybackController {
             .setItems(labels) { _, which ->
                 val pkg = packages[which]
                 if (save) {
-                    PreferenceManager.getDefaultSharedPreferences(context).edit()
-                        .putString(KEY_SMARTTUBE_PACKAGE, pkg)
-                        .apply()
+                    PreferenceManager.getDefaultSharedPreferences(context).edit {
+                        putString(KEY_SMARTTUBE_PACKAGE, pkg)
+                    }
                 }
                 launchSmartTube(context, pkg, trailerUrl)
             }
@@ -575,7 +580,7 @@ object TrailerPlaybackController {
     }
 
     private fun launchSmartTube(context: Context, packageName: String, trailerUrl: String) {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(trailerUrl)).apply {
+        val intent = Intent(Intent.ACTION_VIEW, trailerUrl.toUri()).apply {
             setPackage(packageName)
             applyExternalLaunchFlags(context, this)
         }
@@ -640,7 +645,7 @@ object TrailerPlaybackController {
             web.webChromeClient = WebChromeClient()
             web.webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView?, url: String?) {
-                    if (errorPanel.visibility != View.VISIBLE &&
+                    if (!errorPanel.isVisible &&
                         url != null &&
                         url != "about:blank"
                     ) {
@@ -762,7 +767,7 @@ object TrailerPlaybackController {
                 btn.visibility = View.GONE
                 return
             }
-            val wasGone = btn.visibility != View.VISIBLE
+            val wasGone = !btn.isVisible
             btn.visibility = View.VISIBLE
             if (wasGone) {
                 ExpMotion.popIn(btn)
@@ -807,7 +812,7 @@ object TrailerPlaybackController {
         private fun showError(loading: ProgressBar, web: WebView, errorPanel: View) {
             loading.visibility = View.GONE
             web.visibility = View.INVISIBLE
-            val wasVisible = errorPanel.visibility == View.VISIBLE
+            val wasVisible = errorPanel.isVisible
             errorPanel.visibility = View.VISIBLE
             if (!wasVisible) {
                 ExpMotion.popIn(errorPanel)
@@ -860,7 +865,7 @@ object TrailerPlaybackController {
             web.webChromeClient = WebChromeClient()
             web.webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView?, url: String?) {
-                    if (errorPanel.visibility != View.VISIBLE &&
+                    if (!errorPanel.isVisible &&
                         url != null &&
                         url != "about:blank"
                     ) {

@@ -8,6 +8,9 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.core.view.doOnNextLayout
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.betterstreamflix.app.R
@@ -874,7 +877,7 @@ class PlayerSettingsTvView @JvmOverloads constructor(
             }
 
             binding.ivSettingIsSelected.apply {
-                val wasVisible = visibility == View.VISIBLE
+                val wasVisible = isVisible
                 visibility = when (item) {
                     is Settings.Quality -> when {
                         item.isSelected -> View.VISIBLE

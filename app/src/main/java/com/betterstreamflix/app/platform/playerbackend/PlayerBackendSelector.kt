@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
+import androidx.core.net.toUri
+import androidx.core.view.isNotEmpty
 import androidx.media3.datasource.DataSource
 import androidx.media3.exoplayer.ExoPlayer
 import com.betterstreamflix.app.R
@@ -60,7 +62,7 @@ object ExternalMpvBackend : PlayerBackend {
     /** Pure intent builder for unit tests / shared handoff. */
     fun buildIntent(handoff: Handoff, packageName: String?): Intent {
         val resolved = ExternalStreamHandoff.Resolved(
-            uri = Uri.parse(handoff.url),
+            uri = handoff.url.toUri(),
             mimeType = "video/*",
             grantRead = false,
         )

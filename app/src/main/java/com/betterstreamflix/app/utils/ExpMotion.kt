@@ -12,6 +12,9 @@ import android.view.animation.AnimationUtils
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.LayoutAnimationController
 import android.view.animation.OvershootInterpolator
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.betterstreamflix.app.R
 
@@ -39,7 +42,7 @@ object ExpMotion {
             view.visibility = View.GONE
             return
         }
-        if (view.visibility != View.VISIBLE) {
+        if (!view.isVisible) {
             view.visibility = View.GONE
             return
         }
@@ -61,7 +64,7 @@ object ExpMotion {
             view.visibility = View.VISIBLE
             return
         }
-        if (view.visibility == View.VISIBLE && view.alpha == 1f) return
+        if (view.isVisible && view.alpha == 1f) return
         view.animate().cancel()
         view.alpha = 0f
         view.visibility = View.VISIBLE

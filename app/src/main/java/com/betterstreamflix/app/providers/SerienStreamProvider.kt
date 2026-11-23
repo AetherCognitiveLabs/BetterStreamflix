@@ -5,6 +5,9 @@ import android.net.Uri
 import android.content.Context
 import android.util.Base64
 import android.util.Log
+import androidx.core.net.toUri
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import com.tanasi.retrofit_jsoup.converter.JsoupConverterFactory
 import com.betterstreamflix.app.adapters.AppAdapter
 import com.betterstreamflix.app.database.SerienStreamDatabase
@@ -122,7 +125,7 @@ object SerienStreamProvider : Provider {
         if (hostOrUrl.isNullOrBlank()) return false
         val host = runCatching {
             if (hostOrUrl.contains("://")) {
-                android.net.Uri.parse(hostOrUrl).host
+                hostOrUrl.toUri().host
             } else {
                 hostOrUrl
             }
@@ -1076,8 +1079,8 @@ object SerienStreamProvider : Provider {
     private fun String.pathSegments(): List<String> {
         val uri = runCatching {
             when {
-                startsWith("http://", ignoreCase = true) || startsWith("https://", ignoreCase = true) -> Uri.parse(this)
-                else -> Uri.parse("https://$this")
+                startsWith("http://", ignoreCase = true) || startsWith("https://", ignoreCase = true) -> this.toUri()
+                else -> "https://$this".toUri()
             }
         }.getOrNull() ?: return emptyList()
         return uri.pathSegments

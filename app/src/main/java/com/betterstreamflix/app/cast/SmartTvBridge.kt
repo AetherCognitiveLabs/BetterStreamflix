@@ -3,6 +3,7 @@ package com.betterstreamflix.app.cast
 import android.content.Context
 import android.util.Base64
 import android.util.Log
+import androidx.core.content.edit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -98,10 +99,12 @@ class SmartTvBridge private constructor(context: Context) {
     }
 
     private fun persist(list: List<TvDevice>) {
-        prefs.edit().putString(
-            "devices",
-            list.joinToString("|") { "${it.id};${it.name};${it.host}" },
-        ).apply()
+        prefs.edit {
+            putString(
+                "devices",
+                list.joinToString("|") { "${it.id};${it.name};${it.host}" },
+            )
+        }
     }
 
     private fun setStatus(id: String, s: String) {
@@ -132,7 +135,7 @@ class SmartTvBridge private constructor(context: Context) {
         val list = _devices.value.filter { it.id != id }
         _devices.value = list
         persist(list)
-        prefs.edit().remove("token:$id").apply()
+        prefs.edit { remove("token:$id") }
         _status.value = _status.value - id
     }
 
@@ -209,7 +212,7 @@ class SmartTvBridge private constructor(context: Context) {
                 TvDevice.Kind.TIZEN -> {
                     // connect ack carries {"data":{"token":"..."}} — persist it.
                     o.optJSONObject("data")?.optString("token")?.takeIf { it.isNotBlank() }?.let { t ->
-                        prefs.edit().putString("token:${d.id}", t).apply()
+                        prefs.edit { putString("token:${d.id}", t) }
                         setStatus(d.id, "paired ✓")
                     }
                 }
@@ -218,7 +221,7 @@ class SmartTvBridge private constructor(context: Context) {
                             ?.optString("client-key")?.isNotBlank() == true
                     ) {
                         val k = o.getJSONObject("payload").getString("client-key")
-                        prefs.edit().putString("token:${d.id}", k).apply()
+                        prefs.edit { putString("token:${d.id}", k) }
                         setStatus(d.id, "paired ✓")
                     }
                     if (o.optString("type") == "error") {
