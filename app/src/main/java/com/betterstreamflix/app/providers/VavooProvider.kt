@@ -38,6 +38,13 @@ class VavooProvider(override val language: String) : IptvProvider {
             "pl" to LiveConfig("pl", "PL", listOf("Poland"), "Vavoo Poland Live TV")
         )
 
+        // geil.to (and its mirrors - the same service) serves the same kind of
+        // IPTV catalog with no addonSig/token step. It is the primary source now;
+        // vavoo.to/kool.to stay as fallback.
+        private val GEIL_SITES = listOf("https://geil.to", "https://geil.app", "https://geil.win")
+        private const val GEIL_LIVE_PATH = "/live"
+        private const val GEIL_UA = "MediaHubMX/2"
+
         private const val CATEGORY_PREFIX = "vavoo-live-category:"
         private val CATEGORY_LABELS = linkedMapOf(
             "all" to "Alle",
@@ -98,7 +105,9 @@ class VavooProvider(override val language: String) : IptvProvider {
     data class VavooChannel(
         val id: String,
         val name: String,
-        val url: String
+        val url: String,
+        val logo: String = "",
+        val group: String = ""
     )
 
     // Config for this instance
@@ -353,6 +362,18 @@ class VavooProvider(override val language: String) : IptvProvider {
             if (cursor != null) put("cursor", cursor) else put("cursor", JSONObject.NULL)
         }.toString()
 
+        // Primary path: geil.to (no token). Filter its full catalog locally.
+        val geil = runCatching { fetchGeilCatalog() }.getOrDefault(emptyList())
+        if (geil.isNotEmpty()) {
+            val filtered = geil
+                .filter { geilGroupMatches(it) }
+                .filter { search.isBlank() || it.name.contains(search, ignoreCase = true) }
+            val start = cursor ?: 0
+            val page = filtered.drop(start).take(300)
+            val next = if (start + page.size < filtered.size) start + page.size else null
+            return Pair(page, next)
+        }
+
         return try {
             val request = Request.Builder()
                 .url(CATALOG_URL)
@@ -413,11 +434,12 @@ class VavooProvider(override val language: String) : IptvProvider {
     private fun asTvShow(channel: VavooChannel): TvShow {
         searchCache[channel.id] = channel.name
         channelUrlCache[channel.id] = channel.url
+        val artwork = channel.logo.takeIf { it.isNotBlank() } ?: POSTER
         return TvShow(
             id = channel.id,
             title = channel.name,
-            poster = POSTER,
-            banner = POSTER,
+            poster = artwork,
+            banner = artwork,
             overview = "Vavoo Live TV"
         )
     }
@@ -434,6 +456,125 @@ class VavooProvider(override val language: String) : IptvProvider {
             cacheTimestamps[group] = now
         }
         return channels
+    }
+
+    // geil.to numbers alternate sources "(N)"; Vavoo's own catalog tags the
+    // same idea with a letter suffix. Same mapping the reference app uses so
+    // family grouping and EPG matching keep working across both sources.
+    private val GEIL_SOURCE_RE = Regex("""\s*\((\d{1,2})\)$""")
+    private val GEIL_SOURCE_TAGS = mapOf("1" to "b", "6" to "c", "7" to "s")
+
+    private fun fixGeilName(name: String): String {
+        val stripped = name.trimEnd()
+        val match = GEIL_SOURCE_RE.find(stripped) ?: return name
+        val tag = GEIL_SOURCE_TAGS[match.groupValues[1]] ?: match.groupValues[1]
+        return stripped.substring(0, match.range.first).trimEnd() + " .$tag"
+    }
+
+    private val HUHU_LOGO_RE = Regex("""^https?://logo\.huhu\.to/logo\?c=(\d+)\.png$""")
+
+    private fun fixLogoUrl(url: String): String {
+        if (url.isBlank()) return url
+        HUHU_LOGO_RE.find(url)?.let { return "https://vavoo.to/live2/logo/${it.groupValues[1]}.png" }
+        if (url.startsWith("/live2/logo/")) return "https://vavoo.to$url"
+        return url
+    }
+
+    // Full geil.to catalog, loaded once and filtered per group/search locally
+    // (the server offers no group/search params).
+    @Volatile private var geilCatalog: List<VavooChannel>? = null
+    @Volatile private var geilCatalogAt: Long = 0L
+    private val geilCatalogLock = Any()
+
+    private fun fetchGeilCatalog(): List<VavooChannel> {
+        synchronized(geilCatalogLock) {
+            geilCatalog?.let { cached ->
+                if (System.currentTimeMillis() - geilCatalogAt < CACHE_DURATION) return cached
+            }
+        }
+        for (site in GEIL_SITES) {
+            val base = site.trimEnd('/')
+            val all = mutableListOf<VavooChannel>()
+            var cursor: String? = null
+            var page = 0
+            try {
+                while (page < 200) {
+                    page++
+                    var url = "$base$GEIL_LIVE_PATH/catalog/live/channels.json"
+                    if (!cursor.isNullOrBlank()) url += "?cursor=" + java.net.URLEncoder.encode(cursor, "UTF-8")
+                    val request = Request.Builder()
+                        .url(url)
+                        .get()
+                        .header("User-Agent", GEIL_UA)
+                        .header("Accept", "application/json")
+                        .build()
+                    val data = client.newCall(request).execute().use { response ->
+                        if (!response.isSuccessful) throw java.io.IOException("HTTP ${response.code}")
+                        JSONObject(response.body?.string().orEmpty())
+                    }
+                    val items = data.optJSONArray("items") ?: break
+                    if (items.length() == 0) break
+                    for (i in 0 until items.length()) {
+                        val item = items.optJSONObject(i) ?: continue
+                        val id = item.opt("id")?.toString()?.takeIf { it.isNotBlank() } ?: continue
+                        val url = item.optString("url").takeIf { it.isNotBlank() } ?: continue
+                        val name = fixGeilName(item.optString("name"))
+                        val tags = item.optJSONArray("tags")
+                        val group = tags?.optString(0).orEmpty()
+                        val logo = fixLogoUrl(item.optJSONObject("images")?.optString("logo").orEmpty())
+                        all.add(VavooChannel(id = id, name = name, url = url, logo = logo, group = group))
+                    }
+                    cursor = data.optString("nextCursor").takeIf { it.isNotBlank() && it != "null" } ?: break
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "[Geil] catalog via $base failed: ${e.message}")
+                continue
+            }
+            if (all.size >= 100) {
+                synchronized(geilCatalogLock) {
+                    geilCatalog = all
+                    geilCatalogAt = System.currentTimeMillis()
+                }
+                Log.d(TAG, "[Geil] catalog loaded from $base: ${all.size} channels")
+                return all
+            }
+            Log.w(TAG, "[Geil] only ${all.size} channels from $base, trying next mirror")
+        }
+        return synchronized(geilCatalogLock) { geilCatalog }.orEmpty()
+    }
+
+    private fun geilGroupMatches(channel: VavooChannel): Boolean =
+        primaryGroups.any { it.equals(channel.group, ignoreCase = true) }
+
+    // GET {site}/live/resolve?url=<channel_url> -> {"url": <hls>}
+    private fun resolveGeilChannel(vavooUrl: String): ResolvedChannel? {
+        for (site in GEIL_SITES) {
+            val endpoint = "${site.trimEnd('/')}$GEIL_LIVE_PATH/resolve?url=" +
+                java.net.URLEncoder.encode(vavooUrl, "UTF-8")
+            val request = Request.Builder()
+                .url(endpoint)
+                .get()
+                .header("User-Agent", GEIL_UA)
+                .header("Accept", "application/json")
+                .build()
+            val result = runCatching {
+                client.newCall(request).execute().use { response ->
+                    if (!response.isSuccessful) return@use null
+                    val obj = JSONObject(response.body?.string().orEmpty())
+                    val streamUrl = obj.optString("url").takeIf { it.isNotBlank() }
+                        ?: obj.optString("streamUrl").takeIf { it.isNotBlank() }
+                        ?: return@use null
+                    ResolvedChannel(obj.optString("name"), streamUrl)
+                }
+            }.onFailure { Log.w(TAG, "[Geil] resolve via $site failed: ${it.message}") }.getOrNull()
+            if (result != null) return result
+        }
+        return null
+    }
+
+    private fun isGeilUrl(url: String): Boolean {
+        val host = runCatching { java.net.URI(url).host?.lowercase() }.getOrNull() ?: return false
+        return GEIL_SITES.any { runCatching { java.net.URI(it).host }.getOrNull()?.equals(host, ignoreCase = true) == true }
     }
 
     data class ResolvedChannel(val name: String, val url: String)
@@ -510,6 +651,11 @@ class VavooProvider(override val language: String) : IptvProvider {
     }
 
     private fun resolveChannel(vavooUrl: String): ResolvedChannel? {
+        // geil.to urls resolve over the tokenless mirror set; try it first.
+        if (isGeilUrl(vavooUrl)) {
+            resolveGeilChannel(vavooUrl)?.let { return it }
+        }
+
         val bases = resolveBases(vavooUrl)
 
         // 1) Keep the old Android route first. This is the path that previously played a useful subset.
@@ -553,6 +699,10 @@ class VavooProvider(override val language: String) : IptvProvider {
                     if (retryResolved != null) return retryResolved
                 }
             }
+        }
+
+        if (!isGeilUrl(vavooUrl)) {
+            resolveGeilChannel(vavooUrl)?.let { return it }
         }
 
         Log.w(TAG, "LIVE all resolve strategies failed for $vavooUrl")
