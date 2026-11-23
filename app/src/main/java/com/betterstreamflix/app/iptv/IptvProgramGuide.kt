@@ -73,7 +73,7 @@ object IptvProgramGuide {
     private fun formatViewers(viewers: Int): String = when {
         viewers >= 1_000_000 -> str(R.string.player_live_watching_m, viewers / 1_000_000)
         viewers >= 1_000 -> str(R.string.player_live_watching_k, viewers / 1_000)
-        else -> str(R.string.player_live_watching, viewers)
+        else -> quantityStr(R.plurals.player_live_watching, viewers, viewers)
     }
 
     /** App context when available; English fallbacks keep JVM unit tests working. */
@@ -86,6 +86,10 @@ object IptvProgramGuide {
         }
     }
 
+    private fun quantityStr(resId: Int, count: Int, vararg args: Any): String = runCatching {
+        BetterStreamflixApp.instance.resources.getQuantityString(resId, count, *args)
+    }.getOrElse { fallback(resId, args) }
+
     private fun fallback(resId: Int, args: Array<out Any>): String = when (resId) {
         R.string.player_live_now_next ->
             "${args.getOrNull(0)}  ·  next: ${args.getOrNull(1)}"
@@ -94,7 +98,7 @@ object IptvProgramGuide {
         R.string.player_live_event -> "Live event"
         R.string.player_live_watching_m -> "${args.getOrNull(0)}M watching"
         R.string.player_live_watching_k -> "${args.getOrNull(0)}k watching"
-        R.string.player_live_watching -> "${args.getOrNull(0)} watching"
+        R.plurals.player_live_watching -> "${args.getOrNull(0)} watching"
         else -> args.firstOrNull()?.toString().orEmpty()
     }
 }

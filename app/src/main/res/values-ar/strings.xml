@@ -879,11 +879,24 @@
     <string name="favorites_remove">إزالة</string>
     <string name="movie_runtime_hours_minutes_short">%1$dس %2$dد</string>
     <string name="movie_runtime_minutes_short">%1$dد</string>
-    <string name="tv_show_seasons_count">%1$d مواسم</string>
-    <string name="tv_show_season_count_one">%1$d موسم</string>
+    <plurals name="tv_show_seasons_count">
+        <item quantity="zero">%1$d مواسم</item>
+        <item quantity="one">%1$d موسم</item>
+        <item quantity="two">%1$d مواسم</item>
+        <item quantity="few">%1$d مواسم</item>
+        <item quantity="many">%1$d مواسم</item>
+        <item quantity="other">%1$d مواسم</item>
+    </plurals>
     <string name="detail_remove_from_list">إزالة من القائمة</string>
     <string name="detail_download">تنزيل</string>
-    <string name="exp_favorites_selected_count">%d محدد · اسحب للنقل</string>
+    <plurals name="exp_favorites_selected_count">
+        <item quantity="zero">%d محدد · اسحب للنقل</item>
+        <item quantity="one">%d محدد · اسحب للنقل</item>
+        <item quantity="two">%d محدد · اسحب للنقل</item>
+        <item quantity="few">%d محدد · اسحب للنقل</item>
+        <item quantity="many">%d محدد · اسحب للنقل</item>
+        <item quantity="other">%d محدد · اسحب للنقل</item>
+    </plurals>
     <string name="option_clear_recently_watched">إزالة من شوهد مؤخراً</string>
     <string name="people_born">وُلد</string>
     <string name="external_player_none_found">لم يُعثر على مشغل فيديو. ثبّت VLC أو MX Player أو mpv أو مشابه. مديرو التنزيل مدرجون تحت التنزيل باستخدام…</string>
@@ -1403,7 +1416,14 @@
     <string name="profile_integrations_title">الاستخدام على هذا الملف</string>
     <string name="profile_integrations_summary_all">كل التكاملات مفعّلة</string>
     <string name="profile_integrations_summary_none">كل التكاملات معطّلة</string>
-    <string name="profile_integrations_summary_some">%1$d مفعّلة: %2$s</string>
+    <plurals name="profile_integrations_summary_some">
+        <item quantity="zero">%1$d مفعّلة: %2$s</item>
+        <item quantity="one">%1$d مفعّلة: %2$s</item>
+        <item quantity="two">%1$d مفعّلة: %2$s</item>
+        <item quantity="few">%1$d مفعّلة: %2$s</item>
+        <item quantity="many">%1$d مفعّلة: %2$s</item>
+        <item quantity="other">%1$d مفعّلة: %2$s</item>
+    </plurals>
     <string name="profile_integrations_dialog_title">التكاملات على هذا الملف</string>
     <string name="profile_integration_summary">عند التعطيل، يتجاهل هذا الملف الخدمة حتى لو كانت مهيأة عامة</string>
     <string name="profile_switched_toast">تم التبديل إلى %1$s</string>
@@ -2023,7 +2043,14 @@
     <string name="player_live_next_only">التالي: %1$s</string>
     <string name="player_live_247">مباشر 24/7</string>
     <string name="player_live_event">حدث مباشر</string>
-    <string name="player_live_watching">%1$d يشاهدون</string>
+    <plurals name="player_live_watching">
+        <item quantity="zero">%1$d يشاهدون</item>
+        <item quantity="one">%1$d يشاهدون</item>
+        <item quantity="two">%1$d يشاهدون</item>
+        <item quantity="few">%1$d يشاهدون</item>
+        <item quantity="many">%1$d يشاهدون</item>
+        <item quantity="other">%1$d يشاهدون</item>
+    </plurals>
     <string name="player_live_watching_k">%1$dk يشاهدون</string>
     <string name="player_live_watching_m">%1$dM يشاهدون</string>
     <string name="player_live_current_mark">\u0020◀</string>

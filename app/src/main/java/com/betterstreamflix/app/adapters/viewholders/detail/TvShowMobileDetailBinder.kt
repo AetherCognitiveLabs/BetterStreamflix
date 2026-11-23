@@ -112,11 +112,9 @@ internal fun TvShowViewHolder.bindTvShowMobileDetail(binding: ContentTvShowMobil
             ?: tvShow.seasons.size.takeIf { it > 0 }
         text = when {
             seasonCount != null -> {
-                if (seasonCount == 1) {
-                    context.getString(R.string.tv_show_season_count_one, seasonCount)
-                } else {
-                    context.getString(R.string.tv_show_seasons_count, seasonCount)
-                }
+                context.resources.getQuantityString(
+                    R.plurals.tv_show_seasons_count, seasonCount, seasonCount,
+                )
             }
             else -> tvShow.runtime?.let {
                 val hours = it / 60

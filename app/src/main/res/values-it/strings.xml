@@ -798,7 +798,10 @@
 <string name="player_live_recent_badge">Recent</string>
 <string name="player_live_recent_channels">Recent</string>
 <string name="player_live_season">Live</string>
-<string name="player_live_watching">%1$d watching</string>
+    <plurals name="player_live_watching">
+        <item quantity="one">%1$d watching</item>
+        <item quantity="other">%1$d watching</item>
+    </plurals>
 <string name="player_live_watching_k">%1$dk watching</string>
 <string name="player_live_watching_m">%1$dM watching</string>
 <string name="player_live_zapping">Switching channel…</string>
@@ -1323,11 +1326,16 @@
     <string name="favorites_remove">Rimuovi</string>
     <string name="movie_runtime_hours_minutes_short">%1$dH %2$dM</string>
     <string name="movie_runtime_minutes_short">%1$dM</string>
-    <string name="tv_show_seasons_count">%1$d stagioni</string>
-    <string name="tv_show_season_count_one">%1$d stagione</string>
+    <plurals name="tv_show_seasons_count">
+        <item quantity="one">%1$d stagione</item>
+        <item quantity="other">%1$d stagioni</item>
+    </plurals>
     <string name="detail_remove_from_list">Rimuovi dalla lista</string>
     <string name="detail_download">Scarica</string>
-    <string name="exp_favorites_selected_count">%d selezionati · trascina per spostare</string>
+    <plurals name="exp_favorites_selected_count">
+        <item quantity="one">%d selezionato · trascina per spostare</item>
+        <item quantity="other">%d selezionati · trascina per spostare</item>
+    </plurals>
     <string name="people_born">Nascita</string>
     <string name="settings_download_storage_folder_unavailable">Questo dispositivo non ha un selettore di cartelle. Scegli un\'altra posizione di download.</string>
     <string name="player_all_servers_failed">Tutti i server hanno fallito a caricare il video.</string>
@@ -1768,7 +1776,10 @@
     <string name="profile_integrations_title">Usa su questo profilo</string>
     <string name="profile_integrations_summary_all">Tutte le integrazioni attive</string>
     <string name="profile_integrations_summary_none">Tutte le integrazioni disattive</string>
-    <string name="profile_integrations_summary_some">%1$d attive: %2$s</string>
+    <plurals name="profile_integrations_summary_some">
+        <item quantity="one">%1$d attiva: %2$s</item>
+        <item quantity="other">%1$d attive: %2$s</item>
+    </plurals>
     <string name="profile_integrations_dialog_title">Integrazioni su questo profilo</string>
     <string name="profile_integration_summary">Se off, questo profilo ignora il servizio anche se configurato globalmente</string>
     <string name="profile_switched_toast">Passato a %1$s</string>

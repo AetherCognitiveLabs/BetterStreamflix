@@ -407,8 +407,9 @@ object ProfilesSettingsController {
             val names = PROFILE_INTEGRATION_ITEMS
                 .filter { it.first in enabled }
                 .joinToString(" · ") { context.getString(it.second) }
-            context.getString(
-                R.string.profile_integrations_summary_some,
+            context.resources.getQuantityString(
+                R.plurals.profile_integrations_summary_some,
+                enabled.count { it in UserProfile.Integration.ALL },
                 enabled.count { it in UserProfile.Integration.ALL },
                 names,
             )

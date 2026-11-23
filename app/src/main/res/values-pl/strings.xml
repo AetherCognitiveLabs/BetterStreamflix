@@ -407,7 +407,12 @@
 <string name="player_live_recent_badge">Recent</string>
 <string name="player_live_recent_channels">Recent</string>
 <string name="player_live_season">Live</string>
-<string name="player_live_watching">%1$d watching</string>
+    <plurals name="player_live_watching">
+        <item quantity="one">%1$d watching</item>
+        <item quantity="few">%1$d watching</item>
+        <item quantity="many">%1$d watching</item>
+        <item quantity="other">%1$d watching</item>
+    </plurals>
 <string name="player_live_watching_k">%1$dk watching</string>
 <string name="player_live_watching_m">%1$dM watching</string>
 <string name="player_live_zapping">Switching channel…</string>
@@ -978,11 +983,20 @@
     <string name="favorites_remove">Usuń</string>
     <string name="movie_runtime_hours_minutes_short">%1$d g %2$d min</string>
     <string name="movie_runtime_minutes_short">%1$d min</string>
-    <string name="tv_show_seasons_count">%1$d sezonów</string>
-    <string name="tv_show_season_count_one">%1$d sezon</string>
+    <plurals name="tv_show_seasons_count">
+        <item quantity="one">%1$d sezon</item>
+        <item quantity="few">%1$d sezony</item>
+        <item quantity="many">%1$d sezonów</item>
+        <item quantity="other">%1$d sezonów</item>
+    </plurals>
     <string name="detail_remove_from_list">Usuń z listy</string>
     <string name="detail_download">Pobierz</string>
-    <string name="exp_favorites_selected_count">%d zaznaczonych · przeciągnij, aby przesunąć</string>
+    <plurals name="exp_favorites_selected_count">
+        <item quantity="one">%d zaznaczony · przeciągnij, aby przesunąć</item>
+        <item quantity="few">%d zaznaczone · przeciągnij, aby przesunąć</item>
+        <item quantity="many">%d zaznaczonych · przeciągnij, aby przesunąć</item>
+        <item quantity="other">%d zaznaczonych · przeciągnij, aby przesunąć</item>
+    </plurals>
     <string name="option_clear_recently_watched">Usuń z Ostatnio oglądanych</string>
     <string name="movie_runtime_hours_minutes">%1$d g %2$d min</string>
     <string name="movie_runtime_minutes">%d min</string>
@@ -1550,7 +1564,12 @@
     <string name="profile_integrations_title">Używaj na tym profilu</string>
     <string name="profile_integrations_summary_all">Wszystkie integracje włączone</string>
     <string name="profile_integrations_summary_none">Wszystkie integracje wyłączone</string>
-    <string name="profile_integrations_summary_some">%1$d włączonych: %2$s</string>
+    <plurals name="profile_integrations_summary_some">
+        <item quantity="one">%1$d włączona: %2$s</item>
+        <item quantity="few">%1$d włączone: %2$s</item>
+        <item quantity="many">%1$d włączonych: %2$s</item>
+        <item quantity="other">%1$d włączonych: %2$s</item>
+    </plurals>
     <string name="profile_integrations_dialog_title">Integracje na tym profilu</string>
     <string name="profile_integration_summary">Gdy wyłączone, ten profil ignoruje usługę nawet jeśli skonfigurowana globalnie</string>
     <string name="profile_switched_toast">Przełączono na %1$s</string>

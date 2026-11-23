@@ -109,8 +109,10 @@
     <string name="favorites_remove">Entfernen</string>
     <string name="movie_runtime_hours_minutes_short">%1$dH %2$dM</string>
     <string name="movie_runtime_minutes_short">%1$dM</string>
-    <string name="tv_show_seasons_count">%1$d Staffeln</string>
-    <string name="tv_show_season_count_one">%1$d Staffel</string>
+    <plurals name="tv_show_seasons_count">
+        <item quantity="one">%1$d Staffel</item>
+        <item quantity="other">%1$d Staffeln</item>
+    </plurals>
     <string name="detail_remove_from_list">Von Liste entfernen</string>
     <string name="detail_watch_resume">Fortsetzen · %1$d%%</string>
     <string name="detail_watch_resume_episode">Fortsetzen S%1$d E%2$d · %3$s</string>
@@ -922,7 +924,10 @@
     <string name="profile_integrations_title">Auf diesem Profil nutzen</string>
     <string name="profile_integrations_summary_all">Alle Integrationen aktiv</string>
     <string name="profile_integrations_summary_none">Alle Integrationen deaktiviert</string>
-    <string name="profile_integrations_summary_some">%1$d aktiv: %2$s</string>
+    <plurals name="profile_integrations_summary_some">
+        <item quantity="one">%1$d aktiv: %2$s</item>
+        <item quantity="other">%1$d aktiv: %2$s</item>
+    </plurals>
     <string name="profile_integrations_dialog_title">Integrationen auf diesem Profil</string>
     <string name="profile_integration_summary">Wenn aus, ignoriert dieses Profil den Dienst auch bei globaler Konfiguration</string>
     <string name="profile_switched_toast">Zu %1$s gewechselt</string>
@@ -1455,7 +1460,10 @@
     <string name="settings_hub_subtitle">Wiedergabe, Downloads, Profile und Verbindungen — so gruppiert, wie du sie nutzt.</string>
     <string name="settings_hub_featured_body">Melde dich bei SerienStream, Trakt, Jellyfin, Plex und Debrid an einem Ort an.</string>
     <string name="settings_hub_more_summary">Updates, Community-Links, Hilfe und Diagnose</string>
-    <string name="exp_favorites_selected_count">%d ausgewählt · zum Verschieben ziehen</string>
+    <plurals name="exp_favorites_selected_count">
+        <item quantity="one">%d ausgewählt · zum Verschieben ziehen</item>
+        <item quantity="other">%d ausgewählt · zum Verschieben ziehen</item>
+    </plurals>
     <string name="exp_season_eyebrow">Episoden</string>
     <string name="exp_season_tagline">Staffel wählen, abspielen</string>
     <string name="exp_back">Zurück</string>
@@ -1727,7 +1735,10 @@
     <string name="player_live_next_only">Als Nächstes: %1$s</string>
     <string name="player_live_247">24/7 live</string>
     <string name="player_live_event">Live-Event</string>
-    <string name="player_live_watching">%1$d Zuschauer</string>
+    <plurals name="player_live_watching">
+        <item quantity="one">%1$d Zuschauer</item>
+        <item quantity="other">%1$d Zuschauer</item>
+    </plurals>
     <string name="player_live_watching_k">%1$dk Zuschauer</string>
     <string name="player_live_watching_m">%1$dM Zuschauer</string>
     <string name="player_live_current_mark">\u0020▶</string>

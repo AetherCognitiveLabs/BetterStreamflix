@@ -737,7 +737,10 @@
 <string name="player_live_recent_badge">Recent</string>
 <string name="player_live_recent_channels">Recent</string>
 <string name="player_live_season">Live</string>
-<string name="player_live_watching">%1$d watching</string>
+    <plurals name="player_live_watching">
+        <item quantity="one">%1$d watching</item>
+        <item quantity="other">%1$d watching</item>
+    </plurals>
 <string name="player_live_watching_k">%1$dk watching</string>
 <string name="player_live_watching_m">%1$dM watching</string>
 <string name="player_live_zapping">Switching channel…</string>
@@ -1293,11 +1296,16 @@
     <string name="favorites_remove">Quitar</string>
     <string name="movie_runtime_hours_minutes_short">%1$dH %2$dM</string>
     <string name="movie_runtime_minutes_short">%1$dM</string>
-    <string name="tv_show_seasons_count">%1$d temporadas</string>
-    <string name="tv_show_season_count_one">%1$d temporada</string>
+    <plurals name="tv_show_seasons_count">
+        <item quantity="one">%1$d temporada</item>
+        <item quantity="other">%1$d temporadas</item>
+    </plurals>
     <string name="detail_remove_from_list">Quitar de la lista</string>
     <string name="detail_download">Descargar</string>
-    <string name="exp_favorites_selected_count">%d seleccionados · arrastra para mover</string>
+    <plurals name="exp_favorites_selected_count">
+        <item quantity="one">%d seleccionado · arrastra para mover</item>
+        <item quantity="other">%d seleccionados · arrastra para mover</item>
+    </plurals>
     <string name="people_born">Nacimiento</string>
     <string name="external_player_none_found">No se encontró ningún reproductor de vídeo. Instala VLC, MX Player, mpv o similar. Los gestores de descarga aparecen en Descargar con…</string>
     <string name="external_player_remembered">Reproductor externo predeterminado guardado</string>
@@ -1749,7 +1757,10 @@
     <string name="profile_integrations_title">Usar en este perfil</string>
     <string name="profile_integrations_summary_all">Todas las integraciones activadas</string>
     <string name="profile_integrations_summary_none">Todas las integraciones desactivadas</string>
-    <string name="profile_integrations_summary_some">%1$d activadas: %2$s</string>
+    <plurals name="profile_integrations_summary_some">
+        <item quantity="one">%1$d activada: %2$s</item>
+        <item quantity="other">%1$d activadas: %2$s</item>
+    </plurals>
     <string name="profile_integrations_dialog_title">Integraciones en este perfil</string>
     <string name="profile_integration_summary">Si está off, este perfil ignora el servicio aunque esté configurado globalmente</string>
     <string name="profile_switched_toast">Cambiado a %1$s</string>

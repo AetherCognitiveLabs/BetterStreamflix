@@ -201,7 +201,7 @@ class FavoritesMobileFragment : Fragment() {
     private fun updateToolbarCopy() {
         binding.tvFavoritesTitle.text = when {
             rearrangeMode && selectedItems.isNotEmpty() ->
-                getString(R.string.exp_favorites_selected_count, selectedItems.size)
+                resources.getQuantityString(R.plurals.exp_favorites_selected_count, selectedItems.size, selectedItems.size)
             rearrangeMode -> getString(R.string.favorites_edit)
             else -> getString(R.string.main_menu_favorites)
         }
