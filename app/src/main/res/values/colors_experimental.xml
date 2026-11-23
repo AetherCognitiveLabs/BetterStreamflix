@@ -10,6 +10,8 @@
     <color name="m3_on_primary_container">#FFDAD6</color>
     <color name="m3_secondary">#C4B5B4</color>
     <color name="m3_on_secondary">#2A1F1E</color>
+    <color name="m3_secondary_container">#4A4140</color>
+    <color name="m3_on_secondary_container">#EDE0DE</color>
     <color name="m3_error">#FFB4AB</color>
     <color name="m3_on_error">#690005</color>
     <color name="m3_surface">#080808</color>
