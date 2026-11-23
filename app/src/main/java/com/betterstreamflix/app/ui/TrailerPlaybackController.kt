@@ -612,7 +612,7 @@ object TrailerPlaybackController {
             val fallback = requireArguments().getString(ARG_URL).orEmpty()
             watchUrl = fallback.ifBlank { "https://www.youtube.com/watch?v=$videoId" }
 
-            val root = LayoutInflater.from(requireContext())
+            val root = requireContext().getSystemService(LayoutInflater::class.java)
                 .inflate(R.layout.dialog_in_app_trailer, null, false)
             dialogRoot = root
             val web = root.findViewById<WebView>(R.id.wv_trailer)

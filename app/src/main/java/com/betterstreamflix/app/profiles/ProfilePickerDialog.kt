@@ -210,7 +210,7 @@ class ProfilePickerDialog : DialogFragment() {
             base,
             R.style.ProfilePickerDialogTheme,
         )
-        return LayoutInflater.from(themed)
+        return themed.getSystemService(LayoutInflater::class.java)
     }
 
     private fun bindProfiles(root: View) {
@@ -237,7 +237,7 @@ class ProfilePickerDialog : DialogFragment() {
                 inflater.inflate(R.layout.item_profile_picker, row, false)
             }.getOrElse {
                 // Last-resort: Activity inflater after theme attrs were backfilled on AppTheme.Tv.
-                LayoutInflater.from(requireContext()).inflate(R.layout.item_profile_picker, row, false)
+                requireContext().getSystemService(LayoutInflater::class.java).inflate(R.layout.item_profile_picker, row, false)
             }
             item.layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -489,7 +489,7 @@ class ProfilePickerDialog : DialogFragment() {
     fun showCreateDialog() {
         val root = view ?: return
         val editor = root.findViewById<FrameLayout>(R.id.fl_profile_editor) ?: return
-        val form = LayoutInflater.from(requireContext())
+        val form = requireContext().getSystemService(LayoutInflater::class.java)
             .inflate(R.layout.dialog_profile_create, editor, false)
         val nameInput = form.findViewById<EditText>(R.id.et_profile_create_name)
         val kidsCheck = form.findViewById<CheckBox>(R.id.cb_profile_create_kids)
@@ -586,7 +586,7 @@ class ProfilePickerDialog : DialogFragment() {
     fun showEditProfileDialog(profile: UserProfile) {
         val root = view ?: return
         val editor = root.findViewById<FrameLayout>(R.id.fl_profile_editor) ?: return
-        val form = LayoutInflater.from(requireContext())
+        val form = requireContext().getSystemService(LayoutInflater::class.java)
             .inflate(R.layout.dialog_profile_create, editor, false)
         form.findViewById<TextView>(R.id.tv_profile_create_title)
             ?.setText(R.string.profile_edit_title)
@@ -853,7 +853,7 @@ class ProfilePickerDialog : DialogFragment() {
 
     private fun showPinDialog(profile: UserProfile, onVerified: () -> Unit) {
         val context = requireContext()
-        val view = LayoutInflater.from(context).inflate(R.layout.dialog_profile_pin, null, false)
+        val view = context.getSystemService(LayoutInflater::class.java).inflate(R.layout.dialog_profile_pin, null, false)
         view.findViewById<ProfileAvatarView>(R.id.pav_profile_pin_avatar)
             .bind(profile, textSizeSp = 22f)
         view.findViewById<TextView>(R.id.tv_profile_pin_title).text =
@@ -932,7 +932,7 @@ class ProfilePickerDialog : DialogFragment() {
             )
             return
         }
-        val view = LayoutInflater.from(context).inflate(R.layout.dialog_profile_pin, null, false)
+        val view = context.getSystemService(LayoutInflater::class.java).inflate(R.layout.dialog_profile_pin, null, false)
         view.findViewById<ProfileAvatarView>(R.id.pav_profile_pin_avatar)
             .bind(profile, textSizeSp = 22f)
         val title = view.findViewById<TextView>(R.id.tv_profile_pin_title)
