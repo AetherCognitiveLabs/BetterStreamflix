@@ -15,9 +15,6 @@
     <string name="update_later">Plus tard</string>
     <string name="update">Mettre à jour</string>
 
-    <string name="app_layout">Mise en page de l\'application</string>
-    <string name="app_layout_apply">Appliquer</string>
-
     <string name="providers_all_languages">Toutes les langues</string>
     <string name="providers_favorites">Favoris</string>
     <string name="providers_choose_title">Choisir un fournisseur</string>
@@ -57,7 +54,6 @@
     <string name="live_command_toast_reminders_off">Live reminders off</string>
     <string name="live_command_toast_ambient_on">Ambient Mode on — idle posters on Home</string>
     <string name="live_command_toast_ambient_off">Ambient Mode off</string>
-    <string name="live_command_toast_pip">Mini-Live PiP Zap ready · %1$d channels</string>
     <string name="live_command_toast_pip_need_live">Pin a live channel or play live to use Mini-Live PiP Zap</string>
     <string name="live_command_empty_search">No EPG matches — try another title or sport</string>
     <string name="live_command_empty_reminders">No upcoming reminders — favorite a live channel with a kickoff time</string>
@@ -105,7 +101,6 @@
     <string name="taste_memory_more_like_cd">Plus comme %1$s</string>
     <string name="search_query_more_like">similaire à %1$s</string>
     <string name="search_empty_query">Veuillez saisir une requête de recherche</string>
-    <string name="searching">Recherche en cours…</string>
     <string name="result">Résultat</string>
     <string name="results">Résultats</string>
     <string name="switching_to_provider">Passage à %s</string>
@@ -641,7 +636,6 @@
 <string name="download_options_server">Server</string>
 <string name="download_options_start">Start download</string>
 <string name="download_options_storage">Free: %1$s</string>
-<string name="download_options_title">Download options</string>
 <string name="download_options_wifi_hint">Downloads use Wi‑Fi only by default.</string>
 <string name="download_preparing">Preparing download…</string>
 <string name="download_preset_ask">Always ask</string>
@@ -710,7 +704,6 @@
 <string name="downloads_wifi_only_toggle">Wi‑Fi uniquement</string>
 <string name="downloads_redownload_needed">Re-download needed</string>
 <string name="downloads_action_redownload">Re-download</string>
-<string name="downloads_section_redownload">Re-download needed</string>
 <string name="downloads_completed_size">%1$s · Ready offline</string>
 <string name="downloads_series_folder_subtitle">%1$d episodes · %2$s</string>
 <string name="downloads_eta_hours_minutes">%1$dh %2$dm left</string>
@@ -835,7 +828,6 @@
 <string name="support_banner_dismiss_cd">Dismiss support card</string>
 <string name="support_banner_subtitle">Support development • Get new features • Keep it community driven</string>
 <string name="support_banner_title">Help Keep BetterStreamflix Alive</string>
-<string name="support_details_body">BetterStreamflix stays open-source and ad-free thanks to people who care about the project. Support is optional — and always appreciated.</string>
 <string name="support_details_body_extended">BetterStreamflix is open-source and ad-free. Support is completely optional — but every contribution helps keep momentum going.\n\nYour support helps with:\n• Continued feature development\n• Faster bug fixes and maintenance\n• Provider reliability improvements\n• Community tools and documentation\n\nWe never claim a donation was completed inside the app. External providers handle payments securely.</string>
 <string name="support_details_cta_hub">Explore support options</string>
 <string name="support_details_helps_bugs">Faster bug fixes and maintenance</string>
@@ -919,14 +911,10 @@
 <string name="support_transparency_item_maintenance">Maintenance</string>
 <string name="support_transparency_title">Where your support helps</string>
 <string name="support_unable_to_open_link">Unable to open the link.</string>
-<string name="tg_gate_benefit_community">News before it hits the store</string>
 <string name="tg_gate_benefit_community_short">News first</string>
-<string name="tg_gate_benefit_support">Direct support when something breaks</string>
 <string name="tg_gate_benefit_support_short">Support</string>
-<string name="tg_gate_benefit_updates">Release notes &amp; APK drops first</string>
 <string name="tg_gate_benefit_updates_short">Early APKs</string>
 <string name="tg_gate_body">Release notes, early APKs, and support — pick Telegram or Discord, or continue without joining.</string>
-<string name="tg_gate_brand">BetterStreamflix</string>
 <string name="tg_gate_channel_chip">@%1$s</string>
 <string name="tg_gate_close_cd">Close</string>
 <string name="tg_gate_cta_continue">Continue without joining</string>
@@ -992,9 +980,6 @@
     <string name="detail_action_watched">Vu</string>
     <string name="detail_action_share">Partager</string>
     <string name="detail_about_overview_label">Synopsis</string>
-    <string name="detail_about_featuring_label">Avec</string>
-    <string name="detail_about_directors_label">Réalisateurs</string>
-    <string name="detail_about_cast_label">Distribution</string>
     <string name="detail_about_facts_label">Détails</string>
     <string name="detail_about_genres_label">Genres</string>
     <string name="detail_about_runtime_label">Durée</string>
@@ -1079,46 +1064,25 @@
     <string name="offline_studio_mode_controls">Controls</string>
     <string name="offline_studio_care_title">Offline Care</string>
     <string name="offline_studio_controls_title">Studio Controls</string>
-    <string name="offline_studio_care_intro">Lane status, re-download health, and aging titles — keep your offline shelf healthy.</string>
-    <string name="offline_studio_controls_intro">Smart Downloads, series quota, storage soft limit, and Packs — same prefs as Settings.</string>
     <string name="offline_studio_care_empty">Everything looks healthy. No re-downloads or aging titles right now.</string>
     <string name="offline_studio_care_empty_lane">Care est libre — la Lane a des téléchargements actifs.</string>
-    <string name="offline_studio_lane_title">Download Lane</string>
     <string name="offline_studio_lane_body">Watching %1$d · Queue %2$d · Smart %3$d</string>
     <string name="offline_studio_lane_watching">Watching</string>
     <string name="offline_studio_lane_queue">Queue</string>
     <string name="offline_studio_lane_smart">Smart-Auto</string>
-    <string name="offline_studio_health_title">Download health</string>
-    <string name="offline_studio_expiry_title">Aging offline titles</string>
-    <string name="offline_studio_expiry_keep">Keep</string>
     <string name="offline_studio_expiry_delete">Delete</string>
     <string name="offline_studio_expiry_more">+%1$d more</string>
     <string name="offline_studio_expiry_delete_confirm">Delete %1$d aging offline titles? This cannot be undone.</string>
-    <string name="offline_studio_smart_title">Smart Downloads</string>
-    <string name="offline_studio_smart_toggle">Auto-download next episodes</string>
-    <string name="offline_studio_series_quota">Series quota</string>
     <string name="offline_studio_auto_delete">Delete after watching</string>
     <string name="offline_studio_auto_delete_confirm">Supprimer automatiquement les titres hors ligne regardés ?</string>
     <string name="offline_studio_auto_delete_clean_now">Activer et nettoyer</string>
     <string name="offline_studio_auto_delete_enable_only">Activer seulement</string>
     <string name="offline_studio_quota_summary">Près du plafond · %1$d/%2$d sur la série la plus pleine · %3$d séries</string>
-    <string name="offline_studio_storage_title">Storage &amp; Wi‑Fi</string>
     <string name="offline_studio_storage_body">%1$s · jusqu’à %2$d en parallèle · %3$s\nUtilisé %4$s · libre %5$s</string>
     <string name="offline_studio_wifi_on">Wi‑Fi only on</string>
     <string name="offline_studio_wifi_off">cellular allowed</string>
-    <string name="offline_studio_wifi_toggle">Wi‑Fi only</string>
-    <string name="offline_studio_max_concurrent">Parallel downloads</string>
     <string name="offline_studio_wifi_window_off">Wi‑Fi window off — change in Settings</string>
     <string name="offline_studio_wifi_window_summary">Wi‑Fi window %1$s–%2$s</string>
-    <string name="offline_studio_stepper_concurrent_plus">Augmenter les téléchargements parallèles</string>
-    <string name="offline_studio_stepper_concurrent_minus">Diminuer les téléchargements parallèles</string>
-    <string name="offline_studio_stepper_soft_plus">Augmenter la limite douce</string>
-    <string name="offline_studio_stepper_soft_minus">Diminuer la limite douce</string>
-    <string name="offline_studio_stepper_quota_plus">Augmenter le quota de série</string>
-    <string name="offline_studio_stepper_quota_minus">Diminuer le quota de série</string>
-    <string name="offline_studio_stepper_lookahead_plus">Augmenter le lookahead Smart</string>
-    <string name="offline_studio_stepper_lookahead_minus">Diminuer le lookahead Smart</string>
-    <string name="offline_studio_packs_title">Download Packs</string>
     <string name="offline_studio_packs_empty">No season packs yet. Download a season, then share it from here.</string>
     <string name="offline_studio_packs_one">1 season pack ready to share</string>
     <string name="offline_studio_packs_many">%1$d season packs ready to share</string>
@@ -1127,7 +1091,6 @@
     <string name="offline_studio_pack_import_tv">Coller le lien du pack</string>
     <string name="offline_studio_pack_import_paste_message">Collez un lien ou une URL de pack BetterStreamflix.</string>
     <string name="offline_studio_pack_import_link_hint">https://betterstreamflix.app/pack?d=…</string>
-    <string name="offline_studio_open_settings">Full download settings</string>
     <string name="offline_studio_rail_lane">Lane %1$d</string>
     <string name="offline_studio_rail_health">Health %1$d</string>
     <string name="offline_studio_rail_expiry">Expiry %1$d</string>
@@ -1261,7 +1224,6 @@
     <string name="movies_empty">Aucun film disponible</string>
     <string name="tv_shows_empty">Aucune série disponible</string>
     <string name="people_filmography_empty">Aucune filmographie disponible</string>
-    <string name="people_filmography_label">Filmographie</string>
     <string name="people_known_for">Connu pour</string>
     <string name="home_swiper_eyebrow">Tendances</string>
     <string name="home_brand_featured">À la une</string>
@@ -1285,7 +1247,6 @@
     <string name="settings_channel_pin_strip_live_only_title">Seulement pour les fournisseurs en direct</string>
     <string name="settings_channel_pin_strip_live_only_summary">Masquer la bande en naviguant les fournisseurs de films/séries</string>
     <string name="home_remix_title">Remix Accueil</string>
-    <string name="home_remix_summary">Glisse pour réordonner Continuer, En direct et Collections</string>
     <string name="home_remix_message">Glisse les lignes ou utilise les flèches. À la une reste en haut.</string>
     <string name="home_remix_apply">Appliquer</string>
     <string name="home_remix_reset">Réinitialiser</string>
@@ -1579,7 +1540,6 @@
     <string name="profile_done">Terminé</string>
     <string name="profile_edit_profiles">Modifier les profils</string>
     <string name="profile_add_profile">Ajouter un profil</string>
-    <string name="profile_picker_manage">Gérer dans Réglages</string>
     <string name="profile_picker_active">Actif</string>
     <string name="profile_picker_locked">PIN</string>
     <string name="profile_picker_lock_glyph">⌁</string>
@@ -1599,7 +1559,6 @@
     <string name="profile_guest_end_confirm">Terminer l\'invité maintenant ? Continuer à regarder et Historique de cette session seront supprimés.</string>
     <string name="profile_guest_ended_toast">Invité terminé — Continuer et Historique effacés</string>
     <string name="profile_guest_expired_toast">Invité expiré — Continuer et Historique effacés</string>
-    <string name="profile_hub_summary_fmt">%1$s · %2$d profils</string>
     <string name="profile_avatar_choose">Choisis un avatar</string>
     <string name="profile_avatar_popcorn">Pop-corn</string>
     <string name="profile_avatar_reel">Bobine de film</string>
@@ -1873,7 +1832,6 @@
     <string name="player_bypass_qr_instructions">1. Ouvre BetterStreamflix sur ton téléphone (même Wi‑Fi que le TV).\n2. Va dans Réglages → Scanner le QR de bypass TV (ne te fie pas à la caméra standard seule).\n3. Résous le captcha puis touche Continuer. Cette boîte se ferme toute seule.\n\nPas de Wi‑Fi partagée / VPN ? Sur le téléphone : Réglages → SerienStream → Se connecter à SerienStream (enregistre les cookies). Sur le TV, tu peux aussi coller des cookies de session dans les mêmes réglages — la lecture saute alors l\'étape QR.</string>
     <string name="player_bypass_qr_endpoint">Endpoint TV : %1$s</string>
     <string name="player_bypass_qr_emulator_note">Émulateur détecté : définis « Hôte annoncé du bypass » dans les réglages TV sur l\'IP LAN de ton PC pour que le téléphone atteigne cet appareil.</string>
-    <string name="player_bypass_retry_needed">Le captcha reste requis pour ce titre. Rescanne le QR avec BetterStreamflix.</string>
     <string name="player_bypass_no_lan_ip">Aucune IP LAN trouvée pour le QR. Définis « Hôte annoncé du bypass » dans Réglages (p. ex. 192.168.x.x).</string>
     <string name="player_bypass_prepare_failed">Impossible de préparer la page de bypass TV.</string>
     <string name="player_bypass_start_failed">Impossible de démarrer le bypass TV. Réessaie.</string>
@@ -2268,17 +2226,8 @@
     <string name="settings_hub_title">Réglages</string>
     <string name="settings_hub_subtitle">Lecture, téléchargements, profils et connexions — regroupés comme tu les utilises vraiment.</string>
     <string name="settings_hub_featured_body">Connecte-toi à SerienStream, Trakt, Jellyfin, Plex et debrid depuis un seul endroit.</string>
-    <string name="settings_hub_provider_fmt">Lecture via %1$s</string>
-    <string name="platform_hub_section_services">Services</string>
     <string name="platform_hub_overview">%1$d sur %2$d services connectés</string>
-    <string name="settings_hub_featured_badge">Connexions</string>
-    <string name="settings_hub_featured_cta">Ouvrir les connexions</string>
-    <string name="settings_hub_section_app">App</string>
-    <string name="settings_hub_section_account">Compte</string>
-    <string name="settings_hub_section_project">Projet</string>
     <string name="settings_hub_more_summary">Mises à jour, liens communauté, aide et diagnostics</string>
-    <string name="exp_catalog_eyebrow">BetterStreamflix</string>
-    <string name="exp_genre_count">%1$d titres</string>
     <string name="exp_season_eyebrow">Épisodes</string>
     <string name="exp_back">Retour</string>
     <string name="exp_player_error_title">Échec de la lecture</string>
@@ -2772,7 +2721,6 @@
     <string name="settings_tmdb_refresh_logos_title">Actualiser tous les logos de titres</string>
     <string name="settings_tmdb_refresh_logos_summary">Résout à nouveau les logos des favoris et des éléments de la bibliothèque en arrière-plan</string>
     <string name="settings_tmdb_logos_refreshed">Actualisation des logos en file d\'attente pour %1$d éléments</string>
-    <string name="settings_tmdb_logos_refresh_running">Actualisation des logos de %1$d titres…</string>
     <string name="detail_about_networks_label">Chaînes</string>
     <string name="detail_about_studios_label">Studios</string>
     <string name="detail_about_watch_label">Disponible sur</string>
@@ -2814,4 +2762,50 @@
     <string name="settings_backup_import_done">%1$d réglages importés</string>
     <string name="manga_cover_desc">Couverture du manga</string>
     <string name="manga_page_desc">Page du manga</string>
+
+<string name="tg_gate_brand">BetterStreamflix</string>
+
+    <string name="offline_studio_stepper_quota_plus">Augmenter le quota de série</string>
+
+    <string name="offline_studio_max_concurrent">Parallel downloads</string>
+
+    <string name="offline_studio_series_quota">Series quota</string>
+
+    <string name="offline_studio_stepper_soft_minus">Diminuer la limite douce</string>
+
+    <string name="offline_studio_smart_toggle">Auto-download next episodes</string>
+
+    <string name="offline_studio_expiry_title">Aging offline titles</string>
+
+    <string name="offline_studio_smart_title">Smart Downloads</string>
+
+    <string name="offline_studio_wifi_toggle">Wi‑Fi only</string>
+
+    <string name="offline_studio_stepper_lookahead_plus">Augmenter le lookahead Smart</string>
+
+    <string name="offline_studio_lane_title">Download Lane</string>
+
+    <string name="offline_studio_stepper_soft_plus">Augmenter la limite douce</string>
+
+    <string name="offline_studio_storage_title">Storage &amp; Wi‑Fi</string>
+
+    <string name="offline_studio_packs_title">Download Packs</string>
+
+    <string name="offline_studio_stepper_lookahead_minus">Diminuer le lookahead Smart</string>
+
+    <string name="offline_studio_controls_intro">Smart Downloads, series quota, storage soft limit, and Packs — same prefs as Settings.</string>
+
+    <string name="offline_studio_stepper_quota_minus">Diminuer le quota de série</string>
+
+    <string name="offline_studio_stepper_concurrent_minus">Diminuer les téléchargements parallèles</string>
+
+    <string name="offline_studio_care_intro">Lane status, re-download health, and aging titles — keep your offline shelf healthy.</string>
+
+    <string name="offline_studio_expiry_keep">Keep</string>
+
+    <string name="offline_studio_stepper_concurrent_plus">Augmenter les téléchargements parallèles</string>
+
+    <string name="offline_studio_health_title">Download health</string>
+
+    <string name="offline_studio_open_settings">Full download settings</string>
 </resources>

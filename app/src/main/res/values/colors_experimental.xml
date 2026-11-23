@@ -24,9 +24,6 @@
     <color name="m3_outline">#6E6E6E</color>
     <color name="m3_outline_variant">#2A2A2A</color>
 
-    <color name="exp_on_media">@color/m3_on_surface</color>
-    <color name="exp_on_accent">@color/m3_on_primary</color>
-
     <!-- Soft glass for floating nav -->
     <color name="exp_nav_glass">#E0141414</color>
     <color name="exp_nav_glass_stroke">#33FFFFFF</color>
