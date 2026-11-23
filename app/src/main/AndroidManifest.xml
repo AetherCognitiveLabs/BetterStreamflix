@@ -137,10 +137,10 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:scheme="betterstreamflix"
-                    android:host="trakt"
-                    android:pathPrefix="/oauth" />
+
+                <data android:host="trakt"/>
+                <data android:pathPrefix="/oauth"/>
+                <data android:scheme="betterstreamflix"/>
             </intent-filter>
         </activity>
 
@@ -196,142 +196,154 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
 
-                <data android:scheme="betterstreamflix"
-                        android:host="resolve"/>
-                <data android:scheme="streamflix"
-                        android:host="resolve"/>
+                <data android:host="resolve"/>
+                <data android:scheme="betterstreamflix"/>
+                <data android:scheme="streamflix"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="betterstreamflix" android:host="list"/>
-                <data android:scheme="streamflix" android:host="list"/>
+
+                <data android:host="list"/>
+                <data android:scheme="betterstreamflix"/>
+                <data android:scheme="streamflix"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data
-                    android:scheme="https"
-                    android:host="betterstreamflix.app"
-                    android:pathPrefix="/list" />
+
+                <data android:host="betterstreamflix.app"/>
+                <data android:pathPrefix="/list"/>
+                <data android:scheme="https"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="betterstreamflix" android:host="party"/>
-                <data android:scheme="streamflix" android:host="party"/>
+
+                <data android:host="party"/>
+                <data android:scheme="betterstreamflix"/>
+                <data android:scheme="streamflix"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data
-                    android:scheme="https"
-                    android:host="betterstreamflix.app"
-                    android:pathPrefix="/party" />
+
+                <data android:host="betterstreamflix.app"/>
+                <data android:pathPrefix="/party"/>
+                <data android:scheme="https"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="betterstreamflix" android:host="pack"/>
-                <data android:scheme="streamflix" android:host="pack"/>
+
+                <data android:host="pack"/>
+                <data android:scheme="betterstreamflix"/>
+                <data android:scheme="streamflix"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="betterstreamflix" android:host="profile"/>
-                <data android:scheme="streamflix" android:host="profile"/>
+
+                <data android:host="profile"/>
+                <data android:scheme="betterstreamflix"/>
+                <data android:scheme="streamflix"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="betterstreamflix" android:host="cast"/>
-                <data android:scheme="streamflix" android:host="cast"/>
+
+                <data android:host="cast"/>
+                <data android:scheme="betterstreamflix"/>
+                <data android:scheme="streamflix"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="betterstreamflix" android:host="handoff"/>
-                <data android:scheme="streamflix" android:host="handoff"/>
+
+                <data android:host="handoff"/>
+                <data android:scheme="betterstreamflix"/>
+                <data android:scheme="streamflix"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="betterstreamflix" android:host="remotefind"/>
-                <data android:scheme="streamflix" android:host="remotefind"/>
+
+                <data android:host="remotefind"/>
+                <data android:scheme="betterstreamflix"/>
+                <data android:scheme="streamflix"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data
-                    android:scheme="https"
-                    android:host="betterstreamflix.app"
-                    android:pathPrefix="/remotefind" />
+
+                <data android:host="betterstreamflix.app"/>
+                <data android:pathPrefix="/remotefind"/>
+                <data android:scheme="https"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data
-                    android:scheme="https"
-                    android:host="betterstreamflix.app"
-                    android:pathPrefix="/pack" />
+
+                <data android:host="betterstreamflix.app"/>
+                <data android:pathPrefix="/pack"/>
+                <data android:scheme="https"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data
-                    android:scheme="https"
-                    android:host="betterstreamflix.app"
-                    android:pathPrefix="/profile" />
+
+                <data android:host="betterstreamflix.app"/>
+                <data android:pathPrefix="/profile"/>
+                <data android:scheme="https"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data
-                    android:scheme="https"
-                    android:host="betterstreamflix.app"
-                    android:path="/cast" />
-                <data
-                    android:scheme="https"
-                    android:host="betterstreamflix.app"
-                    android:pathPrefix="/cast/" />
+
+                <data android:host="betterstreamflix.app"/>
+                <data android:path="/cast"/>
+                <data android:pathPrefix="/cast/"/>
+                <data android:scheme="https"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data
-                    android:scheme="https"
-                    android:host="betterstreamflix.app"
-                    android:pathPrefix="/handoff" />
+
+                <data android:host="betterstreamflix.app"/>
+                <data android:pathPrefix="/handoff"/>
+                <data android:scheme="https"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="betterstreamflix" android:host="casthand"/>
-                <data android:scheme="streamflix" android:host="casthand"/>
+
+                <data android:host="casthand"/>
+                <data android:scheme="betterstreamflix"/>
+                <data android:scheme="streamflix"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data
-                    android:scheme="https"
-                    android:host="betterstreamflix.app"
-                    android:pathPrefix="/casthand" />
+
+                <data android:host="betterstreamflix.app"/>
+                <data android:pathPrefix="/casthand"/>
+                <data android:scheme="https"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
@@ -372,17 +384,19 @@
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="betterstreamflix" android:host="list"/>
-                <data android:scheme="streamflix" android:host="list"/>
+
+                <data android:host="list"/>
+                <data android:scheme="betterstreamflix"/>
+                <data android:scheme="streamflix"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data
-                    android:scheme="https"
-                    android:host="betterstreamflix.app"
-                    android:pathPrefix="/list" />
+
+                <data android:host="betterstreamflix.app"/>
+                <data android:pathPrefix="/list"/>
+                <data android:scheme="https"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
@@ -397,85 +411,92 @@
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="betterstreamflix" android:host="party"/>
-                <data android:scheme="streamflix" android:host="party"/>
+
+                <data android:host="party"/>
+                <data android:scheme="betterstreamflix"/>
+                <data android:scheme="streamflix"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data
-                    android:scheme="https"
-                    android:host="betterstreamflix.app"
-                    android:pathPrefix="/party" />
+
+                <data android:host="betterstreamflix.app"/>
+                <data android:pathPrefix="/party"/>
+                <data android:scheme="https"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="betterstreamflix" android:host="cast"/>
-                <data android:scheme="streamflix" android:host="cast"/>
+
+                <data android:host="cast"/>
+                <data android:scheme="betterstreamflix"/>
+                <data android:scheme="streamflix"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data
-                    android:scheme="https"
-                    android:host="betterstreamflix.app"
-                    android:path="/cast" />
-                <data
-                    android:scheme="https"
-                    android:host="betterstreamflix.app"
-                    android:pathPrefix="/cast/" />
+
+                <data android:host="betterstreamflix.app"/>
+                <data android:path="/cast"/>
+                <data android:pathPrefix="/cast/"/>
+                <data android:scheme="https"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="betterstreamflix" android:host="handoff"/>
-                <data android:scheme="streamflix" android:host="handoff"/>
+
+                <data android:host="handoff"/>
+                <data android:scheme="betterstreamflix"/>
+                <data android:scheme="streamflix"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data
-                    android:scheme="https"
-                    android:host="betterstreamflix.app"
-                    android:pathPrefix="/handoff" />
+
+                <data android:host="betterstreamflix.app"/>
+                <data android:pathPrefix="/handoff"/>
+                <data android:scheme="https"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="betterstreamflix" android:host="casthand"/>
-                <data android:scheme="streamflix" android:host="casthand"/>
+
+                <data android:host="casthand"/>
+                <data android:scheme="betterstreamflix"/>
+                <data android:scheme="streamflix"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data
-                    android:scheme="https"
-                    android:host="betterstreamflix.app"
-                    android:pathPrefix="/casthand" />
+
+                <data android:host="betterstreamflix.app"/>
+                <data android:pathPrefix="/casthand"/>
+                <data android:scheme="https"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="betterstreamflix" android:host="profile"/>
-                <data android:scheme="streamflix" android:host="profile"/>
+
+                <data android:host="profile"/>
+                <data android:scheme="betterstreamflix"/>
+                <data android:scheme="streamflix"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data
-                    android:scheme="https"
-                    android:host="betterstreamflix.app"
-                    android:pathPrefix="/profile" />
+
+                <data android:host="betterstreamflix.app"/>
+                <data android:pathPrefix="/profile"/>
+                <data android:scheme="https"/>
             </intent-filter>
         </activity>
 
