@@ -724,6 +724,7 @@ class TvShowViewHolder(
     private fun displaySwiperMobileItem(binding: ItemCategorySwiperMobileBinding) {
         val (artW, artH) = FeaturedSwiperChrome.artworkOverride(binding.ivSwiperBackground)
         val reduceArt = DeviceCapabilities.shouldReduceHomeEffects(binding.ivSwiperBackground.context)
+        FeaturedSwiperChrome.softFocusBackdrop(binding.ivSwiperBackground)
         binding.ivSwiperBackground.loadTvShowBanner(tvShow, hero = false) {
             override(artW, artH)
                 .centerCrop()
