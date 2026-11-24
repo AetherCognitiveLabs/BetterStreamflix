@@ -16,8 +16,9 @@
     <color name="cinema_text_faint">#FF8B8B96</color>
     <color name="cinema_cta_fill">#FFF7F7F8</color>
     <color name="cinema_cta_ink">#FF0A0A0C</color>
-    <color name="cinema_glass">#33FFFFFF</color>
-    <color name="cinema_glass_strong">#4DFFFFFF</color>
+    <!-- Dark glass fills (match the exp_nav_glass family); bright stays white for ripples/strokes. -->
+    <color name="cinema_glass">#4D141414</color>
+    <color name="cinema_glass_strong">#73141414</color>
     <color name="cinema_glass_bright">#66FFFFFF</color>
     <color name="cinema_stroke">#40FFFFFF</color>
     <!-- Lightened track so mid-progress remains distinguishable (AA-friendly). -->
