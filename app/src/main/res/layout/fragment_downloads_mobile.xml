@@ -125,13 +125,15 @@
 
     <LinearLayout
         android:id="@+id/ll_offline_library_badge"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingTop="2dp"
         android:paddingBottom="4dp"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/ll_downloads_banner">
 
@@ -157,9 +159,10 @@
 
         <TextView
             android:id="@+id/tv_offline_library_tagline"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
+            android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
             android:text="@string/offline_library_tagline"
