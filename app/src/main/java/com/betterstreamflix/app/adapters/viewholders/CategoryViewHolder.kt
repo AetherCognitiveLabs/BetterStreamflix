@@ -1156,7 +1156,15 @@ class CategoryViewHolder(
                         R.color.cinema_text_soft,
                     ),
                 )
-                textSize = 14f
+                textSize = 12f
+                typeface = androidx.core.content.res.ResourcesCompat.getFont(
+                    context,
+                    R.font.manrope_family,
+                )
+                setBackgroundResource(R.drawable.bg_meta_pill)
+                val hPad = (12 * resources.displayMetrics.density).toInt()
+                val vPad = (5 * resources.displayMetrics.density).toInt()
+                setPadding(hPad, vPad, hPad, vPad)
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
             }
             container.addView(label)
