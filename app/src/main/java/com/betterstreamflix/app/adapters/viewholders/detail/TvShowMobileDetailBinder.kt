@@ -4,12 +4,10 @@ import com.betterstreamflix.app.models.TrailerCatalog
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
-import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -45,7 +43,6 @@ import com.betterstreamflix.app.utils.UserPreferences
 import com.betterstreamflix.app.utils.dp
 import com.betterstreamflix.app.utils.format
 import com.betterstreamflix.app.utils.getCurrentFragment
-import com.betterstreamflix.app.utils.loadTvShowPoster
 import com.betterstreamflix.app.utils.toActivity
 import com.betterstreamflix.app.spoilers.SpoilerShield
 import com.betterstreamflix.app.spoilers.SpoilerShieldUi
@@ -64,20 +61,10 @@ internal fun TvShowViewHolder.bindTvShowMobileDetail(binding: ContentTvShowMobil
         binding.btnTvShowWatchNow,
         binding.btnTvShowDownload,
     )
-    val posterReady = !tvShow.poster.isNullOrBlank()
-    if (posterReady) {
-        binding.ivTvShowPoster.visibility = View.VISIBLE
-        binding.ivTvShowPoster.loadTvShowPoster(tvShow) { centerCrop() }
-    } else {
-        binding.ivTvShowPoster.visibility = View.GONE
-        Glide.with(binding.ivTvShowPoster).clear(binding.ivTvShowPoster)
-    }
-    // Editorial head: logo/title column indents beside the poster card only when it renders.
-    binding.flTvShowLogoSlot.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-        marginStart = itemView.resources.getDimensionPixelSize(
-            if (posterReady) R.dimen.detail_hero_head_inset else R.dimen.detail_content_margin,
-        )
-    }
+    binding.ivTvShowPoster.visibility = View.GONE
+    Glide.with(binding.ivTvShowPoster).clear(binding.ivTvShowPoster)
+
+    ExpMotion.enterScreen(binding.llTvShowInfoCard)
 
     com.betterstreamflix.app.ui.DetailCoverAtmosphere.bindTvShow(
         cover = binding.ivTvShowCover,
