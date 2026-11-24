@@ -58,8 +58,6 @@ object FeaturedSwiperChrome {
             view.setRenderEffect(
                 RenderEffect.createBlurEffect(18f, 18f, Shader.TileMode.CLAMP),
             )
-        } else {
-            view.setRenderEffect(null)
         }
     }
 

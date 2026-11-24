@@ -10,6 +10,8 @@
     <dimen name="detail_art_stage_height">300dp</dimen>
     <dimen name="detail_logo_slot_height">108dp</dimen>
     <dimen name="detail_watch_cta_height">48dp</dimen>
+    <!-- hero_inset(24) + art_stage(300) - 24dp card overlap -->
+    <dimen name="detail_info_card_guide">300dp</dimen>
     <dimen name="detail_episode_thumb_width">132dp</dimen>
     <dimen name="detail_episode_thumb_height">74dp</dimen>
     <dimen name="detail_tv_poster_width">180dp</dimen>

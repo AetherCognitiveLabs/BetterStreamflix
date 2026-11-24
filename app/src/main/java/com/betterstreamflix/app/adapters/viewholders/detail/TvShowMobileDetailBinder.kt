@@ -99,6 +99,7 @@ internal fun TvShowViewHolder.bindTvShowMobileDetail(binding: ContentTvShowMobil
         visibility = if (ratingText.isNullOrBlank()) View.GONE else View.VISIBLE
     }
     binding.ivTvShowRatingIcon.visibility = binding.tvTvShowRating.visibility
+    binding.llTvShowRatingPill.visibility = binding.tvTvShowRating.visibility
     binding.tvTvShowQuality.visibility = View.GONE
 
     binding.tvTvShowReleased.apply {
