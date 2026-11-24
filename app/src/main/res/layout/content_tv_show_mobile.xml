@@ -46,16 +46,6 @@
         app:layout_constraintStart_toStartOf="@id/iv_tv_show_cover"
         app:layout_constraintTop_toTopOf="@id/iv_tv_show_cover" />
 
-    <!-- Legacy poster stub (cover is full-bleed). Kept gone for binding safety. -->
-    <com.google.android.material.imageview.ShapeableImageView
-        android:id="@+id/iv_tv_show_poster"
-        android:layout_width="1dp"
-        android:layout_height="1dp"
-        android:importantForAccessibility="no"
-        android:visibility="gone"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
     <Space
         android:id="@+id/space_tv_show_hero"
         android:layout_width="0dp"
@@ -72,28 +62,50 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/space_tv_show_hero" />
 
+    <!-- Editorial poster card: bleeds 44dp up into the backdrop; logo + meta flow right of it. -->
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/iv_tv_show_poster"
+        android:layout_width="88dp"
+        android:layout_height="132dp"
+        android:layout_marginStart="20dp"
+        android:elevation="6dp"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:translationY="-44dp"
+        android:visibility="gone"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/space_tv_show_art_stage"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.CinemaInk.Poster"
+        app:strokeColor="@color/exp_nav_glass_stroke"
+        app:strokeWidth="1dp" />
+
+    <!-- Editorial column: logo/title beside the poster, then full-width meta → overview → strips → CTAs. -->
+    <LinearLayout
+        android:id="@+id/ll_tv_show_info_card"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/space_tv_show_art_stage">
+
     <FrameLayout
         android:id="@+id/fl_tv_show_logo_slot"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="@dimen/detail_logo_slot_height"
-        android:layout_marginStart="20dp"
-        android:layout_marginEnd="48dp"
-        android:layout_marginBottom="8dp"
-        android:elevation="4dp"
+        android:layout_marginStart="@dimen/detail_hero_head_inset"
+        android:layout_marginEnd="20dp"
         android:paddingStart="4dp"
-        android:paddingTop="6dp"
-        android:paddingEnd="4dp"
-        android:paddingBottom="6dp"
-        app:layout_constraintBottom_toBottomOf="@id/space_tv_show_art_stage"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
+        android:paddingEnd="4dp">
 
         <ImageView
             android:id="@+id/iv_tv_show_logo"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|start"
             android:adjustViewBounds="true"
             android:importantForAccessibility="no"
+            android:maxHeight="96dp"
             android:scaleType="fitStart"
             android:visibility="invisible"
             tools:src="@mipmap/ic_launcher"
@@ -102,10 +114,11 @@
         <TextView
             android:id="@+id/tv_tv_show_title"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|start"
             android:ellipsize="end"
             android:fontFamily="@font/syne_family"
-            android:gravity="start|center_vertical"
+            android:gravity="start|bottom"
             android:maxLines="2"
             android:shadowColor="#F2000000"
             android:shadowDx="0"
@@ -116,28 +129,6 @@
             android:textStyle="bold"
             tools:text="South Park" />
     </FrameLayout>
-
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/gl_tv_show_card_top"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        app:layout_constraintGuide_begin="@dimen/detail_info_card_guide" />
-
-    <!-- Floating glass sheet: meta → overview → strips → CTAs on one card. -->
-    <LinearLayout
-        android:id="@+id/ll_tv_show_info_card"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:layout_marginEnd="12dp"
-        android:background="@drawable/bg_detail_info_card"
-        android:orientation="vertical"
-        android:paddingTop="24dp"
-        android:paddingBottom="20dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@id/gl_tv_show_card_top">
 
     <LinearLayout
         android:id="@+id/ll_tv_show_meta_facts"
@@ -340,14 +331,12 @@
         android:layout_marginStart="20dp"
         android:layout_marginTop="12dp"
         android:layout_marginEnd="20dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="vertical">
 
         <TextView
             android:id="@+id/btn_tv_show_watch_now"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="@dimen/detail_watch_cta_height"
-            android:layout_weight="1"
             android:background="@drawable/bg_detail_watch_now"
             android:drawablePadding="8dp"
             android:elevation="0dp"
@@ -366,10 +355,9 @@
 
         <TextView
             android:id="@+id/btn_tv_show_favorite"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="@dimen/detail_watch_cta_height"
-            android:layout_marginStart="10dp"
-            android:layout_weight="1"
+            android:layout_marginTop="10dp"
             android:background="@drawable/bg_detail_mylist_capsule"
             android:drawablePadding="8dp"
             android:ellipsize="end"

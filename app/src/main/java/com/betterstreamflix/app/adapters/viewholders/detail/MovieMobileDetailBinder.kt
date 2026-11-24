@@ -3,11 +3,13 @@ package com.betterstreamflix.app.adapters.viewholders.detail
 import com.betterstreamflix.app.models.TrailerCatalog
 import android.content.Intent
 import android.view.View
+import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -55,9 +57,20 @@ internal fun MovieViewHolder.bindMovieMobileDetail(binding: ContentMovieMobileBi
         binding.btnMovieWatchNow,
         binding.btnMovieDownload,
     )
-    // Poster stub stays gone; cover lives inside this hero block.
-    binding.ivMoviePoster.visibility = View.GONE
-    Glide.with(binding.ivMoviePoster).clear(binding.ivMoviePoster)
+    val posterReady = !movie.poster.isNullOrBlank()
+    if (posterReady) {
+        binding.ivMoviePoster.visibility = View.VISIBLE
+        binding.ivMoviePoster.loadMoviePoster(movie) { centerCrop() }
+    } else {
+        binding.ivMoviePoster.visibility = View.GONE
+        Glide.with(binding.ivMoviePoster).clear(binding.ivMoviePoster)
+    }
+    // Editorial head: logo/title column indents beside the poster card only when it renders.
+    binding.flMovieLogoSlot.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+        marginStart = itemView.resources.getDimensionPixelSize(
+            if (posterReady) R.dimen.detail_hero_head_inset else R.dimen.detail_content_margin,
+        )
+    }
 
     com.betterstreamflix.app.ui.DetailCoverAtmosphere.bindMovie(
         cover = binding.ivMovieCover,

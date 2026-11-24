@@ -9,6 +9,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -63,8 +64,20 @@ internal fun TvShowViewHolder.bindTvShowMobileDetail(binding: ContentTvShowMobil
         binding.btnTvShowWatchNow,
         binding.btnTvShowDownload,
     )
-    binding.ivTvShowPoster.visibility = View.GONE
-    Glide.with(binding.ivTvShowPoster).clear(binding.ivTvShowPoster)
+    val posterReady = !tvShow.poster.isNullOrBlank()
+    if (posterReady) {
+        binding.ivTvShowPoster.visibility = View.VISIBLE
+        binding.ivTvShowPoster.loadTvShowPoster(tvShow) { centerCrop() }
+    } else {
+        binding.ivTvShowPoster.visibility = View.GONE
+        Glide.with(binding.ivTvShowPoster).clear(binding.ivTvShowPoster)
+    }
+    // Editorial head: logo/title column indents beside the poster card only when it renders.
+    binding.flTvShowLogoSlot.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+        marginStart = itemView.resources.getDimensionPixelSize(
+            if (posterReady) R.dimen.detail_hero_head_inset else R.dimen.detail_content_margin,
+        )
+    }
 
     com.betterstreamflix.app.ui.DetailCoverAtmosphere.bindTvShow(
         cover = binding.ivTvShowCover,
