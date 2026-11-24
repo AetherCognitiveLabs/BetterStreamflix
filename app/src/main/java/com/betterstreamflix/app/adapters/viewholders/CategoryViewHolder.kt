@@ -193,7 +193,10 @@ class CategoryViewHolder(
             ProfileManager.isGuestActive() ||
             !HomeShelfLayout.isPinnable(category)
         ) {
-            btn.visibility = View.GONE
+            // INVISIBLE, not GONE: the shelf title is constrained top+bottom to
+            // this button — a GONE anchor collapses it to a zero-height point
+            // and clips the header's top half.
+            btn.visibility = View.INVISIBLE
             btn.setOnClickListener(null)
             return
         }
