@@ -653,11 +653,13 @@ class MainMobileActivity : FragmentActivity() {
         }
         // Keep Search FAB on Downloads (and Settings) so Search stays reachable —
         // Downloads has no in-page Search entry otherwise. Hide on Home — bottom
-        // nav already has Search, and the FAB collides with the profile pill.
+        // nav already has Search, and the FAB collides with the profile pill —
+        // and on Favorites, whose own share/sort/edit toolbar sits top-right.
         val showSearch = UserPreferences.currentProvider != null &&
             isTopLevelProviderDestination(destinationId) &&
             destinationId != R.id.search &&
-            destinationId != R.id.home
+            destinationId != R.id.home &&
+            destinationId != R.id.favorites
         val searchWasVisible = binding.btnMainSearch.isVisible
         if (showSearch) {
             binding.btnMainSearch.visibility = View.VISIBLE
