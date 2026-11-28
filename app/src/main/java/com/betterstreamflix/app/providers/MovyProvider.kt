@@ -11,6 +11,9 @@ import com.betterstreamflix.app.models.TvShow
 import com.betterstreamflix.app.models.Video
 import com.betterstreamflix.app.utils.CloudflareDocumentFetch
 import com.betterstreamflix.app.utils.NetworkClient
+import com.betterstreamflix.app.utils.TMDb3
+import com.betterstreamflix.app.utils.TMDb3.original
+import com.betterstreamflix.app.utils.TMDb3.w500
 import com.betterstreamflix.app.utils.WebViewCookieJar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -35,8 +38,8 @@ object MovyProvider : Provider {
 
     override val name = "Movy"
     override val language = "en"
-    override val logo = "https://movy.sx/favicon.png"
-    override val baseUrl = "https://movy.sx"
+    override val logo = "https://www.google.com/s2/favicons?domain=movy.sx&sz=128"
+    override val baseUrl = "https://www.movy.sx"
 
     private const val STREAM_API = "https://api.wecollege.net"
     private const val SEED_TTL_MS = 25_000L
@@ -57,7 +60,7 @@ object MovyProvider : Provider {
     private val UA = CloudflareDocumentFetch.BROWSER_UA
 
     private val fetcher = CloudflareDocumentFetch(
-        host = "movy.sx",
+        host = "www.movy.sx",
         extraChallengeHosts = listOf("wecollege.net", "gnicirp.com"),
     )
 
@@ -133,9 +136,36 @@ object MovyProvider : Provider {
 
     override suspend fun search(query: String, page: Int): List<AppAdapter.Item> {
         if (query.isBlank()) return emptyList()
-        val url = "$baseUrl/search?q=${URLEncoder.encode(query, "UTF-8")}" +
-            if (page > 1) "&page=$page" else ""
-        return parseItems(doc(url))
+        // The site dropped its /search route; catalog ids are TMDb ids, so
+        // TMDb multi-search maps 1:1 onto movy detail URLs.
+        val result = runCatching {
+            TMDb3.Search.multi(query = query, language = "en", page = page)
+        }.getOrNull() ?: return emptyList()
+        return result.results.mapNotNull { item ->
+            when (item) {
+                is TMDb3.Movie -> Movie(
+                    id = "$baseUrl/movie/${item.id}",
+                    title = item.title.ifBlank { item.originalTitle },
+                    overview = item.overview,
+                    released = item.releaseDate,
+                    rating = item.voteAverage.toDouble(),
+                    poster = item.posterPath?.w500,
+                    banner = item.backdropPath?.original,
+                    tmdbId = item.id.toString(),
+                )
+                is TMDb3.Tv -> TvShow(
+                    id = "$baseUrl/tv/${item.id}",
+                    title = item.name.ifBlank { item.originalName },
+                    overview = item.overview,
+                    released = item.firstAirDate,
+                    rating = item.voteAverage.toDouble(),
+                    poster = item.posterPath?.w500,
+                    banner = item.backdropPath?.original,
+                    tmdbId = item.id.toString(),
+                )
+                else -> null
+            }
+        }
     }
 
     override suspend fun getMovies(page: Int): List<Movie> =

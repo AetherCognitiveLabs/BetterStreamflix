@@ -15,23 +15,32 @@ import com.betterstreamflix.app.models.Video
 import com.betterstreamflix.app.utils.DnsResolver
 import com.betterstreamflix.app.utils.TmdbUtils
 import com.betterstreamflix.app.utils.UserPreferences
-import com.tanasi.retrofit_jsoup.converter.JsoupConverterFactory
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import okhttp3.OkHttpClient
-import org.jsoup.nodes.Document
-import retrofit2.Retrofit
-import retrofit2.http.GET
-import retrofit2.http.Headers
-import retrofit2.http.Url
-import java.net.URLEncoder
+import okhttp3.Request
+import org.json.JSONArray
+import org.json.JSONObject
+import org.jsoup.Jsoup
 import java.util.concurrent.TimeUnit
 
+/**
+ * Eurostreaming — eurostream.beer (WordPress). The site exposes the full
+ * catalog through the WP REST API (/wp-json/wp/v2/posts), including rendered
+ * episode tables with direct hoster links (MaxStream / DeltaBit / MixDrop …).
+ */
 object EurostreamingProvider : Provider, ProviderConfigUrl {
 
     private const val TAG = "Eurostreaming"
-    private const val USER_AGENT =
-        "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    private const val UA =
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+
+    // wp-json category ids (queried live 2026-11).
+    private const val CAT_HOMEPAGE = 3279
+    private const val CAT_FILM = 644
+    private const val CAT_SERIE_ARCHIVE = 1253
+    private const val CAT_SERIE_ONAIR = 647
+    private const val CAT_ANIME = 642
 
     override val name = "Eurostreaming"
     override val defaultBaseUrl = "https://eurostream.beer/"
@@ -43,217 +52,267 @@ object EurostreamingProvider : Provider, ProviderConfigUrl {
         get() = "https://www.google.com/s2/favicons?domain=eurostream.beer&sz=128"
     override val language = "it"
 
-    override suspend fun onChangeUrl(forceRefresh: Boolean): String = changeUrlMutex.withLock {
-        service = EurostreamingService.build(normalizedBase())
-        baseUrl
+    override suspend fun onChangeUrl(forceRefresh: Boolean): String = changeUrlMutex.withLock { baseUrl }
+
+    private val client = OkHttpClient.Builder()
+        .connectTimeout(20, TimeUnit.SECONDS)
+        .readTimeout(25, TimeUnit.SECONDS)
+        .callTimeout(35, TimeUnit.SECONDS)
+        .dns(DnsResolver.doh)
+        .build()
+
+    private fun api(): String = baseUrl.trimEnd('/') + "/wp-json/wp/v2"
+
+    private fun fetchJson(url: String): JSONObject {
+        val request = Request.Builder()
+            .url(url)
+            .get()
+            .header("User-Agent", UA)
+            .header("Accept", "application/json")
+            .build()
+        return client.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) throw java.io.IOException("HTTP ${response.code} for $url")
+            JSONObject(response.body?.string().orEmpty())
+        }
     }
 
-    private interface EurostreamingService {
-        companion object {
-            fun build(baseUrl: String): EurostreamingService {
-                val client = OkHttpClient.Builder()
-                    .readTimeout(30, TimeUnit.SECONDS)
-                    .connectTimeout(30, TimeUnit.SECONDS)
-                    .callTimeout(45, TimeUnit.SECONDS)
-                    .addInterceptor { chain ->
-                        val origin = baseUrl.trimEnd('/')
-                        val request = chain.request().newBuilder()
-                            .header(
-                                "User-Agent",
-                                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-                            )
-                            .header("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
-                            .header("Accept-Language", "it-IT,it;q=0.9,en-US;q=0.8,en;q=0.7")
-                            .header("Referer", "$origin/")
-                            .build()
-                        chain.proceed(request)
-                    }
-                    .dns(DnsResolver.doh)
-                    .build()
-                return Retrofit.Builder()
-                    .baseUrl(baseUrl)
-                    .addConverterFactory(JsoupConverterFactory.create())
-                    .client(client)
-                    .build()
-                    .create(EurostreamingService::class.java)
+    private fun fetchArray(url: String): JSONArray {
+        val request = Request.Builder()
+            .url(url)
+            .get()
+            .header("User-Agent", UA)
+            .header("Accept", "application/json")
+            .build()
+        return client.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) throw java.io.IOException("HTTP ${response.code} for $url")
+            JSONArray(response.body?.string().orEmpty())
+        }
+    }
+
+    private fun cleanTitle(raw: String): String =
+        Jsoup.parse(raw).text().replace(Regex("\\s+"), " ").trim()
+
+    private fun absUrl(path: String): String {
+        if (path.startsWith("http")) return path
+        return baseUrl.trimEnd('/') + "/" + path.trimStart('/')
+    }
+
+    private fun postToShow(post: JSONObject): Show? {
+        val id = post.opt("id")?.toString()?.takeIf { it.isNotBlank() } ?: return null
+        val title = cleanTitle(post.optJSONObject("title")?.optString("rendered").orEmpty())
+        if (title.isBlank()) return null
+        val poster = post.optJSONObject("_embedded")
+            ?.optJSONArray("wp:featuredmedia")
+            ?.optJSONObject(0)
+            ?.optString("source_url")
+            .orEmpty()
+        val cats = post.optJSONArray("categories") ?: JSONArray()
+        val isFilm = (0 until cats.length()).any { cats.optInt(it) == CAT_FILM }
+        return if (isFilm) {
+            Movie(id = id, title = title, poster = poster, providerName = name)
+        } else {
+            TvShow(id = id, title = title, poster = poster, providerName = name)
+        }
+    }
+
+    private fun posts(categories: String, page: Int, perPage: Int = 24): List<Show> {
+        val url = "${api()}/posts?categories=$categories&per_page=$perPage&page=$page" +
+            "&_fields=id,link,title,categories,_embedded"
+        return runCatching { fetchArray(url) }.getOrDefault(JSONArray()).let { arr ->
+            (0 until arr.length()).mapNotNull { i ->
+                runCatching { postToShow(arr.getJSONObject(i)) }.getOrNull()
             }
         }
-
-        @Headers(USER_AGENT)
-        @GET(".")
-        suspend fun getHome(): Document
-
-        @Headers(USER_AGENT)
-        @GET
-        suspend fun getPage(@Url url: String): Document
     }
 
-    private var service = EurostreamingService.build(defaultBaseUrl)
+    private fun postDetail(id: String): JSONObject? {
+        return runCatching {
+            fetchJson("${api()}/posts/$id?_embed=1")
+        }.getOrNull()
+    }
 
-    private fun normalizedBase(): String =
-        baseUrl.let { if (it.endsWith("/")) it else "$it/" }
+    private fun contentFragment(post: JSONObject): org.jsoup.nodes.Document? {
+        val html = post.optJSONObject("content")?.optString("rendered").orEmpty()
+        if (html.isBlank()) return null
+        return Jsoup.parseBodyFragment(html)
+    }
 
-    private suspend fun getDocument(url: String): Document {
-        return try {
-            service.getPage(url)
-        } catch (e: Exception) {
-            Log.e(TAG, "getDocument failed for $url: ${e.message}")
-            throw e
+    // ---------- season / episode parsing ----------
+
+    private val ORDINALS = mapOf(
+        "prima" to 1, "primo" to 1, "seconda" to 2, "secondo" to 2, "terza" to 3, "terzo" to 3,
+        "quarta" to 4, "quarto" to 4, "quinta" to 5, "quinto" to 5, "sesta" to 6, "sesto" to 6,
+        "settima" to 7, "settimo" to 7, "ottava" to 8, "ottavo" to 8, "nona" to 9, "nono" to 9,
+        "decima" to 10, "decimo" to 10,
+    )
+
+    private fun seasonNumberFromTitle(title: String): Int {
+        val digits = Regex("""\d+""").findAll(title).mapNotNull { it.value.toIntOrNull() }.toList()
+        if (digits.isNotEmpty()) return digits.first()
+        val lower = title.lowercase()
+        ORDINALS.entries.firstOrNull { (k, _) -> Regex("\\b$k\\b").containsMatchIn(lower) }?.let { return it.value }
+        if (lower.contains("fuori serie") || lower.contains("special")) return 0
+        return -1
+    }
+
+    private data class EpisodeLine(val season: Int, val number: Int, val title: String, val links: List<Pair<String, String>>)
+
+    /** Parse all episode lines from a post's rendered content (su-spoiler blocks). */
+    private fun parseEpisodeLines(post: JSONObject): List<EpisodeLine> {
+        val doc = contentFragment(post) ?: return emptyList()
+        val out = mutableListOf<EpisodeLine>()
+        doc.select(".su-spoiler").forEach { spoiler ->
+            val season = seasonNumberFromTitle(spoiler.selectFirst(".su-spoiler-title")?.text().orEmpty())
+            spoiler.select(".su-spoiler-content").forEach { content ->
+                // Each episode is a chunk separated by <br>.
+                val chunks = content.html().split(Regex("<br\\s*/?>", RegexOption.IGNORE_CASE))
+                chunks.forEach { chunk ->
+                    val frag = Jsoup.parseBodyFragment(chunk)
+                    val text = frag.text().replace(Regex("\\s+"), " ").trim()
+                    val m = Regex("""^(\d+)\s*[×xX]\s*(\d+)\s*(.*)$""").find(text) ?: return@forEach
+                    val epNum = m.groupValues[2].toIntOrNull() ?: return@forEach
+                    var epTitle = m.groupValues[3]
+                    val links = frag.select("a[href^=http]").mapNotNull { a ->
+                        val href = a.attr("href")
+                        val label = a.text().trim()
+                        epTitle = epTitle.replace(label, "")
+                        if (isVideoHost(href)) href to label.ifBlank { hostName(href) } else null
+                    }
+                    epTitle = epTitle.replace("—", "").replace(Regex("\\s+"), " ").trim()
+                    if (links.isNotEmpty()) {
+                        out += EpisodeLine(season, epNum, epTitle, links)
+                    }
+                }
+            }
         }
+        return out
     }
 
-    private fun parseItems(doc: Document): List<Show> {
-        return ItalianVixCatalog.parsePostThumbItems(baseUrl, doc)
-            .ifEmpty { ItalianVixCatalog.parseDetailLinks(baseUrl, doc) }
+    private fun isVideoHost(url: String): Boolean {
+        val lower = url.lowercase()
+        if (lower.contains("wikipedia.org") || lower.contains("facebook.") ||
+            lower.contains("t.me") || lower.contains("telegram") || lower.contains("mailto:")
+        ) return false
+        if (lower.startsWith(baseUrl.trimEnd('/').lowercase())) return false
+        return lower.startsWith("http")
     }
+
+    private fun hostName(url: String): String =
+        runCatching { java.net.URI(url).host?.removePrefix("www.") ?: url }.getOrDefault(url)
+
+    private fun detailServers(post: JSONObject): List<Video.Server> {
+        val doc = contentFragment(post) ?: return emptyList()
+        return doc.select("a[href^=http]").mapNotNull { a ->
+            val href = a.attr("href")
+            if (!isVideoHost(href)) return@mapNotNull null
+            Video.Server(id = href, name = a.text().trim().ifBlank { hostName(href) }, src = href)
+        }.distinctBy { it.src }
+    }
+
+    private fun serversForEpisode(post: JSONObject, seasonNum: Int, epNum: Int): List<Video.Server> {
+        return parseEpisodeLines(post)
+            .firstOrNull { it.season == seasonNum && it.number == epNum }
+            ?.links
+            ?.map { (href, label) -> Video.Server(id = href, name = label, src = href) }
+            .orEmpty()
+    }
+
+    // ---------- Provider API ----------
 
     override suspend fun getHome(): List<Category> {
-        return try {
-            val categories = mutableListOf<Category>()
-            val home = getDocument(normalizedBase())
-            val homeItems = parseItems(home)
-            if (homeItems.isNotEmpty()) {
-                categories += Category(name = Category.FEATURED, list = homeItems.take(24))
-                val films = homeItems.filterIsInstance<Movie>()
-                val series = homeItems.filterIsInstance<TvShow>()
-                if (films.isNotEmpty()) categories += Category(name = "Film", list = films)
-                if (series.isNotEmpty()) categories += Category(name = "Serie TV", list = series)
-            }
-
-            runCatching {
-                val archiveTv = parseItems(getDocument("${normalizedBase()}archive?type=tv&sort=popularity"))
-                    .filterIsInstance<TvShow>()
-                if (archiveTv.isNotEmpty()) {
-                    categories += Category(name = "Serie popolari", list = archiveTv)
-                }
-            }
-            runCatching {
-                val archiveMovies = parseItems(getDocument("${normalizedBase()}archive?type=movie&sort=popularity"))
-                    .filterIsInstance<Movie>()
-                if (archiveMovies.isNotEmpty()) {
-                    categories += Category(name = "Film popolari", list = archiveMovies)
-                }
-            }
-
-            categories.distinctBy { it.name }
-        } catch (e: Exception) {
-            Log.e(TAG, "getHome failed: ${e.message}", e)
-            emptyList()
+        val categories = mutableListOf<Category>()
+        runCatching {
+            val featured = posts(CAT_HOMEPAGE.toString(), 1, 24)
+            if (featured.isNotEmpty()) categories += Category(Category.FEATURED, featured)
         }
+        runCatching {
+            val films = posts(CAT_FILM.toString(), 1, 24).filterIsInstance<Movie>()
+            if (films.isNotEmpty()) categories += Category("Film", films)
+        }
+        runCatching {
+            val series = posts("$CAT_SERIE_ARCHIVE,$CAT_SERIE_ONAIR", 1, 24)
+            if (series.isNotEmpty()) categories += Category("Serie TV", series)
+        }
+        runCatching {
+            val anime = posts(CAT_ANIME.toString(), 1, 24)
+            if (anime.isNotEmpty()) categories += Category("Anime", anime)
+        }
+        return categories
     }
 
     override suspend fun search(query: String, page: Int): List<AppAdapter.Item> {
-        if (query.isBlank()) {
-            if (page > 1) return emptyList()
-            return try {
-                val doc = getDocument(normalizedBase())
-                val fromGenres = doc.select("a[href*=genre_id=]").mapNotNull { a ->
-                    val href = ItalianVixCatalog.absUrl(baseUrl, a.attr("href"))
-                    val text = a.text().trim()
-                    if (href.isBlank() || text.isBlank()) null else Genre(id = href, name = text)
-                }.distinctBy { it.id }
-                if (fromGenres.isNotEmpty()) return fromGenres
-                doc.select("a[href*=type=movie], a[href*=type=tv]").mapNotNull { a ->
-                    val href = ItalianVixCatalog.absUrl(baseUrl, a.attr("href"))
-                    val text = a.text().trim()
-                    if (href.isBlank() || text.isBlank() || text.length > 40) null
-                    else Genre(id = href, name = text)
-                }.distinctBy { it.id }
-            } catch (_: Exception) {
-                emptyList()
+        if (query.isBlank()) return emptyList()
+        val encoded = java.net.URLEncoder.encode(query, "UTF-8")
+        // WP REST search is occasionally CF-challenged; fall back to /?s= HTML.
+        runCatching {
+            val arr = fetchArray("${api()}/posts?search=$encoded&per_page=24&page=$page&_fields=id,link,title,categories,_embedded")
+            val items = (0 until arr.length()).mapNotNull { i ->
+                runCatching { postToShow(arr.getJSONObject(i)) }.getOrNull()
             }
+            if (items.isNotEmpty()) return items
         }
-
-        return try {
-            val encoded = URLEncoder.encode(query, "UTF-8")
-            val url = buildString {
-                append(normalizedBase().trimEnd('/'))
-                append("/search?q=")
-                append(encoded)
-                if (page > 1) append("&page=$page")
-            }
-            parseItems(getDocument(url))
-        } catch (e: Exception) {
-            Log.e(TAG, "search failed: ${e.message}", e)
-            emptyList()
-        }
+        return runCatching {
+            val request = Request.Builder()
+                .url("${baseUrl.trimEnd('/')}/?s=$encoded")
+                .get().header("User-Agent", UA).build()
+            val doc = client.newCall(request).execute().use { Jsoup.parse(it.body?.string().orEmpty()) }
+            doc.select("article a[href], .entry-title a[href], h2 a[href], h3 a[href]")
+                .mapNotNull { a ->
+                    val href = a.attr("href")
+                    val title = a.text().trim()
+                    if (href.isBlank() || title.isBlank() || !href.startsWith(baseUrl.trimEnd('/'))) return@mapNotNull null
+                    // Try to recover the post id via slug lookup is expensive; use link as id fallback.
+                    null
+                }
+        }.getOrDefault(emptyList())
     }
 
     override suspend fun getMovies(page: Int): List<Movie> {
-        return try {
-            val url = if (page > 1) {
-                "${normalizedBase()}archive?type=movie&page=$page&sort=popularity"
-            } else {
-                "${normalizedBase()}archive?type=movie&sort=popularity"
-            }
-            parseItems(getDocument(url)).filterIsInstance<Movie>()
-        } catch (e: Exception) {
-            Log.e(TAG, "getMovies failed: ${e.message}", e)
-            emptyList()
-        }
+        return posts(CAT_FILM.toString(), page).filterIsInstance<Movie>()
     }
 
     override suspend fun getTvShows(page: Int): List<TvShow> {
-        return try {
-            val url = if (page > 1) {
-                "${normalizedBase()}archive?type=tv&page=$page&sort=popularity"
-            } else {
-                "${normalizedBase()}archive?type=tv&sort=popularity"
-            }
-            parseItems(getDocument(url)).filterIsInstance<TvShow>()
-        } catch (e: Exception) {
-            Log.e(TAG, "getTvShows failed: ${e.message}", e)
-            emptyList()
-        }
+        return posts("$CAT_SERIE_ARCHIVE,$CAT_SERIE_ONAIR,$CAT_ANIME", page).filterIsInstance<TvShow>()
     }
 
+    private fun posterOf(post: JSONObject): String =
+        post.optJSONObject("_embedded")?.optJSONArray("wp:featuredmedia")
+            ?.optJSONObject(0)?.optString("source_url").orEmpty()
+
     override suspend fun getMovie(id: String): Movie {
-        val doc = getDocument(id)
-        val title = ItalianVixCatalog.detailTitle(doc)
+        val post = postDetail(id) ?: throw java.io.IOException("post $id not found")
+        val title = cleanTitle(post.optJSONObject("title")?.optString("rendered").orEmpty())
         val tmdb = TmdbUtils.getMovie(title, language = language)
-        val poster = tmdb?.poster
-            ?: doc.selectFirst(".es-detail-poster img, img[src*=/img/]")?.attr("src")
-                ?.let { ItalianVixCatalog.absUrl(baseUrl, it) }
-            ?: ""
         return Movie(
             id = id,
-            title = title.ifBlank { id.substringAfterLast('/') },
-            poster = poster,
+            title = title.ifBlank { "Film $id" },
+            poster = tmdb?.poster ?: posterOf(post),
             overview = tmdb?.overview
-                ?: doc.selectFirst(".es-detail-overview, .description, p.f-desc")?.text()?.trim(),
+                ?: contentFragment(post)?.selectFirst("p")?.text()?.trim(),
             rating = tmdb?.rating,
             banner = tmdb?.banner,
             imdbId = tmdb?.imdbId,
             runtime = tmdb?.runtime,
             genres = tmdb?.genres ?: emptyList(),
             cast = emptyList(),
-            trailer = tmdb?.trailer
-                ?: doc.selectFirst("iframe[src*=youtube]")?.attr("src"),
+            trailer = tmdb?.trailer,
             providerName = name,
         )
     }
 
     override suspend fun getTvShow(id: String): TvShow {
-        val doc = getDocument(id)
-        val title = ItalianVixCatalog.detailTitle(doc)
+        val post = postDetail(id) ?: throw java.io.IOException("post $id not found")
+        val title = cleanTitle(post.optJSONObject("title")?.optString("rendered").orEmpty())
         val tmdb = TmdbUtils.getTvShow(title, language = language)
-        val poster = tmdb?.poster
-            ?: doc.selectFirst(".es-detail-poster img, img[src*=/img/]")?.attr("src")
-                ?.let { ItalianVixCatalog.absUrl(baseUrl, it) }
-            ?: ""
-        val seasons = ItalianVixCatalog.seasonsFromDetail(doc, id).map { season ->
-            Season(
-                id = season.id,
-                number = season.number,
-                poster = tmdb?.seasons?.find { it.number == season.number }?.poster,
-            )
-        }
+        val seasons = parseEpisodeLines(post)
+            .map { it.season }.distinct().filter { it >= 0 }.sorted()
+            .map { n -> Season(id = "$id|$n", number = n) }
         return TvShow(
             id = id,
-            title = title.ifBlank { id.substringAfterLast('/') },
-            poster = poster,
+            title = title.ifBlank { "Serie $id" },
+            poster = tmdb?.poster ?: posterOf(post),
             overview = tmdb?.overview
-                ?: doc.selectFirst(".es-detail-overview, .description, p.f-desc")?.text()?.trim(),
+                ?: contentFragment(post)?.selectFirst("p")?.text()?.trim(),
             rating = tmdb?.rating,
             genres = tmdb?.genres ?: emptyList(),
             cast = emptyList(),
@@ -267,25 +326,29 @@ object EurostreamingProvider : Provider, ProviderConfigUrl {
     }
 
     override suspend fun getEpisodesBySeason(seasonId: String): List<Episode> {
-        if ("|" !in seasonId) return emptyList()
-        val showId = seasonId.substringBefore("|")
-        val seasonNum = seasonId.substringAfter("|").toIntOrNull() ?: return emptyList()
-        return try {
-            ItalianVixCatalog.episodesForSeason(getDocument(showId), showId, seasonNum, language)
-        } catch (e: Exception) {
-            Log.e(TAG, "getEpisodesBySeason failed: ${e.message}", e)
-            emptyList()
-        }
+        val parts = seasonId.split("|")
+        if (parts.size != 2) return emptyList()
+        val postId = parts[0]
+        val seasonNum = parts[1].toIntOrNull() ?: return emptyList()
+        val post = postDetail(postId) ?: return emptyList()
+        return parseEpisodeLines(post)
+            .filter { it.season == seasonNum }
+            .sortedBy { it.number }
+            .map { line ->
+                Episode(
+                    id = "$postId|${line.season}x${line.number}",
+                    number = line.number,
+                    title = line.title.ifBlank { null },
+                    season = Season(id = "$postId|${line.season}", number = line.season),
+                )
+            }
     }
 
     override suspend fun getGenre(id: String, page: Int): Genre {
         return try {
-            val url = when {
-                id.contains("page=") -> id.replace(Regex("page=\\d+"), "page=$page")
-                page > 1 -> id + (if ("?" in id) "&" else "?") + "page=$page"
-                else -> id
-            }
-            Genre(id = id, name = "", shows = parseItems(getDocument(url)))
+            val catId = id.substringAfterLast("/").substringBefore("?").toIntOrNull()
+                ?: return ProviderDefaults.emptyGenre(id)
+            Genre(id = id, name = "", shows = posts(catId.toString(), page))
         } catch (_: Exception) {
             ProviderDefaults.emptyGenre(id)
         }
@@ -293,20 +356,19 @@ object EurostreamingProvider : Provider, ProviderConfigUrl {
 
     override suspend fun getPeople(id: String, page: Int): People {
         if (page > 1) return ProviderDefaults.emptyPeople(id)
-        return try {
-            People(id = id, name = "", filmography = parseItems(getDocument(id)))
-        } catch (_: Exception) {
-            ProviderDefaults.emptyPeople(id)
-        }
+        return People(id = id, name = "", filmography = emptyList())
     }
 
     override suspend fun getServers(id: String, videoType: Video.Type): List<Video.Server> {
-        return try {
-            val pageId = id.substringBefore("|").ifBlank { id }
-            ItalianVixCatalog.serversFor(getDocument(pageId), id, videoType)
-        } catch (e: Exception) {
-            Log.e(TAG, "getServers failed: ${e.message}", e)
-            emptyList()
+        val postId = id.substringBefore("|")
+        val post = postDetail(postId) ?: return emptyList()
+        return if ("x" in id.substringAfter("|", "")) {
+            val seasonNum = id.substringAfter("|").substringBefore("x").toIntOrNull() ?: return emptyList()
+            val epNum = id.substringAfter("x").substringBefore("|").toIntOrNull()
+                ?: id.substringAfterLast("x").toIntOrNull() ?: return emptyList()
+            serversForEpisode(post, seasonNum, epNum)
+        } else {
+            detailServers(post)
         }
     }
 

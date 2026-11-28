@@ -39,6 +39,16 @@ object ProviderHealth {
         // animeflv.vc returns 410 — the site was shut down (MPA/ACE action, mid-2026);
         // remaining "AnimeFLV" domains are unlicensed clones. JKAnime covers the niche.
         "AnimeFLV",
+        // flixium.top serves a 502 / nginx placeholder; no live mirror found (2026-11).
+        "Flixium",
+        // cinehax.com backend (custom WP REST + /watch/ pages) is gone; clones like
+        // cinehax.net are a different gnulahd SPA needing a full API rewrite.
+        "CineHax",
+        // otakufr.cc dead; otakufr.org is a JS SPA without the old server-rendered
+        // markup (article.card/en-cours) — needs an API rewrite.
+        "Otakufr",
+        // guarda-serie.ovh redirect-loops; no working mirror found (2026-11).
+        "GuardaSerie",
     )
 
     /**
