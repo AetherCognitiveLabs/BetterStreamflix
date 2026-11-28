@@ -18,6 +18,7 @@ import com.betterstreamflix.app.models.Season
 import com.betterstreamflix.app.models.TvShow
 import com.betterstreamflix.app.models.Video
 import com.betterstreamflix.app.utils.DnsResolver
+import com.betterstreamflix.app.utils.HttpCacheDirs
 import kotlinx.coroutines.coroutineScope
 import okhttp3.Cache
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -54,7 +55,7 @@ object LaCartoonsProvider : Provider, ProviderConfigUrl {
     private val service = retrofit.create(Service::class.java)
 
     private fun getOkHttpClient(): OkHttpClient {
-        val appCache = Cache(File(BetterStreamflixApp.instance.cacheDir, "okhttpcache"), 10 * 1024 * 1024)
+        val appCache = Cache(HttpCacheDirs.dir("okhttpcache"), 10 * 1024 * 1024)
         val builder = OkHttpClient.Builder()
             .cache(appCache)
             .readTimeout(20, TimeUnit.SECONDS)

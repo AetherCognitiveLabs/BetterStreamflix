@@ -16,6 +16,7 @@ import com.betterstreamflix.app.models.TvShow
 import com.betterstreamflix.app.models.Video
 import com.betterstreamflix.app.models.Video.Server
 import com.betterstreamflix.app.utils.DnsResolver
+import com.betterstreamflix.app.utils.HttpCacheDirs
 import okhttp3.Cache
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
@@ -409,7 +410,7 @@ object MStreamProvider : Provider {
     interface MStreamService {
         companion object {
             private fun getOkHttpClient(): OkHttpClient {
-                val appCache = Cache(File(BetterStreamflixApp.instance.cacheDir, "okhttpcache"), 10 * 1024 * 1024)
+                val appCache = Cache(HttpCacheDirs.dir("okhttpcache"), 10 * 1024 * 1024)
                 val clientBuilder = NetworkClient.default.newBuilder()
                     .cache(appCache)
                     .readTimeout(30, TimeUnit.SECONDS)

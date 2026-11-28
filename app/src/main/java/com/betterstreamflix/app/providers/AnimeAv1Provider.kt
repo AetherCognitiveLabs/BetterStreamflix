@@ -12,6 +12,7 @@ import com.betterstreamflix.app.adapters.AppAdapter
 import com.betterstreamflix.app.extractors.Extractor
 import com.betterstreamflix.app.models.*
 import com.betterstreamflix.app.utils.DnsResolver
+import com.betterstreamflix.app.utils.HttpCacheDirs
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import okhttp3.Cache
@@ -55,7 +56,7 @@ object AnimeAv1Provider : Provider, ProviderConfigUrl {
     private val service = retrofit.create(AnimeAv1Service::class.java)
 
     private fun getOkHttpClient(): OkHttpClient {
-        val appCache = Cache(File(BetterStreamflixApp.instance.cacheDir, "okhttpcache"), 10 * 1024 * 1024)
+        val appCache = Cache(HttpCacheDirs.dir("okhttpcache"), 10 * 1024 * 1024)
 
         val clientBuilder = OkHttpClient.Builder()
             .cache(appCache)

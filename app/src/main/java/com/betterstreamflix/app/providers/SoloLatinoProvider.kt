@@ -18,6 +18,7 @@ import com.betterstreamflix.app.models.sololatino.Item
 import com.betterstreamflix.app.utils.DnsResolver
 import com.betterstreamflix.app.utils.NetworkClient
 import com.betterstreamflix.app.utils.WebViewResolver
+import com.betterstreamflix.app.utils.HttpCacheDirs
 import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
@@ -91,7 +92,7 @@ object SoloLatinoProvider : Provider, ProviderConfigUrl {
     }
 
     private fun getOkHttpClient(): OkHttpClient {
-        val appCache = Cache(File(BetterStreamflixApp.instance.cacheDir, "okhttpcache"), 10 * 1024 * 1024)
+        val appCache = Cache(HttpCacheDirs.dir("okhttpcache"), 10 * 1024 * 1024)
 
         val clientBuilder = OkHttpClient.Builder()
             .addInterceptor { chain ->

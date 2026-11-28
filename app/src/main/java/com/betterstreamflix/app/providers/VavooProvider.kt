@@ -8,6 +8,7 @@ import com.betterstreamflix.app.utils.VavooTls
 import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 import java.util.UUID
@@ -362,17 +363,9 @@ class VavooProvider(override val language: String) : IptvProvider {
             if (cursor != null) put("cursor", cursor) else put("cursor", JSONObject.NULL)
         }.toString()
 
-        // Primary path: geil.to (no token). Filter its full catalog locally.
-        val geil = runCatching { fetchGeilCatalog() }.getOrDefault(emptyList())
-        if (geil.isNotEmpty()) {
-            val filtered = geil
-                .filter { geilGroupMatches(it) }
-                .filter { search.isBlank() || it.name.contains(search, ignoreCase = true) }
-            val start = cursor ?: 0
-            val page = filtered.drop(start).take(300)
-            val next = if (start + page.size < filtered.size) start + page.size else null
-            return Pair(page, next)
-        }
+        // Primary path: geil.to server-side filtered catalog (filter[group] +
+        // search + cursor are supported — no need to download all ~17k channels).
+        fetchGeilPage(group, search, cursor)?.let { return it }
 
         return try {
             val request = Request.Builder()
@@ -480,8 +473,61 @@ class VavooProvider(override val language: String) : IptvProvider {
         return url
     }
 
-    // Full geil.to catalog, loaded once and filtered per group/search locally
-    // (the server offers no group/search params).
+    /**
+     * One page of the geil.to live catalog, filtered server-side:
+     * GET /live/catalog/live/channels.json?filter[group]=G&cursor=N&search=S
+     * Returns null when every mirror failed (caller falls back to legacy API).
+     */
+    private fun fetchGeilPage(
+        group: String,
+        search: String,
+        cursor: Int?,
+    ): Pair<List<VavooChannel>, Int?>? {
+        for (site in GEIL_SITES) {
+            try {
+                var url = "${site.trimEnd('/')}$GEIL_LIVE_PATH/catalog/live/channels.json" +
+                    "?filter%5Bgroup%5D=" + java.net.URLEncoder.encode(group, "UTF-8")
+                if (cursor != null && cursor > 0) url += "&cursor=$cursor"
+                if (search.isNotBlank()) {
+                    url += "&search=" + java.net.URLEncoder.encode(search, "UTF-8")
+                }
+                val request = Request.Builder()
+                    .url(url)
+                    .get()
+                    .header("User-Agent", GEIL_UA)
+                    .header("Accept", "application/json")
+                    .build()
+                val data = client.newCall(request).execute().use { response ->
+                    if (!response.isSuccessful) throw java.io.IOException("HTTP ${response.code}")
+                    JSONObject(response.body?.string().orEmpty())
+                }
+                val items = data.optJSONArray("items") ?: JSONArray()
+                val channels = (0 until items.length()).mapNotNull { i ->
+                    val item = items.optJSONObject(i) ?: return@mapNotNull null
+                    val id = item.opt("id")?.toString()?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                    val streamUrl = item.optString("url").takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                    val tags = item.optJSONArray("tags")
+                    VavooChannel(
+                        id = id,
+                        name = fixGeilName(item.optString("name")),
+                        url = streamUrl,
+                        logo = fixLogoUrl(item.optJSONObject("images")?.optString("logo").orEmpty()),
+                        group = tags?.optString(0).orEmpty(),
+                    )
+                }
+                val nextCursor = data.optString("nextCursor")
+                    .takeIf { it.isNotBlank() && it != "null" }
+                    ?.toIntOrNull()
+                return Pair(channels, nextCursor)
+            } catch (e: Exception) {
+                Log.w(TAG, "[Geil] page via $site failed: ${e.message}")
+            }
+        }
+        return null
+    }
+
+    // Full catalog for the configured groups only, loaded once via server-side
+    // filter[group] pagination and filtered per search locally afterwards.
     @Volatile private var geilCatalog: List<VavooChannel>? = null
     @Volatile private var geilCatalogAt: Long = 0L
     private val geilCatalogLock = Any()
@@ -492,54 +538,27 @@ class VavooProvider(override val language: String) : IptvProvider {
                 if (System.currentTimeMillis() - geilCatalogAt < CACHE_DURATION) return cached
             }
         }
-        for (site in GEIL_SITES) {
-            val base = site.trimEnd('/')
-            val all = mutableListOf<VavooChannel>()
-            var cursor: String? = null
-            var page = 0
-            try {
-                while (page < 200) {
-                    page++
-                    var url = "$base$GEIL_LIVE_PATH/catalog/live/channels.json"
-                    if (!cursor.isNullOrBlank()) url += "?cursor=" + java.net.URLEncoder.encode(cursor, "UTF-8")
-                    val request = Request.Builder()
-                        .url(url)
-                        .get()
-                        .header("User-Agent", GEIL_UA)
-                        .header("Accept", "application/json")
-                        .build()
-                    val data = client.newCall(request).execute().use { response ->
-                        if (!response.isSuccessful) throw java.io.IOException("HTTP ${response.code}")
-                        JSONObject(response.body?.string().orEmpty())
-                    }
-                    val items = data.optJSONArray("items") ?: break
-                    if (items.length() == 0) break
-                    for (i in 0 until items.length()) {
-                        val item = items.optJSONObject(i) ?: continue
-                        val id = item.opt("id")?.toString()?.takeIf { it.isNotBlank() } ?: continue
-                        val url = item.optString("url").takeIf { it.isNotBlank() } ?: continue
-                        val name = fixGeilName(item.optString("name"))
-                        val tags = item.optJSONArray("tags")
-                        val group = tags?.optString(0).orEmpty()
-                        val logo = fixLogoUrl(item.optJSONObject("images")?.optString("logo").orEmpty())
-                        all.add(VavooChannel(id = id, name = name, url = url, logo = logo, group = group))
-                    }
-                    cursor = data.optString("nextCursor").takeIf { it.isNotBlank() && it != "null" } ?: break
-                }
-            } catch (e: Exception) {
-                Log.w(TAG, "[Geil] catalog via $base failed: ${e.message}")
-                continue
+        val all = LinkedHashMap<String, VavooChannel>()
+        for (group in primaryGroups) {
+            var cursor: Int? = null
+            var pages = 0
+            while (pages < 100) {
+                pages++
+                val (items, next) = fetchGeilPage(group, "", cursor) ?: break
+                items.forEach { all.putIfAbsent(it.id, it) }
+                cursor = next
+                if (cursor == null) break
             }
-            if (all.size >= 100) {
-                synchronized(geilCatalogLock) {
-                    geilCatalog = all
-                    geilCatalogAt = System.currentTimeMillis()
-                }
-                Log.d(TAG, "[Geil] catalog loaded from $base: ${all.size} channels")
-                return all
-            }
-            Log.w(TAG, "[Geil] only ${all.size} channels from $base, trying next mirror")
         }
+        if (all.size >= 50) {
+            synchronized(geilCatalogLock) {
+                geilCatalog = all.values.toList()
+                geilCatalogAt = System.currentTimeMillis()
+            }
+            Log.d(TAG, "[Geil] group catalog loaded: ${all.size} channels")
+            return all.values.toList()
+        }
+        Log.w(TAG, "[Geil] group catalog too small (${all.size}), keeping cache")
         return synchronized(geilCatalogLock) { geilCatalog }.orEmpty()
     }
 

@@ -12,6 +12,7 @@ import com.betterstreamflix.app.utils.TMDb3.original
 import com.betterstreamflix.app.utils.TMDb3.w500
 import com.betterstreamflix.app.utils.TmdbUtils
 import com.betterstreamflix.app.utils.UserPreferences
+import com.betterstreamflix.app.utils.HttpCacheDirs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -65,7 +66,7 @@ object CuevanaEuProvider : Provider {
     private val json = Json { ignoreUnknownKeys = true }
 
     private fun getOkHttpClient(): okhttp3.OkHttpClient {
-        val appCache = Cache(File(BetterStreamflixApp.instance.cacheDir, "okhttpcache"), 10 * 1024 * 1024)
+        val appCache = Cache(HttpCacheDirs.dir("okhttpcache"), 10 * 1024 * 1024)
         val clientBuilder = okhttp3.OkHttpClient.Builder()
             .cache(appCache)
             .readTimeout(30, TimeUnit.SECONDS)

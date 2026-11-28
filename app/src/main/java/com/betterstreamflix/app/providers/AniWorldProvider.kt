@@ -25,6 +25,7 @@ import com.betterstreamflix.app.utils.AniWorldUpdateTvShowWorker
 import com.betterstreamflix.app.utils.DnsResolver
 import com.betterstreamflix.app.utils.TmdbUtils
 import com.betterstreamflix.app.utils.UserPreferences
+import com.betterstreamflix.app.utils.HttpCacheDirs
 import com.tanasi.retrofit_jsoup.converter.JsoupConverterFactory
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -609,7 +610,7 @@ object AniWorldProvider : Provider, ProviderConfigUrl {
             }
 
             private fun getOkHttpClient(): OkHttpClient {
-                val appCache = Cache(File(BetterStreamflixApp.instance.cacheDir, "okhttpcache"), 10 * 1024 * 1024)
+                val appCache = Cache(HttpCacheDirs.dir("okhttpcache"), 10 * 1024 * 1024)
                 val clientBuilder = OkHttpClient.Builder()
                     .cache(appCache)
                     .readTimeout(30, TimeUnit.SECONDS)
@@ -634,7 +635,7 @@ object AniWorldProvider : Provider, ProviderConfigUrl {
                     sslContext.init(null, trustAllCerts, SecureRandom())
                     val sslSocketFactory = sslContext.socketFactory
 
-                    val appCache = Cache(File(BetterStreamflixApp.instance.cacheDir, "okhttpcache"), 10 * 1024 * 1024)
+                    val appCache = Cache(HttpCacheDirs.dir("okhttpcache"), 10 * 1024 * 1024)
                     val clientBuilder = OkHttpClient.Builder()
                         .cache(appCache)
                         .readTimeout(30, TimeUnit.SECONDS)

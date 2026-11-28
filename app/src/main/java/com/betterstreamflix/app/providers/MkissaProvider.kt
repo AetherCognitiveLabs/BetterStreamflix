@@ -17,6 +17,7 @@ import com.betterstreamflix.app.models.Video
 import com.betterstreamflix.app.utils.ArtworkRequestHeaders
 import com.betterstreamflix.app.utils.DnsResolver
 import com.betterstreamflix.app.utils.MkissaAaCrypto
+import com.betterstreamflix.app.utils.HttpCacheDirs
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
@@ -245,7 +246,7 @@ object MkissaProvider : Provider, ProviderConfigUrl {
         .addConverterFactory(ScalarsConverterFactory.create())
         .client(
             OkHttpClient.Builder()
-                .cache(Cache(File(BetterStreamflixApp.instance.cacheDir, "mkissa_okhttpcache"), 10 * 1024 * 1024))
+                .cache(Cache(HttpCacheDirs.dir("mkissa_okhttpcache"), 10 * 1024 * 1024))
                 .readTimeout(20, TimeUnit.SECONDS)
                 .connectTimeout(15, TimeUnit.SECONDS)
                 .callTimeout(35, TimeUnit.SECONDS)

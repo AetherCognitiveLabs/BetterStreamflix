@@ -20,6 +20,7 @@ import javax.crypto.spec.IvParameterSpec
 import javax.crypto.spec.SecretKeySpec
 import java.security.MessageDigest
 import com.betterstreamflix.app.utils.DnsResolver
+import com.betterstreamflix.app.utils.HttpCacheDirs
 import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.json.Json
 import okhttp3.*
@@ -478,7 +479,7 @@ object FlixLatamProvider : Provider, ProviderConfigUrl {
                             .build()
                         chain.proceed(request)
                     }
-                    .cache(Cache(File(BetterStreamflixApp.instance.cacheDir, "okhttpcache"), 10 * 1024 * 1024))
+                    .cache(Cache(HttpCacheDirs.dir("okhttpcache"), 10 * 1024 * 1024))
                     .readTimeout(30, TimeUnit.SECONDS)
                     .connectTimeout(20, TimeUnit.SECONDS)
                     .callTimeout(45, TimeUnit.SECONDS)

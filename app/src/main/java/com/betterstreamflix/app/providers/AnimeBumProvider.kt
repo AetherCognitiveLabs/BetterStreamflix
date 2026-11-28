@@ -11,6 +11,7 @@ import com.betterstreamflix.app.adapters.AppAdapter
 import com.betterstreamflix.app.extractors.Extractor
 import com.betterstreamflix.app.models.*
 import com.betterstreamflix.app.utils.DnsResolver
+import com.betterstreamflix.app.utils.HttpCacheDirs
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import okhttp3.Cache
@@ -50,7 +51,7 @@ object AnimeBumProvider : Provider, ProviderConfigUrl {
 
     private fun getOkHttpClient(): OkHttpClient {
         return OkHttpClient.Builder()
-            .cache(Cache(File(BetterStreamflixApp.instance.cacheDir, "okhttpcache"), 10 * 1024 * 1024))
+            .cache(Cache(HttpCacheDirs.dir("okhttpcache"), 10 * 1024 * 1024))
             .readTimeout(30, TimeUnit.SECONDS)
             .connectTimeout(30, TimeUnit.SECONDS)
             .dns(DnsResolver.doh)
