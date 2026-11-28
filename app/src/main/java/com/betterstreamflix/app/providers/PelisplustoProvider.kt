@@ -35,7 +35,10 @@ object PelisplustoProvider : Provider, ProviderConfigUrl {
     // pelisplus.to often fails DNS; pelisplushd.bz is the live Sept 2026 mirror.
     override val defaultBaseUrl = "https://pelisplushd.bz/"
     override val baseUrl: String
-        get() = UserPreferences.getProviderCache(this, UserPreferences.PROVIDER_URL).ifBlank { defaultBaseUrl }
+        // No trailing slash: the mirror 404s on doubled slashes (//peliculas).
+        get() = UserPreferences.getProviderCache(this, UserPreferences.PROVIDER_URL)
+            .ifBlank { defaultBaseUrl }
+            .trimEnd('/')
     override val changeUrlMutex = Mutex()
 
     override suspend fun onChangeUrl(forceRefresh: Boolean): String = changeUrlMutex.withLock {
@@ -279,7 +282,7 @@ object PelisplustoProvider : Provider, ProviderConfigUrl {
         return if (cleanUrl.startsWith("http")) {
             cleanUrl
         } else {
-            "$baseUrl${cleanUrl.trimStart('/')}"
+            "$baseUrl/${cleanUrl.trimStart('/')}"
         }
     }
 
