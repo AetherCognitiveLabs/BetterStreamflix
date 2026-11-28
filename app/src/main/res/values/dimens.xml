@@ -6,7 +6,7 @@
     <dimen name="detail_tv_item_spacing">80dp</dimen>
 
     <!-- Mobile detail hero — logo in the fade; primary body enters first viewport. -->
-    <dimen name="detail_hero_height">340dp</dimen>
+    <dimen name="detail_hero_height">380dp</dimen>
     <dimen name="detail_logo_slot_height">108dp</dimen>
     <dimen name="detail_watch_cta_height">48dp</dimen>
     <dimen name="detail_content_margin">20dp</dimen>

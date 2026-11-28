@@ -43,6 +43,7 @@ import com.betterstreamflix.app.utils.UserPreferences
 import com.betterstreamflix.app.utils.dp
 import com.betterstreamflix.app.utils.format
 import com.betterstreamflix.app.utils.getCurrentFragment
+import com.betterstreamflix.app.utils.loadTvShowPoster
 import com.betterstreamflix.app.utils.toActivity
 import com.betterstreamflix.app.spoilers.SpoilerShield
 import com.betterstreamflix.app.spoilers.SpoilerShieldUi
@@ -61,8 +62,12 @@ internal fun TvShowViewHolder.bindTvShowMobileDetail(binding: ContentTvShowMobil
         binding.btnTvShowWatchNow,
         binding.btnTvShowDownload,
     )
-    binding.ivTvShowPoster.visibility = View.GONE
-    Glide.with(binding.ivTvShowPoster).clear(binding.ivTvShowPoster)
+    // Detail Lab stage-row: real poster card overlapping the hero fade.
+    binding.ivTvShowPoster.visibility = View.VISIBLE
+    binding.ivTvShowPoster.loadTvShowPoster(tvShow) {
+        centerCrop()
+        .transition(DrawableTransitionOptions.withCrossFade(220))
+    }
 
     ExpMotion.enterScreen(binding.llTvShowInfoCard)
 

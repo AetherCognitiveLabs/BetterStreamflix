@@ -35,6 +35,7 @@ import com.betterstreamflix.app.utils.ExpPressEffects.applyExpPress
 import com.betterstreamflix.app.utils.TmdbUtils
 import com.betterstreamflix.app.utils.format
 import com.betterstreamflix.app.utils.getCurrentFragment
+import com.betterstreamflix.app.utils.loadMoviePoster
 import com.betterstreamflix.app.utils.toActivity
 import com.betterstreamflix.app.utils.UserPreferences
 import java.util.Locale
@@ -54,8 +55,12 @@ internal fun MovieViewHolder.bindMovieMobileDetail(binding: ContentMovieMobileBi
         binding.btnMovieWatchNow,
         binding.btnMovieDownload,
     )
-    binding.ivMoviePoster.visibility = View.GONE
-    Glide.with(binding.ivMoviePoster).clear(binding.ivMoviePoster)
+    // Detail Lab stage-row: real poster card overlapping the hero fade.
+    binding.ivMoviePoster.visibility = View.VISIBLE
+    binding.ivMoviePoster.loadMoviePoster(movie) {
+        centerCrop()
+        .transition(DrawableTransitionOptions.withCrossFade(220))
+    }
 
     ExpMotion.enterScreen(binding.llMovieInfoCard)
 
