@@ -34,13 +34,13 @@ object EurostreamingProvider : Provider, ProviderConfigUrl {
         "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
     override val name = "Eurostreaming"
-    override val defaultBaseUrl = "https://eurostreaming.design/"
+    override val defaultBaseUrl = "https://eurostream.beer/"
     override val baseUrl: String
         get() = UserPreferences.getProviderCache(this, UserPreferences.PROVIDER_URL)
             .ifBlank { defaultBaseUrl }
     override val changeUrlMutex = Mutex()
     override val logo: String
-        get() = "https://www.google.com/s2/favicons?domain=eurostreaming.design&sz=128"
+        get() = "https://www.google.com/s2/favicons?domain=eurostream.beer&sz=128"
     override val language = "it"
 
     override suspend fun onChangeUrl(forceRefresh: Boolean): String = changeUrlMutex.withLock {

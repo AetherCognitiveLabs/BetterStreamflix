@@ -33,13 +33,13 @@ import okhttp3.Request
 object DaddyLiveTvProvider : IptvProvider, ProviderConfigUrl {
 
     override val name = "DaddyLive TV"
-    override val defaultBaseUrl = "https://dlive.sx"
+    override val defaultBaseUrl = "https://thedaddy.li"
     override val baseUrl: String
         get() = UserPreferences.getProviderCache(this, UserPreferences.PROVIDER_URL)
             .ifBlank { defaultBaseUrl }
     override val changeUrlMutex = Mutex()
     override suspend fun onChangeUrl(forceRefresh: Boolean): String = changeUrlMutex.withLock { baseUrl }
-    override val logo = "https://dlive.sx/assets/logos/logo.png"
+    override val logo = "https://thedaddy.li/assets/logos/logo.png"
     override val language = "en"
 
     private const val TAG = "DaddyLiveTv"
@@ -100,8 +100,8 @@ object DaddyLiveTvProvider : IptvProvider, ProviderConfigUrl {
         val roots = linkedSetOf(
             baseUrl.trimEnd('/'),
             defaultBaseUrl.trimEnd('/'),
-            "https://dlive.sx",
-            "https://www.dlive.sx",
+            "https://thedaddy.li",
+            "https://www.thedaddy.li",
         )
         // Parallelize roots so slow DNS on one mirror does not serialize the whole scrape.
         val html = coroutineScope {

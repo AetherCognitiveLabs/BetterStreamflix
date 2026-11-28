@@ -19,6 +19,7 @@ object SerienStreamEndpoints {
         PROXY_HOST,
         "serienstream.to",
         "serienstream.cx",
+        "serienstream.sx",
     )
 
     fun normalizeHost(raw: String): String {

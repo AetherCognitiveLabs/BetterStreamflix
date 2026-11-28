@@ -36,6 +36,9 @@ object ProviderHealth {
         // librefutbol2.com / tvporinternet.org resolve to the same dead host (23.152.40.244).
         "Tv Libre Futbol",
         "TvPorInternet2",
+        // animeflv.vc returns 410 — the site was shut down (MPA/ACE action, mid-2026);
+        // remaining "AnimeFLV" domains are unlicensed clones. JKAnime covers the niche.
+        "AnimeFLV",
     )
 
     /**
