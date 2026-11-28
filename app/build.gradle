@@ -121,6 +121,11 @@ android {
 
     testOptions {
         unitTests.returnDefaultValues = true
+        unitTests.all {
+            // Optional provider subset: -PproviderSmokeFilter=vavoo
+            def f = project.findProperty('providerSmokeFilter')
+            if (f != null) systemProperty 'provider.smoke.filter', f.toString()
+        }
     }
 }
 

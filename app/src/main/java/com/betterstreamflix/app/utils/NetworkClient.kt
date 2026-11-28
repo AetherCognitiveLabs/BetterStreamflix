@@ -129,7 +129,10 @@ object NetworkClient {
 
     /** Builds an Accept-Language header from the in-app/system locale. */
     private fun acceptLanguage(): String {
-        val selected = AppLanguageManager.getSelectedLanguage(BetterStreamflixApp.instance)
+        // App context may be unavailable during early bootstrap / JVM unit tests.
+        val selected = runCatching {
+            AppLanguageManager.getSelectedLanguage(BetterStreamflixApp.instance)
+        }.getOrDefault(AppLanguageManager.SYSTEM_LANGUAGE)
         val locale = if (selected == AppLanguageManager.SYSTEM_LANGUAGE) {
             java.util.Locale.getDefault()
         } else {

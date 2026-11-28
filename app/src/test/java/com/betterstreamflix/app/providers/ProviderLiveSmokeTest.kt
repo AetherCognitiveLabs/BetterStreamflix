@@ -38,8 +38,13 @@ class ProviderLiveSmokeTest {
 
     @Test
     fun smokeAllProviders() = runBlocking {
-        val providers = Provider.providers.keys.toList()
-        println("ProviderLiveSmoke: probing ${providers.size} providers")
+        // Optional subset: -PproviderSmokeFilter=vavoo (or PROVIDER_SMOKE_FILTER env)
+        val filter = (System.getProperty("provider.smoke.filter") ?: System.getenv("PROVIDER_SMOKE_FILTER"))
+            ?.lowercase()?.takeIf { it.isNotBlank() }
+        val providers = Provider.providers.keys
+            .filter { filter == null || it.name.lowercase().contains(filter) }
+            .toList()
+        println("ProviderLiveSmoke: probing ${providers.size} providers (filter=${filter ?: "none"})")
 
         val results = java.util.concurrent.ConcurrentLinkedQueue<Probe>()
         val done = AtomicInteger(0)
