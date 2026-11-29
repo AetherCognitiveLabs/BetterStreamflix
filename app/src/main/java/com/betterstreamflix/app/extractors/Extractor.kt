@@ -128,7 +128,17 @@ abstract class Extractor {
             ZillaExtractor(),
             PDrainExtractor(),
             MaxstreamExtractor(),
-            VidxGoExtractor()
+            VidxGoExtractor(),
+            VidloveExtractor(),
+            VidemExtractor(),
+            HexloadExtractor(),
+            MovieMasterExtractor(),
+            DeltaBitExtractor(),
+            TurbovidExtractor(),
+            VideoappExtractor(),
+            TurbovioExtractor(),
+            AbyssExtractor(),
+            VidnestTmdbResolver()
         )
 
         suspend fun extract(

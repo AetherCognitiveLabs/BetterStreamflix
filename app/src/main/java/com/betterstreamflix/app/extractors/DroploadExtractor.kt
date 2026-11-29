@@ -69,7 +69,10 @@ class DroploadExtractor : Extractor() {
             source = streamUrl,
             subtitles = subtitles,
             headers = mapOf(
-                "Referer" to referer
+                "Referer" to referer,
+                "Accept" to "*/*",
+                "Accept-Language" to "",
+                "Sec-Fetch-Dest" to "empty"
             ),
             extraBuffering = true
         )

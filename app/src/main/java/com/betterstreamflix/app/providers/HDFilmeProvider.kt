@@ -35,24 +35,29 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import java.util.concurrent.TimeUnit
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
+import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Headers
+import retrofit2.http.POST
 import retrofit2.http.Url
 import retrofit2.http.Path
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 
 object HDFilmeProvider : Provider, ProviderConfigUrl {
 
     override val name: String = "HDFilme"
-    override val defaultBaseUrl = "https://hdfilme.ceo/"
+    override val defaultBaseUrl = "https://hd-filme.today/"
     override val baseUrl: String
         get() = migrateBaseUrl(
             UserPreferences.getProviderCache(this, UserPreferences.PROVIDER_URL).ifBlank { defaultBaseUrl },
         )
 
-    /** hdfilme.cafe permanently redirects to hdfilme.ceo. */
+    /** hdfilme.cafe / hdfilme.ceo permanently redirect to hd-filme.today. */
     private fun migrateBaseUrl(raw: String): String {
         val migrated = raw.trim()
-            .replace("hdfilme.cafe", "hdfilme.ceo")
+            .replace("hdfilme.cafe", "hd-filme.today")
+            .replace("hdfilme.ceo", "hd-filme.today")
             .ifBlank { defaultBaseUrl }
         return if (migrated.endsWith("/")) migrated else "$migrated/"
     }
@@ -65,7 +70,7 @@ object HDFilmeProvider : Provider, ProviderConfigUrl {
     override val logo: String
         get() {
             val root = baseUrl.let { if (it.endsWith("/")) it.dropLast(1) else it }
-            return "$root/templates/hdfilme/images/apple-touch-icon.png"
+            return "$root/brand/hdfilme/apple-touch.png"
         }
     override val language: String = "de"
 
@@ -197,6 +202,48 @@ object HDFilmeProvider : Provider, ProviderConfigUrl {
             @Path("page") page: Int
         ): Document
 
+        @Headers(USER_AGENT)
+        @POST
+        suspend fun postJson(@Url url: String, @Body body: okhttp3.RequestBody): ResponseBody
+
+    }
+
+    // HDFILME_TODAY_NEXT_V1: hd-filme.today is a Next.js app with different
+    // markup; detect it and delegate to HDFilmeTodayAdapter, keeping the legacy
+    // DLE parsing below as the alternative path.
+    private var modernCheckedBase: String? = null
+    private var modernCheckedAt = 0L
+    private var modernCached: HDFilmeTodayAdapter? = null
+    private val modernMutex = Mutex()
+
+    private suspend fun modernAdapter(): HDFilmeTodayAdapter? {
+        modernMutex.lock()
+        try {
+            val selected = baseUrl.trimEnd('/') + "/"
+            if (modernCheckedBase == selected && System.currentTimeMillis() - modernCheckedAt < 120000L) {
+                return modernCached
+            }
+            val doc = service.getHome()
+            val adapter = if (doc.select("script[src*='/_next/static/']").isNotEmpty()) {
+                val canonical = doc.selectFirst("link[rel=canonical]")?.attr("href")
+                    ?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
+                    ?: doc.baseUri().takeIf { it.startsWith("http") } ?: selected
+                val root = canonical.toHttpUrl().resolve("/")!!.toString()
+                HDFilmeTodayAdapter(root,
+                    page = { url -> service.getPage(url) },
+                    raw = { url -> service.getRawPage(url).use { it.string() } },
+                    post = { url, body -> service.postJson(url,
+                        body.toString().toRequestBody("application/json; charset=utf-8".toMediaType())
+                    ).use { it.string() } },
+                )
+            } else null
+            modernCheckedBase = selected
+            modernCheckedAt = System.currentTimeMillis()
+            modernCached = adapter
+            return adapter
+        } finally {
+            modernMutex.unlock()
+        }
     }
 
     private var service = HDFilmeService.build(defaultBaseUrl)
@@ -206,6 +253,7 @@ object HDFilmeProvider : Provider, ProviderConfigUrl {
     private val sitemapMutex = Mutex()
 
     override suspend fun getHome(): List<Category> {
+        modernAdapter()?.let { return it.home(service.getHome()) }
         val doc = service.getHome()
         val modern = parseModernHome(doc)
         if (modern.isNotEmpty()) return modern
@@ -459,6 +507,7 @@ object HDFilmeProvider : Provider, ProviderConfigUrl {
     }
 
     override suspend fun search(query: String, page: Int): List<AppAdapter.Item> {
+        modernAdapter()?.let { return it.search(query, page) }
         return try {
             if (query.isBlank()) {
                 if (page > 1) return emptyList()
@@ -638,6 +687,7 @@ object HDFilmeProvider : Provider, ProviderConfigUrl {
         }
 
     override suspend fun getMovies(page: Int): List<Movie> {
+        modernAdapter()?.let { return it.movies(page) }
         return try {
             val doc = if (page > 1) service.getMovies(page) else service.getMovies()
 
@@ -661,6 +711,7 @@ object HDFilmeProvider : Provider, ProviderConfigUrl {
     }
 
     override suspend fun getTvShows(page: Int): List<TvShow> {
+        modernAdapter()?.let { return it.shows(page) }
         return try {
             val doc = if (page > 1) service.getTvShows(page) else service.getTvShows()
 
@@ -684,6 +735,7 @@ object HDFilmeProvider : Provider, ProviderConfigUrl {
     }
 
     override suspend fun getMovie(id: String): Movie {
+        modernAdapter()?.let { return it.movie(id) }
         val doc = service.getPage(id)
 
         val titleRaw = doc.selectFirst("h1.font-bold")?.text()?.trim() ?: ""
@@ -764,6 +816,7 @@ object HDFilmeProvider : Provider, ProviderConfigUrl {
     }
 
     override suspend fun getTvShow(id: String): TvShow {
+        modernAdapter()?.let { return it.show(id) }
         val doc = service.getPage(id)
 
         val titleRaw = doc.selectFirst("h1.font-bold")?.text()?.trim() ?: ""
@@ -904,6 +957,7 @@ object HDFilmeProvider : Provider, ProviderConfigUrl {
     }
 
     override suspend fun getEpisodesBySeason(seasonId: String): List<Episode> {
+        modernAdapter()?.let { return it.episodes(seasonId) }
         val showUrl = seasonId.substringBefore("#")
         val seasonNumber = seasonId.substringAfter("#season-").toIntOrNull() ?: return emptyValue()
 
@@ -958,6 +1012,7 @@ object HDFilmeProvider : Provider, ProviderConfigUrl {
     private fun <T> emptyValue(): List<T> = emptyList()
 
     override suspend fun getGenre(id: String, page: Int): Genre {
+        modernAdapter()?.let { return it.genre(id, page) }
         return try {
             val doc = if (page <= 1) {
                 service.getPage(id)
@@ -1053,6 +1108,7 @@ object HDFilmeProvider : Provider, ProviderConfigUrl {
     }
 
     override suspend fun getServers(id: String, videoType: Video.Type): List<Video.Server> {
+        modernAdapter()?.let { return it.servers(id, videoType is Video.Type.Episode) }
         val doc = service.getPage(id)
 
         if (videoType is Video.Type.Episode) {

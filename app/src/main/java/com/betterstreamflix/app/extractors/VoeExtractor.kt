@@ -42,6 +42,7 @@ class VoeExtractor : Extractor() {
         "https://unblockvoe.net",
         "https://voe.bar",
         "https://voe.li",
+        "https://goofy-banana.com",
     )
     // VOE rotates random English domains; catch canonical + unblock mirrors by host stem.
     override val rotatingDomain = listOf(
