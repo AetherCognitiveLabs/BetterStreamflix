@@ -231,6 +231,18 @@ object UserPreferences {
         get() = Key.MAXSTREAM_EMBED_BASE.getString()
         set(value) = Key.MAXSTREAM_EMBED_BASE.setString(value)
 
+    var forcedSubtitlesEnabled: Boolean
+        get() = Key.FORCED_SUBTITLES_ENABLED.getBoolean() ?: true
+        set(value) = Key.FORCED_SUBTITLES_ENABLED.setBoolean(value)
+
+    var rememberForcedOffTvShow: Boolean
+        get() = Key.REMEMBER_FORCED_OFF_TV_SHOW.getBoolean() ?: false
+        set(value) = Key.REMEMBER_FORCED_OFF_TV_SHOW.setBoolean(value)
+
+    var forcedDisabledTvShowId: String?
+        get() = Key.FORCED_DISABLED_TV_SHOW_ID.getString()
+        set(value) = Key.FORCED_DISABLED_TV_SHOW_ID.setString(value)
+
     /**
      * Caption text-size multiplier for the active profile (Subtitle Studio light).
      * Falls back to the legacy device-wide value so existing installs keep their size.
@@ -2452,7 +2464,10 @@ object UserPreferences {
         SELF_HOST_PROGRESS_INTERVAL_MS,
         UPROT_CONFIG_JSON,
         UPROT_CONFIG_LAST_FETCHED_AT,
-        MAXSTREAM_EMBED_BASE;
+        MAXSTREAM_EMBED_BASE,
+        FORCED_SUBTITLES_ENABLED,
+        REMEMBER_FORCED_OFF_TV_SHOW,
+        FORCED_DISABLED_TV_SHOW_ID;
 
         fun getStringSet(): Set<String>? {
             if (!::prefs.isInitialized) return null

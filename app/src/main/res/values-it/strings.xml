@@ -2838,4 +2838,8 @@
 <string name="uprot_dialog_error_link_not_found">Link non trovato. Prova un altro server se disponibile.</string>
 <string name="uprot_btn_verify">Verifica</string>
 <string name="uprot_btn_cancel">Annulla</string>
+<string name="settings_forced_subtitles_title">Sottotitoli forzati automatici</string>
+<string name="settings_forced_subtitles_summary">Mostra automaticamente i sottotitoli per le scene in lingua straniera anche quando i sottotitoli completi sono disattivati</string>
+<string name="settings_remember_forced_subtitles_off_tvshow_title">Ricorda disattivazione forzati per serie TV</string>
+<string name="settings_remember_forced_subtitles_off_tvshow_summary">Mantiene disattivati i sottotitoli forzati per i successivi episodi della stessa serie TV</string>
 </resources>

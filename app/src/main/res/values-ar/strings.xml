@@ -2851,4 +2851,8 @@
 <string name="uprot_dialog_error_link_not_found">لم يتم العثور على الرابط. يرجى تجربة خادم آخر إن وجد.</string>
 <string name="uprot_btn_verify">تحقق</string>
 <string name="uprot_btn_cancel">إلغاء</string>
+<string name="settings_forced_subtitles_title">الترجمة الإجبارية التلقائية</string>
+<string name="settings_forced_subtitles_summary">إظهار الترجمة تلقائيًا للمشاهد بلغة أجنبية حتى عند إيقاف تشغيل الترجمة الكاملة</string>
+<string name="settings_remember_forced_subtitles_off_tvshow_title">تذكر إيقاف الترجمة الإجبارية للمسلسلات</string>
+<string name="settings_remember_forced_subtitles_off_tvshow_summary">إبقاء الترجمة الإجبارية معطلة للحلقات التالية من نفس المسلسل</string>
 </resources>

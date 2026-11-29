@@ -1299,6 +1299,22 @@ class SettingsTvSectionFragment : LeanbackPreferenceFragmentCompat() {
             }
         }
 
+        findPreference<SwitchPreference>("FORCED_SUBTITLES_ENABLED")?.apply {
+            isChecked = UserPreferences.forcedSubtitlesEnabled
+            setOnPreferenceChangeListener { _, newValue ->
+                UserPreferences.forcedSubtitlesEnabled = newValue as Boolean
+                true
+            }
+        }
+
+        findPreference<SwitchPreference>("REMEMBER_FORCED_OFF_TV_SHOW")?.apply {
+            isChecked = UserPreferences.rememberForcedOffTvShow
+            setOnPreferenceChangeListener { _, newValue ->
+                UserPreferences.rememberForcedOffTvShow = newValue as Boolean
+                true
+            }
+        }
+
         findPreference<SwitchPreference>("UPDATE_CHECK_ENABLED")?.apply {
             isChecked = UserPreferences.updateCheckEnabled
             setOnPreferenceChangeListener { _, newValue ->
@@ -2902,6 +2918,8 @@ class SettingsTvSectionFragment : LeanbackPreferenceFragmentCompat() {
         findPreference<ListPreference>("PLAYBACK_VIDEO_QUALITY")?.value =
             UserPreferences.playbackVideoQuality.name
         findPreference<SwitchPreference>("SERVER_AUTO_SUBTITLES_DISABLED")?.isChecked = UserPreferences.serverAutoSubtitlesDisabled
+        findPreference<SwitchPreference>("FORCED_SUBTITLES_ENABLED")?.isChecked = UserPreferences.forcedSubtitlesEnabled
+        findPreference<SwitchPreference>("REMEMBER_FORCED_OFF_TV_SHOW")?.isChecked = UserPreferences.rememberForcedOffTvShow
         DownloadsSettingsController.refresh(
             findPreference = { key -> findPreference(key) },
             context = requireContext(),

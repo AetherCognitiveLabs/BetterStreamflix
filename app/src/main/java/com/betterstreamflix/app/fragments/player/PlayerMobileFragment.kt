@@ -2244,6 +2244,21 @@ class PlayerMobileFragment : Fragment(),
         player.setMediaItem(localMediaItem)
         smartMuteAdsWatchdog.reset()
 
+        val currentTvShowId = (args.videoType as? Video.Type.Episode)?.tvShow?.id
+        val isForcedDisabledForThisShow = UserPreferences.rememberForcedOffTvShow &&
+            currentTvShowId != null &&
+            UserPreferences.forcedDisabledTvShowId == currentTvShowId
+
+        player.trackSelectionParameters = player.trackSelectionParameters
+            .buildUpon()
+            .clearOverridesOfType(C.TRACK_TYPE_TEXT)
+            .setTrackTypeDisabled(
+                C.TRACK_TYPE_TEXT,
+                UserPreferences.subtitleName == null &&
+                    (!UserPreferences.forcedSubtitlesEnabled || isForcedDisabledForThisShow)
+            )
+            .build()
+
         if ((isCasting || CastPlaybackHub.isCasting) && !isOfflinePlayback()) {
             pushMediaToCast(video, server, mediaMetadata, startPosition = currentPosition)
         }
@@ -4719,6 +4734,7 @@ class PlayerMobileFragment : Fragment(),
         )
 
         binding.settings.seriesId = seriesIdForAudioPref()
+        binding.settings.videoType = args.videoType
         if (isCasting) {
             binding.pvPlayer.player = castPlayer
             // Settings stay bound to the local ExoPlayer (track selection APIs).
@@ -5062,6 +5078,7 @@ class PlayerMobileFragment : Fragment(),
         runCatching {
             b.pvPlayer.player = null
             b.settings.player = null
+            b.settings.videoType = null
             b.settings.subtitleView = null
             b.settings.subtitleStudioPreview = null
         }

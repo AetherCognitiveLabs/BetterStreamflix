@@ -183,6 +183,7 @@ class WebViewResolver(context: Context) {
         pageReadyScriptProvider: ((currentUrl: String, html: String, cookies: String) -> String?)? = null,
         showImmediately: Boolean = false,
         timeoutMs: Long = 120_000L,
+        shouldAllowResource: ((url: String) -> Boolean)? = null,
     ): Result = mutex.withLock {
         Log.d(TAG, "[WebView] Fetching: $url (IsTV: $isTv)")
         pollingCount = 0
@@ -198,6 +199,7 @@ class WebViewResolver(context: Context) {
                         valueScript,
                         pageReadyScriptProvider,
                         showImmediately,
+                        shouldAllowResource,
                         continuation
                     )
                 }
@@ -220,6 +222,7 @@ class WebViewResolver(context: Context) {
         valueScript: String?,
         pageReadyScriptProvider: ((currentUrl: String, html: String, cookies: String) -> String?)?,
         showImmediately: Boolean,
+        shouldAllowResource: ((url: String) -> Boolean)?,
         continuation: kotlinx.coroutines.CancellableContinuation<Result>
     ) {
         webView = WebView(context).apply {
@@ -307,6 +310,10 @@ class WebViewResolver(context: Context) {
                     }
                     if (isPopupRequest(requestUrl)) {
                         Log.d(TAG, "[WebView] Blocked popup resource: $requestUrl")
+                        return emptyBlockedResponse()
+                    }
+                    if (shouldAllowResource != null && !shouldAllowResource.invoke(requestUrl)) {
+                        Log.d(TAG, "[WebView] Blocked non-whitelisted resource: $requestUrl")
                         return emptyBlockedResponse()
                     }
                     return null

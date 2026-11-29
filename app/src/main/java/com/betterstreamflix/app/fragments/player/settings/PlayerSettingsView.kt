@@ -15,6 +15,7 @@ import androidx.media3.ui.CaptionStyleCompat
 import androidx.media3.ui.DefaultTrackNameProvider
 import androidx.media3.ui.SubtitleView
 import com.betterstreamflix.app.R
+import com.betterstreamflix.app.models.Video
 import com.betterstreamflix.app.player.SeriesAudioPreference
 import com.betterstreamflix.app.player.SubtitleStudio
 import com.betterstreamflix.app.utils.OpenSubtitles
@@ -37,6 +38,8 @@ abstract class PlayerSettingsView @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
 ) : ConstraintLayout(context, attrs, defStyleAttr) {
+
+    var videoType: Video.Type? = null
 
     private var playerEventsListener: Player.Listener? = null
     private var applyingSeriesAudio = false
@@ -359,6 +362,12 @@ abstract class PlayerSettingsView @JvmOverloads constructor(
 
             when (subtitle) {
                 is Settings.Subtitle.None -> {
+                    UserPreferences.subtitleName = null
+
+                    if (UserPreferences.rememberForcedOffTvShow) {
+                        UserPreferences.forcedDisabledTvShowId = (videoType as? Video.Type.Episode)?.tvShow?.id
+                    }
+
                     // Clearing overrides alone is not enough — ExoPlayer can still
                     // auto-select an embedded TEXT track (TMDb EN). Disable TEXT.
                     player.trackSelectionParameters = player.trackSelectionParameters
@@ -367,10 +376,13 @@ abstract class PlayerSettingsView @JvmOverloads constructor(
                         .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
                         .setIgnoredTextSelectionFlags(C.SELECTION_FLAG_FORCED.inv())
                         .build()
-                    UserPreferences.subtitleName = null
                 }
 
                 is Settings.Subtitle.TextTrackInformation -> {
+                    UserPreferences.subtitleName =
+                        subtitle.language?.takeIf { it.isNotBlank() } ?: subtitle.label
+                    UserPreferences.forcedDisabledTvShowId = null
+
                     player.trackSelectionParameters = player.trackSelectionParameters
                         .buildUpon()
                         .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
@@ -382,9 +394,6 @@ abstract class PlayerSettingsView @JvmOverloads constructor(
                         )
                         .setTrackTypeDisabled(subtitle.trackGroup.type, false)
                         .build()
-                    // Persist full language/label (not first token) so multi-word names restore.
-                    UserPreferences.subtitleName =
-                        subtitle.language?.takeIf { it.isNotBlank() } ?: subtitle.label
                 }
 
                 else -> {}

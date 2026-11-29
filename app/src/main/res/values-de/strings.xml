@@ -2859,4 +2859,8 @@
 <string name="uprot_dialog_error_link_not_found">Link nicht gefunden. Bitte versuchen Sie einen anderen Server, falls verfügbar.</string>
 <string name="uprot_btn_verify">Bestätigen</string>
 <string name="uprot_btn_cancel">Abbrechen</string>
+<string name="settings_forced_subtitles_title">Automatische erzwungene Untertitel</string>
+<string name="settings_forced_subtitles_summary">Untertitel für fremdsprachige Szenen automatisch anzeigen, auch wenn vollständige Untertitel deaktiviert sind</string>
+<string name="settings_remember_forced_subtitles_off_tvshow_title">Erzwungene Untertitel für Serie deaktiviert lassen</string>
+<string name="settings_remember_forced_subtitles_off_tvshow_summary">Erzwungene Untertitel für nachfolgende Episoden derselben Serie deaktiviert lassen</string>
 </resources>

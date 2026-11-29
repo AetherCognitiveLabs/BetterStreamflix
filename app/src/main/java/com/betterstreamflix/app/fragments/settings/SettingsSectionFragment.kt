@@ -1226,6 +1226,22 @@ class SettingsSectionFragment : PreferenceFragmentCompat() {
             }
         }
 
+        findPreference<SwitchPreference>("FORCED_SUBTITLES_ENABLED")?.apply {
+            isChecked = UserPreferences.forcedSubtitlesEnabled
+            setOnPreferenceChangeListener { _, newValue ->
+                UserPreferences.forcedSubtitlesEnabled = newValue as Boolean
+                true
+            }
+        }
+
+        findPreference<SwitchPreference>("REMEMBER_FORCED_OFF_TV_SHOW")?.apply {
+            isChecked = UserPreferences.rememberForcedOffTvShow
+            setOnPreferenceChangeListener { _, newValue ->
+                UserPreferences.rememberForcedOffTvShow = newValue as Boolean
+                true
+            }
+        }
+
         val HasConfigProvider = UserPreferences.currentProvider is ProviderConfigUrl
         findPreference<PreferenceCategory>("pc_provider_settings")?.apply {
             isVisible = HasConfigProvider

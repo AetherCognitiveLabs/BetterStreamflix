@@ -2878,4 +2878,8 @@
 <string name="uprot_dialog_error_link_not_found">Link not found. Please try another server if available.</string>
 <string name="uprot_btn_verify">Verify</string>
 <string name="uprot_btn_cancel">Cancel</string>
+<string name="settings_forced_subtitles_title">Automatic forced subtitles</string>
+<string name="settings_forced_subtitles_summary">Automatically show subtitles for foreign dialogue scenes even when full subtitles are turned off</string>
+<string name="settings_remember_forced_subtitles_off_tvshow_title">Remember forced subtitles off for TV series</string>
+<string name="settings_remember_forced_subtitles_off_tvshow_summary">Keep forced subtitles turned off for subsequent episodes of the same TV show</string>
 </resources>

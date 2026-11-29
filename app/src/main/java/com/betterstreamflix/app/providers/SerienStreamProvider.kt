@@ -30,21 +30,28 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.ResponseBody
+import org.json.JSONObject
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.Field
+import retrofit2.http.FieldMap
 import retrofit2.http.FormUrlEncoded
 import retrofit2.http.GET
+import retrofit2.http.Header
 import retrofit2.http.Headers
 import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
 import retrofit2.http.Url
+import java.security.MessageDigest
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
@@ -823,11 +830,173 @@ object SerienStreamProvider : Provider {
                         !candidate.contains("cloudflare", ignoreCase = true) &&
                         !candidate.contains("youtube", ignoreCase = true)
                 }
-            fromIframe ?: finalUrl
+            val candidate = fromIframe ?: finalUrl
+            if (!isSerienStreamHost(candidate) && !candidate.contains("/r?", ignoreCase = true)) {
+                return candidate
+            }
+            // ALTCHA proof-of-work bypass — solves the gate without a WebView.
+            val altchaUrl = runCatching {
+                resolveAltchaInBackground(playUrl)
+            }.onFailure {
+                Log.e("SerienStreamProvider", "Altcha background bypass failed", it)
+            }.getOrNull()
+            if (!altchaUrl.isNullOrBlank() && !isSerienStreamHost(altchaUrl)) {
+                Log.d("SerienStreamProvider", "Resolved gate via Altcha PoW: $altchaUrl")
+                return altchaUrl
+            }
+            candidate
         } catch (e: Exception) {
             Log.w("SerienStreamProvider", "resolvePlayUrl failed for $playUrl: ${e.message}")
             playUrl
         }
+    }
+
+    private val altchaMutex = Mutex()
+
+    /**
+     * Ported from upstream streamflix: solves the SerienStream ALTCHA gate by
+     * fetching the challenge from api/inline/verify-init, brute-forcing the
+     * SHA-256 proof-of-work and POSTing the gate form — no WebView needed.
+     */
+    private suspend fun resolveAltchaInBackground(redirectUrl: String): String? =
+        altchaMutex.withLock {
+            withContext(Dispatchers.Default) {
+                val fullUrl = if (redirectUrl.startsWith("http://") || redirectUrl.startsWith("https://")) {
+                    redirectUrl
+                } else {
+                    currentBaseUrl() + redirectUrl.removePrefix("/")
+                }
+
+                val uri = runCatching { Uri.parse(fullUrl) }.getOrNull()
+                val tToken = uri?.getQueryParameter("t")
+                    ?: runCatching { Uri.decode(fullUrl.substringAfter("t=", "").substringBefore("&")) }.getOrNull()
+
+                if (tToken.isNullOrBlank()) {
+                    Log.d("SerienStreamProvider", "Altcha: No 't' token found in URL: $redirectUrl")
+                    return@withContext null
+                }
+
+                var token = ""
+                token = runCatching {
+                    val doc = withDomainAndSslFallback { it.getCustomUrl(currentBaseUrl()) }
+                    doc.selectFirst("meta[name=csrf-token]")?.attr("content").orEmpty()
+                }.getOrDefault("")
+                if (token.isBlank()) {
+                    Log.d("SerienStreamProvider", "Altcha: CSRF token not found")
+                    return@withContext null
+                }
+
+                val initResponse = runCatching {
+                    withDomainAndSslFallback { it.getAltchaChallenge(referer = fullUrl) }
+                }.getOrElse {
+                    SerienStreamService.buildUnsafe(currentBaseUrl()).getAltchaChallenge(referer = fullUrl)
+                }
+
+                if (!initResponse.isSuccessful) {
+                    Log.w("SerienStreamProvider", "Altcha init request failed: ${initResponse.code()}")
+                    return@withContext null
+                }
+
+                val bodyString = initResponse.body()?.string().orEmpty()
+                if (bodyString.isBlank()) return@withContext null
+
+                val jsonObj = runCatching { JSONObject(bodyString) }.getOrNull() ?: return@withContext null
+                val algorithm = jsonObj.optString("algorithm", "SHA-256")
+                val challenge = jsonObj.optString("challenge")
+                val salt = jsonObj.optString("salt")
+                val signature = jsonObj.optString("signature")
+                val maxNumber = jsonObj.optLong("maxnumber", 100_000L)
+
+                if (challenge.isBlank() || salt.isBlank()) {
+                    Log.w("SerienStreamProvider", "Altcha init response missing challenge/salt: $bodyString")
+                    return@withContext null
+                }
+
+                val startTime = System.currentTimeMillis()
+                val solution = solveAltcha(salt, challenge, maxNumber)
+                val duration = System.currentTimeMillis() - startTime
+
+                if (solution == null) {
+                    Log.w("SerienStreamProvider", "Altcha PoW failed to find solution in ${duration}ms")
+                    return@withContext null
+                }
+
+                Log.d("SerienStreamProvider", "Altcha PoW solved: n=$solution in ${duration}ms")
+
+                val payload = JSONObject().apply {
+                    put("algorithm", algorithm)
+                    put("challenge", challenge)
+                    put("number", solution)
+                    put("salt", salt)
+                    put("signature", signature)
+                }.toString()
+
+                val altchaBase64 = Base64.encodeToString(payload.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
+
+                val postFields = mapOf(
+                    "_token" to token,
+                    "t" to tToken,
+                    "altcha" to altchaBase64
+                )
+
+                val gateResponse = runCatching {
+                    withDomainAndSslFallback { it.submitRedirectGate(fields = postFields, referer = fullUrl) }
+                }.getOrElse {
+                    SerienStreamService.buildUnsafe(currentBaseUrl()).submitRedirectGate(fields = postFields, referer = fullUrl)
+                }
+
+                val rawResponse = gateResponse.raw() as okhttp3.Response
+                val priorLocation = rawResponse.priorResponse?.header("Location")
+                val finalUrl = rawResponse.request.url.toString()
+                val candidateUrl = if (!priorLocation.isNullOrBlank() && !isSerienStreamHost(priorLocation)) {
+                    priorLocation
+                } else {
+                    finalUrl
+                }
+
+                if (!candidateUrl.isNullOrBlank() && !isSerienStreamHost(candidateUrl)) {
+                    Log.d("SerienStreamProvider", "Altcha gate resolved successfully to: $candidateUrl")
+                    return@withContext candidateUrl
+                }
+
+                Log.w("SerienStreamProvider", "Altcha gate response did not redirect to hoster: $candidateUrl")
+                return@withContext null
+            }
+        }
+
+    private fun solveAltcha(salt: String, targetChallenge: String, maxNumber: Long): Long? {
+        if (salt.isBlank() || targetChallenge.isBlank()) return null
+        return try {
+            val md = MessageDigest.getInstance("SHA-256")
+            val saltBytes = salt.toByteArray(Charsets.UTF_8)
+            val max = if (maxNumber > 0) maxNumber else 100_000L
+
+            for (i in 0L..max) {
+                md.reset()
+                md.update(saltBytes)
+                md.update(i.toString().toByteArray(Charsets.UTF_8))
+                val digest = md.digest()
+                if (bytesToHex(digest) == targetChallenge) {
+                    return i
+                }
+            }
+            null
+        } catch (e: Exception) {
+            Log.e("SerienStreamProvider", "Error solving Altcha", e)
+            null
+        }
+    }
+
+    private val HEX_ARRAY = "0123456789abcdef".toCharArray()
+
+    private fun bytesToHex(bytes: ByteArray): String {
+        val hexChars = CharArray(bytes.size * 2)
+        for (i in bytes.indices) {
+            val v = bytes[i].toInt() and 0xFF
+            hexChars[i * 2] = HEX_ARRAY[v ushr 4]
+            hexChars[i * 2 + 1] = HEX_ARRAY[v and 0x0F]
+        }
+        return String(hexChars)
     }
 
     interface SerienStreamService {
@@ -944,17 +1113,40 @@ object SerienStreamProvider : Provider {
         ): Document
 
         @GET
-        @Headers("User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64)")
         suspend fun getCustomUrl(@Url url: String): Document
 
         @GET
         @Headers(
-            "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36",
             "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
-            "Accept-Language: en-US,en;q=0.5",
+            "Accept-Language: de-DE,de;q=0.9,en-US;q=0.8,en;q=0.7",
             "Connection: keep-alive"
         )
-        suspend fun getRedirectLink(@Url url: String): Response<ResponseBody>
+        suspend fun getRedirectLink(
+            @Url url: String,
+            @Header("User-Agent") userAgent: String = NetworkClient.USER_AGENT
+        ): Response<ResponseBody>
+
+        @GET("api/inline/verify-init")
+        @Headers(
+            "Accept: application/json, text/plain, */*",
+            "Accept-Language: de-DE,de;q=0.9,en-US;q=0.8,en;q=0.7",
+            "Connection: keep-alive"
+        )
+        suspend fun getAltchaChallenge(
+            @Header("Referer") referer: String? = null,
+        ): Response<ResponseBody>
+
+        @FormUrlEncoded
+        @POST("r")
+        @Headers(
+            "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+            "Accept-Language: de-DE,de;q=0.9,en-US;q=0.8,en;q=0.7",
+            "Connection: keep-alive"
+        )
+        suspend fun submitRedirectGate(
+            @FieldMap fields: Map<String, String>,
+            @Header("Referer") referer: String? = null,
+        ): Response<ResponseBody>
     }
 
     fun Element.extractPoster(): String {

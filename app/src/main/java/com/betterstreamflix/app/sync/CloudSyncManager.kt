@@ -225,14 +225,31 @@ object CloudSyncManager {
         flushPending(appContext, onProgress, profileId)
         onProgress(CloudSyncProgress(CloudSyncProgress.Stage.CHECKING_CLOUD))
         val remote = fetchRemote(client)
+
+        onProgress(CloudSyncProgress(CloudSyncProgress.Stage.PREPARING_LOCAL))
+        val local = withContext(Dispatchers.IO) { collectLocalState(appContext, userId, profileId) }
+        val remoteByKey = remote.associateBy { it.queueKey }
+        val unmergedLocal = local.filter { localState ->
+            val rem = remoteByKey[localState.queueKey]
+            rem == null || (localState.isFavorite && !rem.isFavorite &&
+                (localState.favoritedAtMillis ?: 0L) > (rem.favoritedAtMillis ?: 0L))
+        }
+        val finalRemote = if (unmergedLocal.isNotEmpty()) {
+            upsert(client, unmergedLocal, onProgress)
+            onProgress(CloudSyncProgress(CloudSyncProgress.Stage.CHECKING_CLOUD))
+            fetchRemote(client)
+        } else {
+            remote
+        }
+
         onProgress(
             CloudSyncProgress(
                 CloudSyncProgress.Stage.APPLYING_CLOUD,
-                current = remote.size,
-                total = remote.size,
+                current = finalRemote.size,
+                total = finalRemote.size,
             ),
         )
-        withContext(Dispatchers.IO) { applyRemote(appContext, remote, profileId) }
+        withContext(Dispatchers.IO) { applyRemote(appContext, finalRemote, profileId) }
         if (!ProfileManager.isKidsActive()) {
             runCatching {
                 CloudNotesLooksSync.syncPullApply(
