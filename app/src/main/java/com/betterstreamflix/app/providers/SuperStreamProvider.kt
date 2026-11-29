@@ -151,25 +151,97 @@ object SuperStreamProvider : Provider {
         type: String,
         page: Int,
     ): List<SuperStreamApiService.HomeResponse> {
-        return withApiFallback { s, _ ->
-            s.getHome(
-                queryApi(
-                    mapOf(
-                        "childmode" to "1",
-                        "app_version" to APP_VERSION,
-                        "appid" to appIdSecond,
-                        "module" to "Home_list_type_v2",
-                        "channel" to "Website",
-                        "page" to page.coerceAtLeast(0).toString(),
-                        "lang" to "en",
-                        "type" to type,
-                        "pagelimit" to "10",
-                        "expired_date" to "${getExpiryDate()}",
-                        "platform" to "android"
+        return try {
+            withApiFallback { s, _ ->
+                s.getHome(
+                    queryApi(
+                        mapOf(
+                            "childmode" to "1",
+                            "app_version" to APP_VERSION,
+                            "appid" to appIdSecond,
+                            "module" to "Home_list_type_v2",
+                            "channel" to "Website",
+                            "page" to page.coerceAtLeast(0).toString(),
+                            "lang" to "en",
+                            "type" to type,
+                            "pagelimit" to "10",
+                            "expired_date" to "${getExpiryDate()}",
+                            "platform" to "android"
+                        )
                     )
-                )
-            ).data
+                ).data
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            mbpModules(type, page)
         }
+    }
+
+    /** mbpapi does not serve Home_list_type_v2 — synthesize the same shelf
+     *  shape from its paged list modules instead. */
+    private suspend fun mbpModules(
+        type: String,
+        page: Int,
+    ): List<SuperStreamApiService.HomeResponse> {
+        suspend fun shelf(module: String, name: String) = SuperStreamApiService.HomeResponse(
+            name = name,
+            list = mbpList(module, page),
+        )
+        return when (type) {
+            "movie" -> listOf(shelf("Movie_list_v2", "Movies"))
+            "series" -> listOf(shelf("TV_list", "Series"))
+            else -> listOf(
+                shelf("Movie_list_v2", "Movies"),
+                shelf("TV_list", "Series"),
+            )
+        }
+    }
+
+    /** mbpapi list modules (Movie_list_v2 / TV_list) are 1-based while our
+     *  catalog pages arrive 0-based. */
+    private suspend fun mbpList(
+        module: String,
+        page: Int,
+        pagelimit: Int = 24,
+    ): List<SuperStreamApiService.Show> {
+        val res = serviceAlt.search(
+            secondApiUrl,
+            queryApi(
+                mapOf(
+                    "childmode" to "1",
+                    "app_version" to APP_VERSION,
+                    "appid" to appId,
+                    "module" to module,
+                    "channel" to "Website",
+                    "page" to (page + 1).coerceAtLeast(1).toString(),
+                    "lang" to "en",
+                    "pagelimit" to pagelimit.toString(),
+                    "year" to "",
+                    "cid" to "",
+                    "orderby" to "",
+                    "rating" to "",
+                    "quality" to "",
+                    "expired_date" to "${getExpiryDate()}",
+                    "platform" to "android",
+                )
+            )
+        )
+        return res.requireData()
+    }
+
+    private suspend fun mbpHome(): List<Category> {
+        val movies = runCatching { mbpList("Movie_list_v2", 0, 30) }.getOrDefault(emptyList())
+        val series = runCatching { mbpList("TV_list", 0, 30) }.getOrDefault(emptyList())
+        return listOf(
+            Category(name = "Movies", list = movies.mapNotNull { it.toItem() }),
+            Category(name = "Series", list = series.mapNotNull { it.toItem() }),
+        ).filter { it.list.isNotEmpty() }
+    }
+
+    private fun <T> SuperStreamApiService.Response<T>.requireData(): T {
+        if (code != 1) throw Exception("SuperStream API error: $msg")
+        return data
     }
 
     private suspend fun browseItems(type: String, page: Int): List<AppAdapter.Item> {
@@ -185,31 +257,37 @@ object SuperStreamProvider : Provider {
     }
 
     override suspend fun getHome(): List<Category> {
-        val response = withApiFallback { s, _ ->
-            s.getHome(
-                queryApi(
-                    mapOf(
-                        "childmode" to "1",
-                        "app_version" to APP_VERSION,
-                        "appid" to appIdSecond,
-                        "module" to "Home_list_type_v2",
-                        "channel" to "Website",
-                        "page" to "0",
-                        "lang" to "en",
-                        "type" to "all",
-                        "pagelimit" to "10",
-                        "expired_date" to "${getExpiryDate()}",
-                        "platform" to "android"
+        return try {
+            val response = withApiFallback { s, _ ->
+                s.getHome(
+                    queryApi(
+                        mapOf(
+                            "childmode" to "1",
+                            "app_version" to APP_VERSION,
+                            "appid" to appIdSecond,
+                            "module" to "Home_list_type_v2",
+                            "channel" to "Website",
+                            "page" to "0",
+                            "lang" to "en",
+                            "type" to "all",
+                            "pagelimit" to "10",
+                            "expired_date" to "${getExpiryDate()}",
+                            "platform" to "android"
+                        )
                     )
                 )
-            )
-        }
+            }
 
-        return response.data.map { home ->
-            Category(
-                name = home.name?.takeIf { it.isNotEmpty() } ?: Category.FEATURED,
-                list = home.list.mapNotNull { it.toItem() }
-            )
+            response.data.map { home ->
+                Category(
+                    name = home.name?.takeIf { it.isNotEmpty() } ?: Category.FEATURED,
+                    list = home.list.mapNotNull { it.toItem() }
+                )
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            mbpHome()
         }
     }
 
@@ -218,15 +296,40 @@ object SuperStreamProvider : Provider {
             return listOf()
         }
 
-        val response = withApiFallback { s, u ->
-            s.search(
-                u,
+        val response = try {
+            withApiFallback { s, u ->
+                s.search(
+                    u,
+                    queryApi(
+                        mapOf(
+                            "childmode" to "1",
+                            "app_version" to "11.5",
+                            "appid" to appId,
+                            "module" to "Search3",
+                            "channel" to "Website",
+                            "page" to page.toString(),
+                            "lang" to "en",
+                            "type" to "all",
+                            "keyword" to query,
+                            "pagelimit" to "20",
+                            "expired_date" to "${getExpiryDate()}",
+                            "platform" to "android",
+                        )
+                    )
+                )
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // mbpapi renamed the module — Search5 takes the same parameters.
+            serviceAlt.search(
+                secondApiUrl,
                 queryApi(
                     mapOf(
                         "childmode" to "1",
-                        "app_version" to "11.5",
+                        "app_version" to APP_VERSION,
                         "appid" to appId,
-                        "module" to "Search3",
+                        "module" to "Search5",
                         "channel" to "Website",
                         "page" to page.toString(),
                         "lang" to "en",
@@ -349,24 +452,32 @@ object SuperStreamProvider : Provider {
         return movie
     }
 
+    private fun tvShowQuery(module: String, id: String): Map<String, String> = mapOf(
+        "childmode" to "1",
+        "uid" to "",
+        "app_version" to "11.5",
+        "appid" to appId,
+        "module" to module,
+        "display_all" to "1",
+        "channel" to "Website",
+        "lang" to "en",
+        "expired_date" to "${getExpiryDate()}",
+        "platform" to "android",
+        "tid" to id,
+    )
+
     override suspend fun getTvShow(id: String): TvShow {
-        val data = withApiFallback { s, _ -> s.getTvShowById(
-            queryApi(
-                mapOf(
-                    "childmode" to "1",
-                    "uid" to "",
-                    "app_version" to "11.5",
-                    "appid" to appId,
-                    "module" to "TV_detail_1",
-                    "display_all" to "1",
-                    "channel" to "Website",
-                    "lang" to "en",
-                    "expired_date" to "${getExpiryDate()}",
-                    "platform" to "android",
-                    "tid" to id,
-                )
-            )
-        ) }.data
+        val data = try {
+            val res = withApiFallback { s, _ -> s.getTvShowById(queryApi(tvShowQuery("TV_detail_1", id))) }
+            // Gson leaves `data` null on gated/error envelopes — force the
+            // dereference inside the try so the v2 fallback can take over.
+            res.data.also { it.id }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // mbpapi serves the same payload as TV_detail_v2.
+            serviceAlt.getTvShowById(queryApi(tvShowQuery("TV_detail_v2", id))).requireData()
+        }
 
         return TvShow(
             id = data.id.toString(),
@@ -404,39 +515,47 @@ object SuperStreamProvider : Provider {
         )
     }
 
+    private fun SuperStreamApiService.Episode.toEpisodeModel(): Episode = Episode(
+        id = id.toString(),
+        number = episode,
+        title = title,
+        released = released,
+        poster = thumbs,
+    )
+
     override suspend fun getEpisodesBySeason(seasonId: String): List<Episode> {
         val (tvShowId, seasonNumber) = seasonId.split("-")
+        val season = seasonNumber.toIntOrNull() ?: return listOf()
 
-        val response = withApiFallback { s, _ -> s.getEpisodes(
-            queryApi(
-                mapOf(
-                    "childmode" to "1",
-                    "app_version" to APP_VERSION,
-                    "year" to "0",
-                    "appid" to appIdSecond,
-                    "module" to "TV_episode",
-                    "display_all" to "1",
-                    "channel" to "Website",
-                    "season" to seasonNumber,
-                    "lang" to "en",
-                    "expired_date" to "${getExpiryDate()}",
-                    "platform" to "android",
-                    "tid" to tvShowId
+        return try {
+            withApiFallback { s, _ -> s.getEpisodes(
+                queryApi(
+                    mapOf(
+                        "childmode" to "1",
+                        "app_version" to APP_VERSION,
+                        "year" to "0",
+                        "appid" to appIdSecond,
+                        "module" to "TV_episode",
+                        "display_all" to "1",
+                        "channel" to "Website",
+                        "season" to seasonNumber,
+                        "lang" to "en",
+                        "expired_date" to "${getExpiryDate()}",
+                        "platform" to "android",
+                        "tid" to tvShowId
+                    )
                 )
-            )
-        ) }
-
-        val episodes = response.data.map {
-            Episode(
-                id = it.id.toString(),
-                number = it.episode,
-                title = it.title,
-                released = it.released,
-                poster = it.thumbs
-            )
+            ) }.data.map { it.toEpisodeModel() }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // mbpapi gates TV_episode — TV_detail_v2 embeds every episode.
+            serviceAlt.getTvShowById(queryApi(tvShowQuery("TV_detail_v2", tvShowId)))
+                .requireData()
+                .episode
+                .filter { it.season == season }
+                .map { it.toEpisodeModel() }
         }
-
-        return episodes
     }
 
     override suspend fun getGenre(id: String, page: Int): Genre {

@@ -19,7 +19,7 @@ import org.jsoup.nodes.Document
 import java.net.URLEncoder
 
 /**
- * TopCinema (topcinemaa.tv) — Arabic WordPress streaming site. Movie watch
+ * TopCinema (topcinema.to) — Arabic WordPress streaming site. Movie watch
  * pages list li.server--item[data-id][data-server] entries whose names sit in
  * a child span; POSTing {id, i} to the theme's Ajaxat/Single/Server.php returns
  * an iframe pointing at a standard hoster embed resolved via the shared
@@ -30,10 +30,10 @@ object TopcinemaProvider : Provider {
 
     override val name = "TopCinema"
     override val language = "ar"
-    override val logo = "https://topcinemaa.tv/wp-content/themes/movies2023/UI/images/logo.png"
-    override val baseUrl = "https://topcinemaa.tv"
+    override val logo = "https://www.google.com/s2/favicons?domain=topcinema.to&sz=128"
+    override val baseUrl = "https://topcinema.to"
 
-    private const val AJAX = "https://topcinemaa.tv/wp-content/themes/movies2023/Ajaxat/"
+    private const val AJAX = "https://topcinema.to/wp-content/themes/movies2023/Ajaxat/"
     private val UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
 
     private fun request(url: String, referer: String = baseUrl): Request = Request.Builder()

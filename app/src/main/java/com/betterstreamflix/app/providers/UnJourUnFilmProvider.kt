@@ -18,25 +18,22 @@ import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import okhttp3.OkHttpClient
+import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
-import retrofit2.HttpException
+import org.jsoup.nodes.Element
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import retrofit2.http.Field
+import retrofit2.http.FormUrlEncoded
 import retrofit2.http.GET
-import retrofit2.http.Path
+import retrofit2.http.Header
+import retrofit2.http.POST
+import com.betterstreamflix.app.models.Show
+import com.betterstreamflix.app.utils.CloudflareDocumentFetch
 import com.betterstreamflix.app.utils.DnsResolver
 import com.betterstreamflix.app.utils.UserPreferences
 import org.json.JSONObject
-import org.jsoup.nodes.Element
-import retrofit2.http.Header
-import retrofit2.http.Query
-import kotlin.collections.map
-import kotlin.collections.mapNotNull
-import kotlin.collections.mapIndexed
-import kotlin.math.round
-import retrofit2.http.Field
-import retrofit2.http.FormUrlEncoded
-import retrofit2.http.POST
+import com.google.gson.annotations.SerializedName
 
 object UnJourUnFilmProvider : Provider, ProviderPortalUrl, ProviderConfigUrl {
     override val name = "1Jour1Film"
@@ -71,6 +68,21 @@ object UnJourUnFilmProvider : Provider, ProviderPortalUrl, ProviderConfigUrl {
     private var serviceInitialized = false
     private val initializationMutex = Mutex()
 
+    /**
+     * Cloudflare-aware document fetcher for detail pages. /films/, /saisons/
+     * and (intermittently) /tvshows/ sit behind a JS challenge that plain
+     * OkHttp cannot pass — the WebView fallback clears it on device.
+     */
+    @Volatile
+    private var docFetch: CloudflareDocumentFetch? = null
+
+    private fun fetcher(): CloudflareDocumentFetch {
+        docFetch?.let { return it }
+        val host = baseUrl.trimEnd('/').substringAfter("://").substringBefore('/')
+            .ifBlank { "1jour1film1126b.shop" }
+        return CloudflareDocumentFetch(host = host, userAgent = USER_AGENT).also { docFetch = it }
+    }
+
     fun ignoreSource(source: String, href: String): Boolean {
         if (arrayOf("youtube.").any {
                 href.contains(
@@ -82,306 +94,99 @@ object UnJourUnFilmProvider : Provider, ProviderPortalUrl, ProviderConfigUrl {
         return false
     }
 
-    override suspend fun getHome(): List<Category> {
-        initializeService()
+    // ── URL / card helpers ──────────────────────────────────────────────
 
-        val document = service.getHome()
-        val categories = mutableListOf<Category>()
+    private fun normalizedBase(): String = baseUrl.trim().removeSuffix("/")
 
-        categories.add(
-            Category(
-                name = Category.FEATURED,
-                list = document.select("div#slider-movies-tvshows").getOrNull(0)?.select("article.item")
-                    ?.map {
-                        if ((it.selectFirst("span.item_type")?.text()?:"").contains("TV"))
-                            TvShow(
-                                id = it.selectFirst("a")
-                                    ?.attr("href")?.substringBeforeLast("/")?.substringAfterLast("/")
-                                    ?: "",
-                                title = it.selectFirst("h3.title")
-                                    ?.text()
-                                    ?: "",
-                                banner = it.selectFirst("img")?.let { img ->
-                                    img.attr("src").ifBlank { img.attr("data-src") }
-                                } ?: "",
-                            )
-                        else
-                            Movie(
-                                id = it.selectFirst("a")
-                                    ?.attr("href")?.substringBeforeLast("/")?.substringAfterLast("/")
-                                    ?: "",
-                                title = it.selectFirst("h3.title")
-                                    ?.text()
-                                    ?: "",
-                                banner = it.selectFirst("img")?.let { img ->
-                                    img.attr("src").ifBlank { img.attr("data-src") }
-                                } ?: "",
-                            )
-                    } ?: emptyList(),
-            )
-        )
+    private fun absoluteUrl(path: String): String {
+        if (path.startsWith("http://") || path.startsWith("https://")) return path
+        val base = normalizedBase()
+        return if (path.startsWith("/")) "$base$path" else "$base/$path"
+    }
 
-        val regex_episode = Regex("^(.*?)-s\\d+-episode-\\d+")
-        val regex_saison = Regex("^(.*?)-saison-\\d+")
+    private fun slugFromHref(href: String): String =
+        href.trim().trimEnd('/').substringAfterLast("/")
 
-        document.select("header")
-            .filter { it.children().firstOrNull()?.tagName() == "h2" }
-            .mapNotNull { part ->
+    /** Poster URL — skips lazyload svg placeholders and data: URIs. */
+    private fun cardImage(el: Element): String {
+        val lazy = el.selectFirst("img[data-src]")?.attr("data-src")?.trim().orEmpty()
+        if (lazy.isNotBlank() && !lazy.startsWith("data:")) return lazy
+        val bg = el.attr("data-bg").trim()
+        if (bg.isNotBlank() && !bg.startsWith("data:")) return bg
+        val src = el.selectFirst("img")?.attr("src")?.trim().orEmpty()
+        if (src.isNotBlank() && !src.startsWith("data:")) return src
+        return ""
+    }
 
-                var sibling: Element? = part.nextElementSibling()
+    /**
+     * Parses one `a.j1f-card` (or slide/see-all anchor) into a Movie/TvShow.
+     * Cards exist in two flavours: homepage cards carry `data-type` and
+     * `.j1f-card__title`; AJAX catalogue cards only have `/films/` vs
+     * `/tvshows/` in the href and `.card-title`.
+     */
+    private fun parseCard(el: Element): AppAdapter.Item? {
+        val href = el.attr("href").trim()
+        if (href.isBlank()) return null
+        val isMovie = href.contains("/films/")
+        val isTv = href.contains("/tvshows/")
+        if (!isMovie && !isTv) return null
+        val id = slugFromHref(href)
+        if (id.isBlank()) return null
+        val title = el.selectFirst(".j1f-card__title, .card-title, .j1f-card__back-title")
+            ?.text()?.trim()?.ifBlank { null }
+            ?: el.selectFirst("img")?.attr("alt")?.trim().orEmpty()
+        val poster = cardImage(el)
+        return if (isMovie) {
+            Movie(id = id, title = title, poster = poster.ifBlank { null })
+        } else {
+            TvShow(id = id, title = title, poster = poster.ifBlank { null })
+        }
+    }
 
-                while (sibling != null) {
-                    if (sibling.tagName() == "header" && sibling.selectFirst("h2") != null) {
-                        break
-                    }
-
-                    val items = sibling.select("article.item")
-                        .mapNotNull { item ->
-                            val link = item.selectFirst("a") ?: return@mapNotNull null
-                            val img = item.selectFirst("img")
-
-                            if (item.hasClass("movies"))
-                                Movie(
-                                    id = link.attr("href").substringBeforeLast("/").substringAfterLast("/"),
-                                    title = img?.attr("alt") ?: "",
-                                    poster = img?.let { img ->
-                                        img.attr("src").ifBlank { img.attr("data-src") }
-                                    } ?: ""
-                                )
-                            else {
-                                var id = link.attr("href").substringBeforeLast("/")
-                                    .substringAfterLast("/")
-                                id = regex_episode.find(id)?.groupValues?.get(1)
-                                        ?: regex_saison.find(id)?.groupValues?.get(1)
-                                                ?: id
-                                TvShow(
-                                    id = id,
-                                    title = img?.attr("alt") ?: "",
-                                    poster = img?.let { img ->
-                                        img.attr("src").ifBlank { img.attr("data-src") }
-                                    } ?: "",
-                                )
-                            }
-                        }
-                    if (items.isNotEmpty()) {
-                        categories.add(
-                            Category(
-                                name = part.selectFirst("h2")?.text() ?: "",
-                                list = items
-                            )
-                        )
-                    }
-                    sibling = sibling.nextElementSibling()
+    private fun parseCards(root: Element): List<AppAdapter.Item> =
+        root.select("a.j1f-card").mapNotNull { parseCard(it) }
+            .distinctBy {
+                when (it) {
+                    is Movie -> "m:${it.id}"
+                    is TvShow -> "t:${it.id}"
+                    else -> it.hashCode().toString()
                 }
             }
 
-
-        return categories
+    /** Parses the `j1f_catalogue` admin-ajax JSON payload into a Jsoup fragment. */
+    private fun catalogueDoc(response: CatalogueResponse): Pair<Document, CatalogueData?> {
+        val data = response.data
+        val html = data?.html.orEmpty()
+        return Jsoup.parse(html, normalizedBase()) to data
     }
 
-    override suspend fun search(query: String, page: Int): List<AppAdapter.Item> {
-        if (page > 1) return emptyList()
-        initializeService()
-        if (query.isEmpty()) {
-            val document = service.getHome()
+    // ── JSON-LD helpers ─────────────────────────────────────────────────
 
-            val genres = document.selectFirst("ul.mega-sub-menu:has(li.mega-menu-item-object-genres)")
-                    ?.select("li.mega-menu-item-object-genres")
-                    ?.mapNotNull {
-                        val a = it.selectFirst(">a")
-                        if (a == null) return@mapNotNull null
-
-                        Genre(
-                            id = a.attr("href").substringBeforeLast("/").substringAfterLast("/"),
-                            name = a.text(),
-                        )
-                    } ?: emptyList()
-
-            return genres
-        }
-
-        val document = service.search( query )
-
-        val results = document.select("div.result-item > article")
-            .mapNotNull {
-                val link = it.selectFirst("div.title")?.selectFirst("a")
-                val id = link
-                    ?.attr("href")
-                    ?: "";
-                if (id.contains("/films/")) {
-                    Movie(
-                        id = id.substringBeforeLast("/").substringAfterLast("/"),
-                        title = link
-                            ?.text()
-                            ?: "",
-                        poster = it.selectFirst("img.lazyload")?.attr("data-src")
-                    )
-                } else if (id.contains("/tvshows/")) {
-                    TvShow(
-                        id = id.substringBeforeLast("/").substringAfterLast("/"),
-                        title = link
-                            ?.text()
-                            ?: "",
-                        poster = it.selectFirst("img.lazyload")?.attr("data-src")
-                    )
+    private fun jsonLdBlocks(doc: Document): List<JSONObject> {
+        val out = mutableListOf<JSONObject>()
+        doc.select("script[type=application/ld+json]").forEach { script ->
+            val raw = script.data().trim()
+            if (raw.isEmpty()) return@forEach
+            runCatching {
+                val obj = JSONObject(raw)
+                val graph = obj.optJSONArray("@graph")
+                if (graph != null) {
+                    for (i in 0 until graph.length()) {
+                        graph.optJSONObject(i)?.let { out.add(it) }
+                    }
                 } else {
-                    null
+                    out.add(obj)
                 }
             }
-
-        return results
+        }
+        return out
     }
 
-    override suspend fun getMovies(page: Int): List<Movie> {
-        initializeService()
-
-        val document = service.getMovies(page)
-
-        var movies: List<Movie> = emptyList()
-        if (page == 1) {
-            movies = document.select("div#slider-movies").getOrNull(0)?.select("article.item")
-                ?.map {
-                    Movie(
-                        id = it.selectFirst("a")
-                            ?.attr("href")?.substringBeforeLast("/")?.substringAfterLast("/")
-                            ?: "",
-                        title = it.selectFirst("h3.title")
-                            ?.text()
-                            ?: "",
-                        poster = it.selectFirst("img")?.let { img ->
-                            img.attr("src").ifBlank { img.attr("data-src") }
-                        } ?: "",
-                    )
-                } ?: emptyList();
-
-            val items = document.selectFirst("div.items.featured")
-                ?.select("article.item")
-                            ?.mapNotNull { item ->
-                                val link = item.selectFirst("a") ?: return@mapNotNull null
-                                val img = item.selectFirst("img")
-
-                                    Movie(
-                                        id = link.attr("href"),
-                                        title = img?.attr("alt") ?: "",
-                                        poster = img?.let { img ->
-                                            img.attr("src").ifBlank { img.attr("data-src") }
-                                        } ?: ""
-                                    )
-                            }
-                ?: emptyList()
-
-            if (items.isNotEmpty()) {
-                movies = movies + items
-            }
+    private fun jsonLdFor(doc: Document, vararg types: String): JSONObject? =
+        jsonLdBlocks(doc).firstOrNull { block ->
+            val t = block.optString("@type")
+            types.any { t.equals(it, ignoreCase = true) }
         }
-
-        val itemsRec = document.selectFirst("div.items.full")
-            ?.select("article.item")
-            ?.mapNotNull { item ->
-                val link = item.selectFirst("a") ?: return@mapNotNull null
-                val img = item.selectFirst("img")
-
-                Movie(
-                    id = link.attr("href"),
-                    title = img?.attr("alt") ?: "",
-                    poster = img?.let { img ->
-                        img.attr("src").ifBlank { img.attr("data-src") }
-                    } ?: ""
-                )
-            }
-            ?: emptyList()
-
-        if (itemsRec.isNotEmpty()) {
-            movies = movies + itemsRec
-        }
-
-        return movies
-    }
-
-    override suspend fun getTvShows(page: Int): List<TvShow> {
-        initializeService()
-        val document = service.getTvShows(page)
-
-        var tvshows: List<TvShow> = emptyList()
-
-        if (page == 1) {
-            tvshows = document.select("div#slider-tvshows").getOrNull(0)?.select("article.item")
-                ?.map {
-                    TvShow(
-                        id = it.selectFirst("a")
-                            ?.attr("href")?.substringBeforeLast("/")?.substringAfterLast("/")
-                            ?: "",
-                        title = it.selectFirst("h3.title")
-                            ?.text()
-                            ?: "",
-                        poster = it.selectFirst("img")?.let { img ->
-                            img.attr("src").ifBlank { img.attr("data-src") }
-                        } ?: "",
-                    )
-                } ?: emptyList();
-
-            val items = document.selectFirst("div.items.featured")
-                ?.select("article.item")
-                ?.mapNotNull { item ->
-                    val link = item.selectFirst("a") ?: return@mapNotNull null
-                    val img = item.selectFirst("img")
-
-                    TvShow(
-                        id = link.attr("href"),
-                        title = img?.attr("alt") ?: "",
-                        poster = img?.let { img ->
-                            img.attr("src").ifBlank { img.attr("data-src") }
-                        } ?: ""
-                    )
-                }
-                ?: emptyList()
-
-            if (items.isNotEmpty()) {
-                tvshows = tvshows + items
-            }
-        }
-
-        val itemsRec = document.selectFirst("div.items.full")
-            ?.select("article.item")
-            ?.mapNotNull { item ->
-                val link = item.selectFirst("a") ?: return@mapNotNull null
-                val img = item.selectFirst("img")
-
-                TvShow(
-                    id = link.attr("href"),
-                    title = img?.attr("alt") ?: "",
-                    poster = img?.let { img ->
-                        img.attr("src").ifBlank { img.attr("data-src") }
-                    } ?: ""
-                )
-            }
-            ?: emptyList()
-
-        if (itemsRec.isNotEmpty()) {
-            tvshows = tvshows + itemsRec
-        }
-
-        return tvshows
-    }
-
-    suspend fun getRating(votes: Element): Double {
-        val voteplus = votes
-            .selectFirst("span.ratingtypeplusminus")
-            ?.text()
-            ?.toIntOrNull() ?: 0
-
-        val votenum = votes
-            .select("span[id]")
-            .last()
-            ?.text()
-            ?.toIntOrNull() ?: 0
-
-        val rating = if (votenum >= voteplus && votenum > 0) {
-            round((votenum - (votenum - voteplus) / 2.0) / votenum * 100) / 10
-        } else 0.0
-
-        return rating
-    }
 
     fun decodeHtml(s: String): String {
         @Suppress("DEPRECATION")
@@ -389,311 +194,410 @@ object UnJourUnFilmProvider : Provider, ProviderPortalUrl, ProviderConfigUrl {
         return JSONObject("""{"v":"$text"}""").getString("v")
     }
 
-    data class itemLink(
-        val embed_url: String?,
-        val type: String?
-    )
-
-    override suspend fun getMovie(id: String): Movie {
-        initializeService()
-        val document = service.getMovie(id)
-
-        val scriptdoc = document.head().selectFirst("script[type=application/ld+json]:not([class])")?.data().orEmpty()
-
-        val title = scriptdoc.substringAfter("name\":\"").substringBefore("\",")
-        val overview = decodeHtml(scriptdoc.substringAfter("description\":\"").substringBefore("\",")).substringAfter(": ").substringBeforeLast(" Voir ")
-        val released = id.substringAfterLast("-")
-        val strTrailerURL = scriptdoc.substringAfter("\"embedUrl\":").substringBefore(",").replace("\"","")
-
-        val trailerURL: String? = strTrailerURL.takeIf { it != "null" && it.isNotEmpty() }
-                                    ?.substringBefore("?")
-                                    ?.substringAfterLast("/")
-                                    ?.let { "https://www.youtube.com/watch?v=$it" }
-
-        val movie = Movie(
-            id = id,
-            title = decodeHtml(title),
-            overview = decodeHtml(overview),
-            released = released,
-            runtime = document.select("span.runtime")
-                .text().substringAfter(" ").let {
-                    val hours = it.substringBefore("h").toIntOrNull() ?: 0
-                    val minutes =
-                        it.substringAfter("h").trim().toIntOrNull() ?: 0
-                    hours * 60 + minutes
-                }.takeIf { it != 0 },
-            quality = document.selectFirst("div.fakeplayer span.quality")
-                ?.text(),
-            poster = document.selectFirst("div.poster > img.lazyload")
-                ?.attr("data-src")
-                ?: "",
-            trailer = trailerURL,
-            genres = document.select("div.sgeneros")
-                .select("a").mapNotNull {
-                    Genre(
-                        id = it.attr("href").substringBeforeLast("/").substringAfterLast("/"),
-                        name = it.text(),
-                    )
-                },
-            directors = document.select("div.persons > div.person[itemprop=director]").map { it ->
-                val id = it.selectFirst("a[itemprop=url]")
-                    People(
-                        id = id?.attr("href")?:"",
-                        name = id?.text()?:"",
-                    )
-                },
-            cast = document.select("div.persons > div.person[itemprop=actor]").map { it ->
-                val id = it.selectFirst("a[itemprop=url]")
-                People(
-                    id = id?.attr("href")?.substringBeforeLast("/")?.substringAfterLast("/")?:"",
-                    name = id?.text()?:"",
-                    image = it.selectFirst("div.img > a > img")?.attr("data-src")?:""
-                )
-            },
-            rating = document.selectFirst("span.dt_rating_vgs[itemprop=ratingValue]")?.text()?.toDoubleOrNull(),
-            recommendations = document.select("div#single_relacionados > article").map {
-                val id = it.selectFirst("a")
-                val img = it.selectFirst("img.lazyload")
-                val href = id?.attr("href")?:""
-                if (href.contains("/films/")) {
-                    Movie(
-                        id = href.substringBeforeLast("/").substringAfterLast("/"),
-                        poster = img?.attr("data-src") ?: "",
-                        title = img?.attr("alt") ?: ""
-                    )
-                } else {
-                    TvShow(
-                        id = href.substringBeforeLast("/").substringAfterLast("/"),
-                        poster = img?.attr("data-src") ?: "",
-                        title = img?.attr("alt") ?: ""
-                    )
-                }
-            }
-
-        )
-
-        return movie
+    private fun cleanDescription(raw: String?): String {
+        var s = decodeHtml(raw.orEmpty()).trim()
+        // Theme appends a SEO tail like "Voir X streaming vf ..." — strip it.
+        val idx = s.lastIndexOf(" Voir ")
+        if (idx > 0 && idx > s.length / 2) s = s.substring(0, idx).trim()
+        return s
     }
 
-    override suspend fun getTvShow(id: String): TvShow {
+    private fun youtubeFromEmbed(embed: String?): String? {
+        if (embed.isNullOrBlank()) return null
+        val id = embed.substringBefore("?").substringAfterLast("/")
+        return if (id.isNotBlank() && id != embed) "https://www.youtube.com/watch?v=$id" else null
+    }
+
+    private fun jsonLdStringArray(obj: JSONObject, key: String): List<String> {
+        val arr = obj.optJSONArray(key) ?: return emptyList()
+        return (0 until arr.length()).mapNotNull { arr.optString(it).takeIf(String::isNotBlank) }
+    }
+
+    private fun jsonLdPeople(obj: JSONObject, key: String): List<People> {
+        val arr = obj.optJSONArray(key) ?: return emptyList()
+        return (0 until arr.length()).mapNotNull { i ->
+            val p = arr.optJSONObject(i) ?: return@mapNotNull null
+            val name = p.optString("name").trim()
+            if (name.isBlank()) null else People(id = "", name = name)
+        }
+    }
+
+    /** WP-style slug for genre names coming from JSON-LD ("Science-Fiction"). */
+    private fun genreSlug(name: String): String {
+        val normalized = java.text.Normalizer.normalize(name, java.text.Normalizer.Form.NFD)
+            .replace(Regex("\\p{M}"), "")
+        return normalized.lowercase()
+            .replace(Regex("[^a-z0-9]+"), "-")
+            .trim('-')
+    }
+
+    // ── Provider methods ────────────────────────────────────────────────
+
+    override suspend fun getHome(): List<Category> {
         initializeService()
 
-        val document = service.getTvShow(id)
+        val document = service.getHome()
+        val categories = mutableListOf<Category>()
 
-        val scriptdoc = document.head().selectFirst("script[type=application/ld+json]:not([class])")?.data().orEmpty()
-
-        val title = scriptdoc.substringAfter("name\":\"").substringBefore("\",")
-        var overview = decodeHtml(document.selectFirst("div.wp-content")?.text()?:"")
-        if (overview.startsWith("Regarder ")) {
-            overview = overview.substringAfter(": ")
+        // Hero slider → FEATURED shelf
+        val slides = document.select("section.j1f-slider .j1f-slide, div.j1f-slide")
+            .mapNotNull { slide ->
+                val btn = slide.selectFirst("a.j1f-slide__btn") ?: slide.selectFirst("a[href]")
+                val href = btn?.attr("href") ?: return@mapNotNull null
+                parseCardFromParts(href, slide.selectFirst(".j1f-slide__title")?.text(), cardImage(slide))
+            }
+        if (slides.isNotEmpty()) {
+            categories.add(Category(name = Category.FEATURED, list = slides))
         }
 
-        val trailerURL = document.selectFirst("div#trailer div.embed iframe")?.attr("src")
-            ?.substringBefore("?")
-            ?.substringAfterLast("/")
-            ?.let { "https://www.youtube.com/watch?v=$it" }
-
-        var releaseFirst = ""
-        var releaseLast = ""
-
-        val seasons = document.selectFirst("div#seasons")
-            ?.select("div.se-c")
-            ?.mapIndexed { idx, season ->
-                val release = (season.selectFirst("span.title")?.selectFirst("i")?.text()?:"").substringAfterLast(", ")
-                if (releaseFirst.isBlank()) releaseFirst = release
-                releaseLast = release
-                val title = (season.selectFirst("span.title")?.text()?:"Saison $idx").replaceAfterLast(")","")
-                val number = title.substringAfter("Saison ").substringBefore(" ").toInt()
-
-                Season(
-                    id = "$id/$idx",
-                    number = number,
-                    title = title,
-                    poster = season.selectFirst("img.lazyload")?.attr("data-src")
-                )
-            } ?: emptyList()
-
-        val released = if (releaseFirst != releaseLast) "$releaseLast-$releaseFirst" else releaseFirst
-        val tvShow = TvShow(
-            id = id,
-            title = decodeHtml(title),
-            overview = decodeHtml(overview),
-            released = released,
-            poster = document.selectFirst("div.poster > img.lazyload")
-                ?.attr("data-src")
-                ?: "",
-
-            seasons = seasons,
-            trailer = trailerURL,
-            genres = document.select("div.sgeneros")
-                .select("a").mapNotNull {
-                    Genre(
-                        id = it.attr("href").substringBeforeLast("/").substringAfterLast("/"),
-                        name = it.text(),
-                    )
-                },
-            directors = document.select("div.persons > div.person[itemprop=director]").map { it ->
-                val id = it.selectFirst("a[itemprop=url]")
-                People(
-                    id = id?.attr("href")?:"",
-                    name = id?.text()?:"",
-                )
-            },
-            cast = document.select("div.persons > div.person[itemprop=actor]").map { it ->
-                val id = it.selectFirst("a[itemprop=url]")
-                People(
-                    id = id?.attr("href")?.substringBeforeLast("/")?.substringAfterLast("/")?:"",
-                    name = id?.text()?:"",
-                    image = it.selectFirst("div.img > a > img")?.attr("data-src")?:""
-                )
-            },
-            rating = document.selectFirst("span.dt_rating_vgs[itemprop=ratingValue]")?.text()?.toDoubleOrNull(),
-            recommendations = document.select("div#single_relacionados > article").map {
-                val id = it.selectFirst("a")
-                val img = it.selectFirst("img.lazyload")
-                val href = id?.attr("href") ?: ""
-                if (href.contains("/films/")) {
-                    Movie(
-                        id = href.substringBeforeLast("/").substringAfterLast("/"),
-                        poster = img?.attr("data-src") ?: "",
-                        title = img?.attr("alt") ?: ""
-                    )
-                } else {
-                    TvShow(
-                        id = href.substringBeforeLast("/").substringAfterLast("/"),
-                        poster = img?.attr("data-src") ?: "",
-                        title = img?.attr("alt") ?: ""
-                    )
-                }
+        document.select("section.j1f-section").forEach { section ->
+            val title = section.selectFirst("h2.j1f-section__title")?.text()?.trim().orEmpty()
+            if (title.isBlank()) return@forEach
+            val items = parseCards(section)
+            if (items.isNotEmpty()) {
+                categories.add(Category(name = title, list = items))
             }
-        )
+        }
 
-        return tvShow
+        return categories
     }
 
-    override suspend fun getEpisodesBySeason(seasonId: String): List<Episode> {
+    private fun parseCardFromParts(href: String, title: String?, poster: String): AppAdapter.Item? {
+        val isMovie = href.contains("/films/")
+        val isTv = href.contains("/tvshows/")
+        if (!isMovie && !isTv) return null
+        val id = slugFromHref(href)
+        if (id.isBlank()) return null
+        return if (isMovie) {
+            Movie(id = id, title = title?.trim().orEmpty(), poster = poster.ifBlank { null })
+        } else {
+            TvShow(id = id, title = title?.trim().orEmpty(), poster = poster.ifBlank { null })
+        }
+    }
+
+    override suspend fun search(query: String, page: Int): List<AppAdapter.Item> {
         initializeService()
-        val (tvShowId, seasonNum) = seasonId.split("/")
-        val document = service.getTvShow(tvShowId)
+        if (query.isEmpty()) return genres()
 
-        val season = document.selectFirst("div#seasons")
-            ?.select("div.se-c")[seasonNum.toInt()]
+        // The catalogue AJAX handles search per type; merge movies+tvshows.
+        val movies = runCatching {
+            val (doc, _) = catalogueDoc(service.catalogue(type = "movies", search = query, page = page))
+            parseCards(doc).filterIsInstance<Movie>()
+        }.getOrDefault(emptyList())
+        val tvshows = runCatching {
+            val (doc, _) = catalogueDoc(service.catalogue(type = "tvshows", search = query, page = page))
+            parseCards(doc).filterIsInstance<TvShow>()
+        }.getOrDefault(emptyList())
 
-        val defaultPoster = document.selectFirst("div.poster > img.lazyload")
-            ?.attr("data-src")
-            ?: ""
+        return (movies + tvshows).distinctBy {
+            when (it) {
+                is Movie -> "m:${it.id}"
+                is TvShow -> "t:${it.id}"
+                else -> it.hashCode().toString()
+            }
+        }
+    }
 
-        val episodes =
-            season?.select("ul.episodios > li")?.mapIndexed { idx, ep ->
-                val number = idx + 1
-                val link = ep.selectFirst("div.episodiotitle > a")
-                val url = link?.attr("href") ?: ""
+    /** Genre list parsed once from the catalogue-films filter dropdown. */
+    @Volatile
+    private var cachedGenres: List<Genre>? = null
 
-                val id = url.substringBeforeLast("/").substringAfterLast("/")
-                val episode = service.getEpisode(id)
+    private suspend fun genres(): List<Genre> {
+        cachedGenres?.let { return it }
+        return runCatching {
+            val doc = fetcher().get(absoluteUrl("catalogue-films/"))
+            doc.select("select.j1f-filter[data-filter=genre] option")
+                .mapNotNull { opt ->
+                    val value = opt.attr("value").trim()
+                    if (value.isBlank()) return@mapNotNull null
+                    val name = opt.text().trim()
+                        .replace(Regex("\\s*\\(\\d+\\)\\s*$"), "")
+                        .trim()
+                    if (name.isBlank()) null else Genre(id = value, name = name)
+                }
+        }.getOrDefault(emptyList()).also { if (it.isNotEmpty()) cachedGenres = it }
+    }
 
-                val overview = decodeHtml(episode.selectFirst("div.wp-content > p")?.text() ?: "")
-                Episode(
-                    id = id,
-                    number = number,
-                    poster = ep.selectFirst("img.lazyload")?.attr("data-src") ?: defaultPoster,
-                    title = link?.text() ?: "",
-                    overview = overview
-                )
-            } ?: emptyList()
+    override suspend fun getMovies(page: Int): List<Movie> {
+        initializeService()
+        val (doc, _) = catalogueDoc(service.catalogue(type = "movies", page = page))
+        return parseCards(doc).filterIsInstance<Movie>()
+    }
 
-        return episodes
+    override suspend fun getTvShows(page: Int): List<TvShow> {
+        initializeService()
+        val (doc, _) = catalogueDoc(service.catalogue(type = "tvshows", page = page))
+        return parseCards(doc).filterIsInstance<TvShow>()
     }
 
     override suspend fun getGenre(id: String, page: Int): Genre {
         initializeService()
 
-        val document = try {
-            service.getGenre(id, page)
-        } catch (e: HttpException) {
-            when (e.code()) {
-                   404 -> return Genre(id, "")
-                else -> throw e
-            }
-        }
+        val name = runCatching {
+            val doc = fetcher().get(absoluteUrl("genre/$id/"))
+            doc.selectFirst("h1.tax-name, h1")?.text()?.trim()
+        }.getOrNull()?.takeIf { it.isNotBlank() } ?: id
 
-        val genre = Genre(
-            id = id,
-            name = "",
-            shows = document.select("div.items.full > article.item.movies, article.item.tvshows")
-                .mapNotNull {
-                    val link = it.selectFirst("div.data")?.selectFirst("a")
-                    val fhref = link
-                        ?.attr("href")?:""
-                    val href = fhref.substringBeforeLast("/").substringAfterLast("/")
-                    if (fhref.contains("films/")) {
-                        Movie(
-                            href,
-                            title = link
-                                ?.text()
-                                ?: "",
-                            poster = it.selectFirst("img")?.attr("src")
-                        )
-                    } else if (fhref.contains("tvshows/")) {
-                        TvShow(
-                            id = href,
-                            title = link
-                                ?.text()
-                                ?: "",
-                            poster = it.selectFirst("img")?.attr("src")
-                        )
-                    } else {
-                        null
-                    }
-                }
-        )
+        val movies = runCatching {
+            val (doc, _) = catalogueDoc(service.catalogue(type = "movies", genre = id, page = page))
+            parseCards(doc).filterIsInstance<Movie>()
+        }.getOrDefault(emptyList())
+        val tvshows = runCatching {
+            val (doc, _) = catalogueDoc(service.catalogue(type = "tvshows", genre = id, page = page))
+            parseCards(doc).filterIsInstance<TvShow>()
+        }.getOrDefault(emptyList())
 
-        return genre
+        return Genre(id = id, name = name, shows = movies + tvshows)
     }
 
     override suspend fun getPeople(id: String, page: Int): People {
         initializeService()
+        val doc = runCatching {
+            fetcher().get(absoluteUrl("cast/$id/"))
+        }.getOrNull() ?: return People(id = id, name = "")
 
-        val document = try {
-            service.getPeople(id, page)
-        } catch (e: HttpException) {
-            when (e.code()) {
-                404 -> return People(id, "")
-                else -> throw e
-            }
-        }
-        val people = People(
-            id = id,
-            name = "",
-            filmography = document.select("div.items.full > article.item.movies, article.item.tvshows")
-                .mapNotNull {
-                    val link = it.selectFirst("div.data")?.selectFirst("a")
-                    val fhref = link
-                        ?.attr("href")?:""
-                    val href = fhref.substringBeforeLast("/").substringAfterLast("/")
-                    if (fhref.contains("/films/")) {
-                        Movie(
-                            href,
-                            title = link
-                                ?.text()
-                                ?: "",
-                            poster = it.selectFirst("img")?.attr("src")
-                        )
-                    } else if (fhref.contains("/tvshows/")) {
-                        TvShow(
-                            id = href,
-                            title = link
-                                ?.text()
-                                ?: "",
-                            poster = it.selectFirst("img")?.attr("src")
-                        )
-                    } else {
-                        null
-                    }
-                }
+        val name = doc.selectFirst("h1")?.text()?.trim().orEmpty()
+        val filmography = parseCards(doc).filterIsInstance<Show>()
+        return People(id = id, name = name, filmography = filmography)
+    }
+
+    // ── Detail pages ────────────────────────────────────────────────────
+
+    override suspend fun getMovie(id: String): Movie {
+        initializeService()
+        val doc = fetcher().get(absoluteUrl("films/$id/"))
+
+        val ld = jsonLdFor(doc, "Movie", "Film")
+        val heroBg = doc.selectFirst(".j1f-hero[data-bg]")?.attr("data-bg")
+            ?: doc.selectFirst(".j1f-hero img.lazyload[data-src]")?.attr("data-src")
+        val poster = ld?.optString("image")?.takeIf { it.isNotBlank() }
+            ?: doc.selectFirst(".j1f-hero img.lazyload[data-src], .j1f-hero img[data-src]")
+                ?.attr("data-src")
+            ?: doc.selectFirst("meta[property=og:image]")?.attr("content")
+
+        val trailer = youtubeFromEmbed(
+            ld?.optJSONObject("trailer")?.optString("embedUrl")
+                ?: doc.selectFirst("[data-embed]")?.attr("data-embed")
         )
 
-        return people
+        val year = ld?.optString("datePublished")?.take(4)?.toIntOrNull()
+            ?: Regex("(19|20)\\d{2}").find(id)?.value?.toIntOrNull()
+
+        return Movie(
+            id = id,
+            title = ld?.optString("name")?.trim()?.takeIf { it.isNotBlank() }
+                ?: doc.selectFirst("h1")?.text()?.trim().orEmpty(),
+            overview = cleanDescription(ld?.optString("description")),
+            released = year?.toString(),
+            poster = poster,
+            banner = heroBg?.takeIf { it.isNotBlank() && !it.startsWith("data:") },
+            trailer = trailer,
+            quality = doc.selectFirst(".badge-quality, .film-badges .badge")?.text()?.trim(),
+            rating = ld?.optJSONObject("aggregateRating")
+                ?.optDouble("ratingValue")?.takeIf { it > 0 },
+            genres = jsonLdStringArray(ld ?: JSONObject(), "genre")
+                .map { Genre(id = genreSlug(it), name = it) }
+                .ifEmpty {
+                    doc.select("a[href*=\"/genre/\"]").mapNotNull {
+                        Genre(id = slugFromHref(it.attr("href")), name = it.text().trim())
+                            .takeIf { g -> g.name.isNotBlank() }
+                    }
+                },
+            cast = jsonLdPeople(ld ?: JSONObject(), "actor")
+                .ifEmpty {
+                    doc.select("a[href*=\"/cast/\"], a[href*=\"/acteur/\"]").mapNotNull {
+                        People(id = "", name = it.text().trim())
+                            .takeIf { p -> p.name.isNotBlank() }
+                    }
+                },
+        )
+    }
+
+    override suspend fun getTvShow(id: String): TvShow {
+        initializeService()
+        val doc = fetcher().get(absoluteUrl("tvshows/$id/"))
+
+        val ld = jsonLdFor(doc, "TVSeries", "TvSeries", "TVShow", "Series")
+        val heroBg = doc.selectFirst(".j1f-hero[data-bg]")?.attr("data-bg")
+            ?: doc.selectFirst(".j1f-hero img.lazyload[data-src]")?.attr("data-src")
+        val poster = ld?.optString("image")?.takeIf { it.isNotBlank() }
+            ?: doc.selectFirst(".hero-poster img.lazyload[data-src], .hero-poster img[data-src]")
+                ?.attr("data-src")
+            ?: doc.selectFirst("meta[property=og:image]")?.attr("content")
+
+        val seasons = doc.select("a.season-card, .season-card")
+            .mapNotNull { card ->
+                val href = card.attr("href").ifBlank {
+                    card.selectFirst("a")?.attr("href").orEmpty()
+                }
+                if (!href.contains("/saisons/") && !href.contains("/seasons/")) return@mapNotNull null
+                val slug = slugFromHref(href)
+                val num = Regex("saison[-_ ]?(\\d+)", RegexOption.IGNORE_CASE)
+                    .find(slug)?.groupValues?.get(1)?.toIntOrNull()
+                    ?: Regex("s(\\d+)", RegexOption.IGNORE_CASE)
+                        .find(slug)?.groupValues?.get(1)?.toIntOrNull()
+                    ?: 0
+                val img = card.selectFirst("img")
+                val title = img?.attr("alt")?.trim()?.takeIf { it.isNotBlank() }
+                    ?: card.selectFirst(".season-title, .card-title, h3, h4")?.text()?.trim()
+                    ?: "Saison $num"
+                Season(
+                    id = slug,
+                    number = num,
+                    title = title,
+                    poster = cardImage(card).ifBlank { null },
+                )
+            }
+            .distinctBy { it.number }
+            .sortedBy { it.number }
+
+        val trailer = youtubeFromEmbed(
+            ld?.optJSONObject("trailer")?.optString("embedUrl")
+                ?: doc.selectFirst("[data-embed]")?.attr("data-embed")
+        )
+
+        val year = ld?.optString("datePublished")?.take(4)?.toIntOrNull()
+            ?: doc.selectFirst(".badge-plain[href*=\"/sortie/\"], a[href*=\"/sortie/\"]")
+                ?.attr("href")?.let { Regex("(19|20)\\d{2}").find(it)?.value?.toIntOrNull() }
+            ?: Regex("(19|20)\\d{2}").find(id)?.value?.toIntOrNull()
+
+        return TvShow(
+            id = id,
+            title = ld?.optString("name")?.trim()?.takeIf { it.isNotBlank() }
+                ?: doc.selectFirst("h1.serie-title, h1")?.text()?.trim().orEmpty(),
+            overview = cleanDescription(ld?.optString("description")),
+            released = year?.toString(),
+            poster = poster,
+            banner = heroBg?.takeIf { it.isNotBlank() && !it.startsWith("data:") },
+            seasons = seasons,
+            trailer = trailer,
+            rating = ld?.optJSONObject("aggregateRating")
+                ?.optDouble("ratingValue")?.takeIf { it > 0 },
+            genres = jsonLdStringArray(ld ?: JSONObject(), "genre")
+                .map { Genre(id = genreSlug(it), name = it) }
+                .ifEmpty {
+                    doc.select("a[href*=\"/genre/\"]").mapNotNull {
+                        Genre(id = slugFromHref(it.attr("href")), name = it.text().trim())
+                            .takeIf { g -> g.name.isNotBlank() }
+                    }
+                },
+            cast = jsonLdPeople(ld ?: JSONObject(), "actor")
+                .ifEmpty {
+                    doc.select("a[href*=\"/cast/\"], a[href*=\"/acteur/\"]").mapNotNull {
+                        People(id = "", name = it.text().trim())
+                            .takeIf { p -> p.name.isNotBlank() }
+                    }
+                },
+        )
+    }
+
+    // ── Episodes & servers ──────────────────────────────────────────────
+
+    /**
+     * A `/saisons/{slug}/` page carries every episode of the season plus its
+     * players. Markup varies; this parser accepts the common container
+     * patterns (episode rows/cards/lists) and falls back to indexing player
+     * blocks directly.
+     */
+    private fun episodeContainers(doc: Document): List<Element> {
+        val selectors = listOf(
+            "[class*=episode i] > li, li[class*=episode i]",
+            ".j1f-episode, .episode-item, .ep-card, .episode-card",
+            "[id*=episode i] > div, div[id*=episode i]",
+            "ul.episodios > li",
+        )
+        for (sel in selectors) {
+            val found = doc.select(sel).filter { el ->
+                el.text().length < 2000
+            }
+            if (found.size >= 2) return found
+        }
+        return emptyList()
+    }
+
+    private val episodeNumberRegex = Regex(
+        "(?:épisode|episode|ep\\.?|s\\d+e)\\s*\\.?\\s*(\\d{1,3})",
+        RegexOption.IGNORE_CASE
+    )
+
+    override suspend fun getEpisodesBySeason(seasonId: String): List<Episode> {
+        initializeService()
+        val doc = fetcher().get(absoluteUrl("saisons/$seasonId/"))
+
+        val containers = episodeContainers(doc)
+        if (containers.isEmpty()) {
+            // Fallback: numbered "Épisode N" anchors anywhere on the page.
+            return doc.select("a").mapNotNull { a ->
+                val m = episodeNumberRegex.find(a.text()) ?: return@mapNotNull null
+                Episode(
+                    id = "$seasonId#${m.groupValues[1]}",
+                    number = m.groupValues[1].toIntOrNull() ?: 0,
+                    title = a.text().trim().ifBlank { null },
+                    poster = null,
+                )
+            }.distinctBy { it.number }.sortedBy { it.number }
+        }
+
+        return containers.mapIndexedNotNull { idx, el ->
+            val text = el.text()
+            val num = episodeNumberRegex.find(text)?.groupValues?.get(1)?.toIntOrNull()
+                ?: (idx + 1)
+            val link = el.selectFirst("a[href]")
+            val title = el.selectFirst(".episode-title, .ep-title, h3, h4, h5")?.text()?.trim()
+                ?: link?.text()?.trim()?.ifBlank { null }
+                ?: text.trim().take(80).ifBlank { null }
+            Episode(
+                id = "$seasonId#$num",
+                number = num,
+                title = title,
+                poster = cardImage(el).ifBlank { null },
+            )
+        }.sortedBy { it.number }
+    }
+
+    /** Extract playable embed URLs from a detail/saison page. */
+    private suspend fun extractEmbedUrls(doc: Document): List<Pair<String, String>> {
+        val out = linkedSetOf<Pair<String, String>>()
+
+        // Iframes / embeds with real src
+        doc.select("iframe[src], embed[src]").forEach { el ->
+            val src = el.attr("src").trim()
+            if (src.startsWith("http") && !ignoreSource("", src)) {
+                val host = src.substringAfter("://").substringBefore('/').substringBefore('?')
+                out.add(host to src)
+            }
+        }
+
+        // data-* embed attributes (lazy players)
+        doc.select("[data-embed], [data-src], [data-player], [data-url]")
+            .forEach { el ->
+                val src = (el.attr("data-embed").ifBlank { el.attr("data-src") }
+                    .ifBlank { el.attr("data-player") }.ifBlank { el.attr("data-url") })
+                    .trim()
+                if (src.startsWith("http") && !ignoreSource("", src) && !src.contains("image.tmdb.org")) {
+                    val host = src.substringAfter("://").substringBefore('/').substringBefore('?')
+                    out.add(host to src)
+                }
+            }
+
+        // dooplay-style player options → AJAX resolution (old scheme, kept as fallback)
+        doc.select("li.dooplay_player_option[data-nume][data-post]").forEach { el ->
+            val nume = el.attr("data-nume")
+            val post = el.attr("data-post")
+            val type = el.attr("data-type").ifBlank { "movie" }
+            val link = runCatching {
+                service.getServers(num = nume, post = post, type = type)
+            }.getOrNull()
+            link?.let {
+                val src = it.embed_url
+                if (!src.isNullOrBlank() && !ignoreSource("", src)) {
+                    val host = src.substringAfter("://").substringBefore('/').substringBefore('?')
+                    out.add(host to src)
+                }
+            }
+        }
+
+        return out.toList()
     }
 
     override suspend fun getServers(id: String, videoType: Video.Type): List<Video.Server> {
@@ -704,79 +608,53 @@ object UnJourUnFilmProvider : Provider, ProviderPortalUrl, ProviderConfigUrl {
         var apiUrl = ""
         var onregardeUrl = ""
 
-        val servers = when (videoType) {
+        val document = when (videoType) {
+            is Video.Type.Movie -> fetcher().get(absoluteUrl("films/$id/"))
             is Video.Type.Episode -> {
-                val document = service.getEpisode(id)
-
-                document.selectFirst("ul#playeroptionsul")?.select("li.dooplay_player_option")
-                    ?.mapIndexedNotNull { idx, it ->
-                        val nume = it.attr("data-nume")
-                        val post = it.attr("data-post")
-                        val link = service.getServers(num=nume, post=post, type="tv")
-
-                        if (link.embed_url.isNullOrEmpty() ||
-                            ignoreSource("", link.embed_url))
-                            return@mapIndexedNotNull null
-
-                        if (link.embed_url.startsWith(apivoirfilm.mainUrl)) {
-                            apiUrl = link.embed_url
-                            return@mapIndexedNotNull null
-                        }
-                        if (link.embed_url.startsWith(onregadeou.mainUrl)) {
-                            onregardeUrl = link.embed_url
-                            return@mapIndexedNotNull null
-                        }
-
-                        val title = it.selectFirst("span.title")?.text()?:"Server $idx"
-
-                            Video.Server(
-                            id = "srv$idx",
-                            name = title,
-                            src = link.embed_url
-                        )}
-                    ?: emptyList()
-
-            }
-
-            is Video.Type.Movie -> {
-                val document = service.getMovie(id)
-
-                document.selectFirst("ul#playeroptionsul")?.select("li.dooplay_player_option")
-                    ?.mapIndexedNotNull { idx, it ->
-                        val nume = it.attr("data-nume")
-                        val post = it.attr("data-post")
-                        val link = service.getServers(num=nume, post=post)
-
-                        if (link.embed_url.isNullOrEmpty() ||
-                            ignoreSource("", link.embed_url))
-                                return@mapIndexedNotNull null
-
-                        if (link.embed_url.startsWith(apivoirfilm.mainUrl)) {
-                            apiUrl = link.embed_url
-                            return@mapIndexedNotNull null
-                        }
-                        if (link.embed_url.startsWith(onregadeou.mainUrl)) {
-                            onregardeUrl = link.embed_url
-                            return@mapIndexedNotNull null
-                        }
-
-                        val title = it.selectFirst("span.title")?.text()?:"Server $idx"
-
-                        Video.Server(
-                            id = "srv$idx",
-                            name = title,
-                            src = link.embed_url
-                        )}
-                    ?: emptyList()
+                // id format: "{seasonSlug}#{episodeNumber}" → re-fetch saison
+                // page, pick the container whose text carries that number.
+                val seasonSlug = id.substringBefore('#')
+                val epNum = id.substringAfter('#', "0").toIntOrNull()
+                    ?: videoType.number
+                val doc = fetcher().get(absoluteUrl("saisons/$seasonSlug/"))
+                val containers = episodeContainers(doc)
+                val match = containers.firstOrNull { el ->
+                    episodeNumberRegex.find(el.text())
+                        ?.groupValues?.get(1)?.toIntOrNull() == epNum
+                } ?: containers.getOrNull(epNum - 1)
+                if (match != null) {
+                    Jsoup.parse(match.outerHtml(), normalizedBase())
+                } else {
+                    doc
+                }
             }
         }
 
+        val embeds = extractEmbedUrls(document)
+
+        val servers = embeds.mapIndexedNotNull { idx, (host, src) ->
+            if (src.isBlank() || ignoreSource("", src)) return@mapIndexedNotNull null
+            if (src.startsWith(apivoirfilm.mainUrl)) {
+                apiUrl = src
+                return@mapIndexedNotNull null
+            }
+            if (src.startsWith(onregadeou.mainUrl)) {
+                onregardeUrl = src
+                return@mapIndexedNotNull null
+            }
+            Video.Server(
+                id = "srv$idx",
+                name = host.removePrefix("www."),
+                src = src
+            )
+        }
+
         val other = if (apiUrl.isNotEmpty())
-                        apivoirfilm.expand(apiUrl, baseUrl, "FR ")
-                    else if (onregardeUrl.isNotEmpty())
-                        onregadeou.expand(onregardeUrl, baseUrl, "FR ")
-                    else
-                        emptyList()
+            apivoirfilm.expand(apiUrl, baseUrl, "FR ")
+        else if (onregardeUrl.isNotEmpty())
+            onregadeou.expand(onregardeUrl, baseUrl, "FR ")
+        else
+            emptyList()
 
         return servers + other
     }
@@ -828,6 +706,7 @@ object UnJourUnFilmProvider : Provider, ProviderPortalUrl, ProviderConfigUrl {
             }
             service = Service.build(safeBase)
             serviceInitialized = true
+            docFetch = null // rebuild for the (possibly new) host
         }
         return baseUrl
     }
@@ -847,6 +726,25 @@ object UnJourUnFilmProvider : Provider, ProviderPortalUrl, ProviderConfigUrl {
             onChangeUrl()
         }
     }
+
+    // ── Service layer ───────────────────────────────────────────────────
+
+    data class CatalogueResponse(
+        @SerializedName("success") val success: Boolean = false,
+        @SerializedName("data") val data: CatalogueData? = null,
+    )
+
+    data class CatalogueData(
+        @SerializedName("html") val html: String = "",
+        @SerializedName("total") val total: Int = 0,
+        @SerializedName("pages") val pages: Int = 0,
+        @SerializedName("page") val page: Int = 0,
+    )
+
+    data class itemLink(
+        val embed_url: String?,
+        val type: String?
+    )
 
     private interface Service {
 
@@ -889,18 +787,28 @@ object UnJourUnFilmProvider : Provider, ProviderPortalUrl, ProviderConfigUrl {
             @Header("User-agent") user_agent: String = USER_AGENT
         ): Document
 
-        @GET("/")
-        suspend fun search(
-            @Query("s") query: String,
+        /**
+         * The site's catalogue/search endpoint. type ∈ movies|tvshows|seasons;
+         * empty type defaults to movies server-side. `search` does a full-text
+         * match; `genre` takes the WP genre slug; `tri` ∈ date|maj|alpha|rating.
+         */
+        @POST("wp-admin/admin-ajax.php")
+        @FormUrlEncoded
+        suspend fun catalogue(
+            @Field("action") action: String = "j1f_catalogue",
+            @Field("type") type: String,
+            @Field("genre") genre: String = "",
+            @Field("annee") annee: String = "",
+            @Field("qualite") qualite: String = "",
+            @Field("reseau") reseau: String = "",
+            @Field("decennie") decennie: String = "",
+            @Field("tri") tri: String = "date",
+            @Field("search") search: String = "",
+            @Field("page") page: Int = 1,
             @Header("User-agent") user_agent: String = USER_AGENT
-        ): Document
+        ): CatalogueResponse
 
-        @GET("films/page/{page}/")
-        suspend fun getMovies(
-            @Path("page") page: Int,
-            @Header("User-agent") user_agent: String = USER_AGENT
-        ): Document
-
+        /** Legacy dooplay player AJAX — still registered on the new theme. */
         @POST("wp-admin/admin-ajax.php")
         @FormUrlEncoded
         suspend fun getServers(
@@ -910,44 +818,5 @@ object UnJourUnFilmProvider : Provider, ProviderPortalUrl, ProviderConfigUrl {
             @Field("type") type: String = "movie",
             @Header("User-agent") user_agent: String = USER_AGENT
         ): itemLink
-
-        @GET("tvshows/page/{page}/")
-        suspend fun getTvShows(
-            @Path("page") page: Int,
-            @Header("User-agent") user_agent: String = USER_AGENT
-        ): Document
-
-        @GET("episodes/{id}/")
-        suspend fun getEpisode(
-            @Path("id") id: String,
-            @Header("User-agent") user_agent: String = USER_AGENT
-        ): Document
-
-        @GET("films/{id}/")
-        suspend fun getMovie(
-            @Path("id") id: String,
-            @Header("User-agent") user_agent: String = USER_AGENT,
-        ): Document
-
-        @GET("tvshows/{id}/")
-        suspend fun getTvShow(
-            @Path("id") id: String,
-            @Header("User-agent") user_agent: String = USER_AGENT
-        ): Document
-
-
-        @GET("genre/{genre}/page/{page}/")
-        suspend fun getGenre(
-            @Path("genre") genre: String,
-            @Path("page") page: Int,
-            @Header("User-agent") cookie: String = USER_AGENT
-        ): Document
-
-        @GET("cast/{id}/page/{page}")
-        suspend fun getPeople(
-            @Path("id") id: String,
-            @Path("page") page: Int,
-            @Header("User-agent") cookie: String = USER_AGENT
-        ): Document
     }
 }

@@ -36,6 +36,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.text.Charsets
 
 object MEGAKinoProvider : Provider, ProviderConfigUrl {
@@ -116,6 +117,7 @@ object MEGAKinoProvider : Provider, ProviderConfigUrl {
     private var serviceBaseUrl: String = defaultBaseUrl
 
     private var lastTokenTime = 0L
+    private var lastTokenFailTime = 0L
 
     private fun normalizedBaseUrl(): String =
         baseUrl.trim().removeSuffix("/") + "/"
@@ -190,22 +192,32 @@ object MEGAKinoProvider : Provider, ProviderConfigUrl {
     }
 
     private suspend fun ensureToken() {
-        if (System.currentTimeMillis() - lastTokenTime <= 10 * 60 * 1000) return
+        val now = System.currentTimeMillis()
+        if (now - lastTokenTime <= 10 * 60 * 1000) return
+        // The token endpoint can hang server-side (megakino.me stalls forever).
+        // Back off after a failed attempt so catalog calls don't each eat the budget.
+        if (now - lastTokenFailTime <= 90 * 1000) return
         try {
+            // Cap the whole handshake so getHome stays inside caller timeouts.
+            // NOTE: blocking execute() can't observe coroutine cancellation, so the
+            // per-call OkHttp timeouts below are what actually bound the walk.
+            val completed = kotlinx.coroutines.withTimeoutOrNull(12_000) {
             withContext(Dispatchers.IO) {
                 val noRedirectClient = OkHttpClient.Builder()
                     .cookieJar(cookieJar)
                     .followRedirects(false)
                     .followSslRedirects(false)
-                    .readTimeout(30, TimeUnit.SECONDS)
-                    .connectTimeout(30, TimeUnit.SECONDS)
+                    .callTimeout(8, TimeUnit.SECONDS)
+                    .connectTimeout(5, TimeUnit.SECONDS)
+                    .readTimeout(5, TimeUnit.SECONDS)
+                    .writeTimeout(5, TimeUnit.SECONDS)
                     .build()
 
                 // megakino.me token → 301 megakino19.com → 204 + Set-Cookie.
                 // Do not let OkHttp auto-follow cross-host redirects (that leaves
                 // yg_token only on the mirror). Walk hops manually and mirror cookies.
                 var currentUrl = absoluteUrl("index.php?yg=token").toHttpUrl()
-                repeat(5) {
+                repeat(2) {
                     val request = Request.Builder()
                         .url(currentUrl)
                         .header("User-Agent", BROWSER_UA)
@@ -235,10 +247,17 @@ object MEGAKinoProvider : Provider, ProviderConfigUrl {
                     currentUrl = nextUrl
                 }
             }
-            lastTokenTime = System.currentTimeMillis()
+                true
+            } ?: false
+            if (completed) {
+                lastTokenTime = System.currentTimeMillis()
+            } else {
+                lastTokenFailTime = System.currentTimeMillis()
+            }
         } catch (e: java.util.concurrent.CancellationException) {
             throw e
         } catch (_: Exception) {
+            lastTokenFailTime = System.currentTimeMillis()
         }
     }
 
@@ -370,11 +389,15 @@ object MEGAKinoProvider : Provider, ProviderConfigUrl {
 
             val resultFrom = (page - 1) * 20 + 1
 
-            val document = getService().search(
-                searchStart = page,
-                resultFrom = resultFrom,
-                story = query
-            )
+            // index.php?do=search hangs server-side on the current mirror —
+            // bound the call so search degrades to empty instead of stalling.
+            val document = withTimeoutOrNull(12_000) {
+                getService().search(
+                    searchStart = page,
+                    resultFrom = resultFrom,
+                    story = query
+                )
+            } ?: return emptyList()
 
             parseContentItems(document).filter { item ->
                 when (item) {
