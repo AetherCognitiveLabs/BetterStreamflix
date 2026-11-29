@@ -65,8 +65,12 @@ class CloudflareDocumentFetch(
         .cookieJar(cookieJar)
         .build()
 
-    private fun getResolver(): WebViewResolver =
-        resolver ?: WebViewResolver(BetterStreamflixApp.instance).also { resolver = it }
+    private fun getResolver(): WebViewResolver {
+        resolver?.let { return it }
+        val app = runCatching { BetterStreamflixApp.instance }.getOrNull()
+            ?: throw Exception("Cloudflare WebView bypass unavailable: no Application context (JVM test)")
+        return WebViewResolver(app).also { resolver = it }
+    }
 
     fun requiresClearance(html: String): Boolean {
         if (hasUsableContent(html)) return false

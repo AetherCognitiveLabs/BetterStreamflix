@@ -42,6 +42,21 @@ object SuperStreamProvider : Provider {
     override val baseUrl = url
 
     private val service = SuperStreamApiService.build()
+    private val serviceAlt by lazy { SuperStreamApiService.build(secondApiUrl) }
+
+    /** Primary API (showbox.shegu.net) is Cloudflare-fronted and 403s from some
+     *  networks; the mbpapi sibling serves the same modules — retry there. */
+    private suspend fun <T> withApiFallback(block: suspend (SuperStreamApiService, String) -> T): T =
+        try {
+            block(service, url).also {
+                if ((it as? retrofit2.Response<*>)?.isSuccessful == false)
+                    throw Exception("SuperStream API error response")
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            block(serviceAlt, secondApiUrl)
+        }
 
     // We do not want content scanners to notice this scraping going on so we've hidden all constants
     // The source has its origins in China so I added some extra security with banned words
@@ -136,23 +151,25 @@ object SuperStreamProvider : Provider {
         type: String,
         page: Int,
     ): List<SuperStreamApiService.HomeResponse> {
-        return service.getHome(
-            queryApi(
-                mapOf(
-                    "childmode" to "1",
-                    "app_version" to APP_VERSION,
-                    "appid" to appIdSecond,
-                    "module" to "Home_list_type_v2",
-                    "channel" to "Website",
-                    "page" to page.coerceAtLeast(0).toString(),
-                    "lang" to "en",
-                    "type" to type,
-                    "pagelimit" to "10",
-                    "expired_date" to "${getExpiryDate()}",
-                    "platform" to "android"
+        return withApiFallback { s, _ ->
+            s.getHome(
+                queryApi(
+                    mapOf(
+                        "childmode" to "1",
+                        "app_version" to APP_VERSION,
+                        "appid" to appIdSecond,
+                        "module" to "Home_list_type_v2",
+                        "channel" to "Website",
+                        "page" to page.coerceAtLeast(0).toString(),
+                        "lang" to "en",
+                        "type" to type,
+                        "pagelimit" to "10",
+                        "expired_date" to "${getExpiryDate()}",
+                        "platform" to "android"
+                    )
                 )
-            )
-        ).data
+            ).data
+        }
     }
 
     private suspend fun browseItems(type: String, page: Int): List<AppAdapter.Item> {
@@ -168,23 +185,25 @@ object SuperStreamProvider : Provider {
     }
 
     override suspend fun getHome(): List<Category> {
-        val response = service.getHome(
-            queryApi(
-                mapOf(
-                    "childmode" to "1",
-                    "app_version" to APP_VERSION,
-                    "appid" to appIdSecond,
-                    "module" to "Home_list_type_v2",
-                    "channel" to "Website",
-                    "page" to "0",
-                    "lang" to "en",
-                    "type" to "all",
-                    "pagelimit" to "10",
-                    "expired_date" to "${getExpiryDate()}",
-                    "platform" to "android"
+        val response = withApiFallback { s, _ ->
+            s.getHome(
+                queryApi(
+                    mapOf(
+                        "childmode" to "1",
+                        "app_version" to APP_VERSION,
+                        "appid" to appIdSecond,
+                        "module" to "Home_list_type_v2",
+                        "channel" to "Website",
+                        "page" to "0",
+                        "lang" to "en",
+                        "type" to "all",
+                        "pagelimit" to "10",
+                        "expired_date" to "${getExpiryDate()}",
+                        "platform" to "android"
+                    )
                 )
             )
-        )
+        }
 
         return response.data.map { home ->
             Category(
@@ -199,25 +218,27 @@ object SuperStreamProvider : Provider {
             return listOf()
         }
 
-        val response = service.search(
-            url,
-            queryApi(
-                mapOf(
-                    "childmode" to "1",
-                    "app_version" to "11.5",
-                    "appid" to appId,
-                    "module" to "Search3",
-                    "channel" to "Website",
-                    "page" to page.toString(),
-                    "lang" to "en",
-                    "type" to "all",
-                    "keyword" to query,
-                    "pagelimit" to "20",
-                    "expired_date" to "${getExpiryDate()}",
-                    "platform" to "android",
+        val response = withApiFallback { s, u ->
+            s.search(
+                u,
+                queryApi(
+                    mapOf(
+                        "childmode" to "1",
+                        "app_version" to "11.5",
+                        "appid" to appId,
+                        "module" to "Search3",
+                        "channel" to "Website",
+                        "page" to page.toString(),
+                        "lang" to "en",
+                        "type" to "all",
+                        "keyword" to query,
+                        "pagelimit" to "20",
+                        "expired_date" to "${getExpiryDate()}",
+                        "platform" to "android",
+                    )
                 )
             )
-        )
+        }
 
         return response.data.mapNotNull { data ->
             when (data.boxType) {
@@ -257,7 +278,7 @@ object SuperStreamProvider : Provider {
         browseItems("series", page).filterIsInstance<TvShow>()
 
     override suspend fun getMovie(id: String): Movie {
-        val data = service.getMovieById(
+        val data = withApiFallback { s, _ -> s.getMovieById(
             queryApi(
                 mapOf(
                     "childmode" to "1",
@@ -274,7 +295,7 @@ object SuperStreamProvider : Provider {
                     "group" to "",
                 )
             )
-        ).data
+        ) }.data
 
         val movie = Movie(
             id = data.id.toString(),
@@ -329,7 +350,7 @@ object SuperStreamProvider : Provider {
     }
 
     override suspend fun getTvShow(id: String): TvShow {
-        val data = service.getTvShowById(
+        val data = withApiFallback { s, _ -> s.getTvShowById(
             queryApi(
                 mapOf(
                     "childmode" to "1",
@@ -345,7 +366,7 @@ object SuperStreamProvider : Provider {
                     "tid" to id,
                 )
             )
-        ).data
+        ) }.data
 
         return TvShow(
             id = data.id.toString(),
@@ -386,7 +407,7 @@ object SuperStreamProvider : Provider {
     override suspend fun getEpisodesBySeason(seasonId: String): List<Episode> {
         val (tvShowId, seasonNumber) = seasonId.split("-")
 
-        val response = service.getEpisodes(
+        val response = withApiFallback { s, _ -> s.getEpisodes(
             queryApi(
                 mapOf(
                     "childmode" to "1",
@@ -403,7 +424,7 @@ object SuperStreamProvider : Provider {
                     "tid" to tvShowId
                 )
             )
-        )
+        ) }
 
         val episodes = response.data.map {
             Episode(
@@ -456,7 +477,7 @@ object SuperStreamProvider : Provider {
     override suspend fun getServers(id: String, videoType: Video.Type): List<Video.Server> {
         val sources = when (videoType) {
             is Video.Type.Movie -> {
-                service.getMovieSourceById(
+                withApiFallback { s, _ -> s.getMovieSourceById(
                     queryApi(
                         mapOf(
                             "childmode" to "1",
@@ -473,11 +494,11 @@ object SuperStreamProvider : Provider {
                             "group" to "",
                         )
                     )
-                ).data
+                ) }.data
             }
 
             is Video.Type.Episode -> {
-                service.getEpisodeSources(
+                withApiFallback { s, _ -> s.getEpisodeSources(
                     queryApi(
                         mapOf(
                             "childmode" to "1",
@@ -496,7 +517,7 @@ object SuperStreamProvider : Provider {
                             "group" to "",
                         )
                     )
-                ).data
+                ) }.data
             }
         }
 
@@ -504,7 +525,7 @@ object SuperStreamProvider : Provider {
 
         val subtitles = when (videoType) {
             is Video.Type.Movie -> {
-                service.getMovieSubtitlesById(
+                withApiFallback { s, _ -> s.getMovieSubtitlesById(
                     queryApi(
                         mapOf(
                             "childmode" to "1",
@@ -520,11 +541,11 @@ object SuperStreamProvider : Provider {
                             "platform" to "android",
                         )
                     )
-                ).data
+                ) }.data
             }
 
             is Video.Type.Episode -> {
-                service.getEpisodeSubtitles(
+                withApiFallback { s, _ -> s.getEpisodeSubtitles(
                     queryApi(
                         mapOf(
                             "childmode" to "1",
@@ -542,7 +563,7 @@ object SuperStreamProvider : Provider {
                             "lang" to "en",
                         )
                     )
-                ).data
+                ) }.data
             }
         }
 
@@ -715,7 +736,7 @@ object SuperStreamProvider : Provider {
     private interface SuperStreamApiService {
 
         companion object {
-            fun build(): SuperStreamApiService {
+            fun build(baseUrl: String = url): SuperStreamApiService {
                 val client = OkHttpClient.Builder().dns(DnsResolver.doh).addInterceptor { chain ->
                     val requestBuilder = chain.request().newBuilder()
                         .addHeader("Accept", "charset=utf-8")
@@ -725,7 +746,7 @@ object SuperStreamProvider : Provider {
                 }.build()
 
                 val retrofit = Retrofit.Builder()
-                    .baseUrl(url)
+                    .baseUrl(baseUrl)
                     .client(client)
                     .addConverterFactory(GsonConverterFactory.create())
                     .build()

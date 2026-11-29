@@ -16,7 +16,7 @@ import org.jsoup.nodes.Element
 import java.net.URLEncoder
 
 /**
- * Shahid4u (shahidd4u.day; reached via shaiid4u.net and rotating mirrors) —
+ * Shahid4u (shed4u.day; reached via shaiid4u.net and rotating mirrors) —
  * Arabic streaming site. The pages deliberately serve decoy /m/{hash} URLs
  * inside a `scraper-content` trap, and the real player markup only exists
  * after the site's JS + human-interaction beacon ran, so every document goes
@@ -27,8 +27,8 @@ object Shahid4uProvider : Provider {
 
     override val name = "Shahid4u"
     override val language = "ar"
-    override val logo = "https://shahidd4u.day/assets/images/logo.png"
-    override val baseUrl = "https://shahidd4u.day"
+    override val logo = "https://shed4u.day/assets/images/logo.png"
+    override val baseUrl = "https://shed4u.day"
 
     /**
      * Hosts the site commonly embeds; presence of any in the DOM means the
@@ -41,7 +41,7 @@ object Shahid4uProvider : Provider {
     )
 
     private val fetcher = CloudflareDocumentFetch(
-        host = "shahidd4u.day",
+        host = "shed4u.day",
         hasUsableContent = { html ->
             // The scraper-trap decoys stay in the DOM next to real content —
             // "usable" means a genuine embed is present, or the page simply

@@ -1,21 +1,18 @@
 package com.betterstreamflix.app.providers
 
+import androidx.core.net.toUri
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
+import com.betterstreamflix.app.utils.CloudflareDocumentFetch
 import com.betterstreamflix.app.utils.UserPreferences
 
 import com.betterstreamflix.app.adapters.AppAdapter
 import com.betterstreamflix.app.extractors.Extractor
 import com.betterstreamflix.app.models.*
-import com.betterstreamflix.app.utils.NetworkClient
-import com.tanasi.retrofit_jsoup.converter.JsoupConverterFactory
 import okhttp3.HttpUrl.Companion.toHttpUrl
-import org.json.JSONArray
 import org.jsoup.nodes.Document
-import retrofit2.Retrofit
-import retrofit2.http.GET
-import retrofit2.http.Url
+import org.jsoup.nodes.Element
 
 object TioAnimeProvider : Provider, ProviderConfigUrl {
     override val name = "TioAnime"
@@ -27,47 +24,41 @@ object TioAnimeProvider : Provider, ProviderConfigUrl {
     override suspend fun onChangeUrl(forceRefresh: Boolean): String = changeUrlMutex.withLock {
         baseUrl
     }
-    override val logo = "$baseUrl/assets/img/logo-dark.png"
+    override val logo = "$baseUrl/images/tioanime-icon.png"
     override val language = "es"
 
-    private val service = Retrofit.Builder().baseUrl("$baseUrl/")
-        .addConverterFactory(JsoupConverterFactory.create()).client(NetworkClient.default)
-        .build().create(Service::class.java)
-
-    private interface Service {
-        @GET
-        suspend fun page(@Url url: String): Document
+    private val fetcher by lazy {
+        CloudflareDocumentFetch(host = baseUrl.toUri().host ?: "tioanime.top")
     }
 
+    private suspend fun page(url: String): Document = fetcher.get(url)
+
     override suspend fun getHome(): List<Category> {
-        val document = service.page(baseUrl)
+        val document = page(baseUrl)
         return buildList {
-            parseHomeEpisodes(document).takeIf { it.isNotEmpty() }?.let { add(Category("Últimos episodios", it)) }
-            parseHomeSection(document, "Últimas Peliculas", movie = true)
-                .takeIf { it.isNotEmpty() }?.let { add(Category("Últimas Peliculas", it)) }
-            parseHomeSection(document, "Últimos Ovas")
-                .takeIf { it.isNotEmpty() }?.let { add(Category("Últimos Ovas", it)) }
-            parseHomeSection(document, "Últimos Especiales")
-                .takeIf { it.isNotEmpty() }?.let { add(Category("Últimos Especiales", it)) }
-            parseHomeSection(document, "Últimos Animes")
-                .takeIf { it.isNotEmpty() }?.let { add(Category("Últimos Animes", it)) }
+            homeEpisodes(document).takeIf { it.isNotEmpty() }
+                ?.let { add(Category("Últimos episodios", it)) }
+            homeSeries(document).takeIf { it.isNotEmpty() }
+                ?.let { add(Category("Últimas series", it)) }
         }
     }
 
     override suspend fun search(query: String, page: Int): List<AppAdapter.Item> {
         if (query.isBlank()) return GENRES
-        return parseDirectory(directoryPage(page, query = query))
+        val url = "$baseUrl/buscar".toHttpUrl().newBuilder()
+            .addQueryParameter("q", query).build().toString()
+        return parseCards(page(url))
     }
 
     override suspend fun getMovies(page: Int): List<Movie> =
-        parseDirectory(directoryPage(page, type = "1"), movieOverride = true).filterIsInstance<Movie>()
+        parseCards(directoryPage(page)).filterIsInstance<Movie>()
 
     override suspend fun getTvShows(page: Int): List<TvShow> =
-        parseDirectory(directoryPage(page, type = "0"), movieOverride = false).filterIsInstance<TvShow>()
+        parseCards(directoryPage(page)).filterIsInstance<TvShow>()
 
     override suspend fun getMovie(id: String): Movie {
         val slug = normalizeSlug(id)
-        val details = details(service.page(animeUrl(slug)), slug)
+        val details = details(page(animeUrl(slug)), slug)
         return Movie(
             id = slug, title = details.title, overview = details.overview,
             poster = details.poster, banner = details.poster, genres = details.genres,
@@ -77,176 +68,187 @@ object TioAnimeProvider : Provider, ProviderConfigUrl {
 
     override suspend fun getTvShow(id: String): TvShow {
         val slug = normalizeSlug(id)
-        val details = details(service.page(animeUrl(slug)), slug)
+        val details = details(page(animeUrl(slug)), slug)
         return TvShow(
             id = slug, title = details.title, overview = details.overview,
             poster = details.poster, banner = details.poster,
-            seasons = listOf(Season("${details.numericId}|$slug", 1, "Episodios", details.poster)),
+            seasons = listOf(Season("$slug|s1", 1, "Episodios", details.poster)),
             genres = details.genres, recommendations = details.recommendations
         )
     }
 
     override suspend fun getEpisodesBySeason(seasonId: String): List<Episode> {
-        val slug = seasonId.substringAfter('|')
-        return episodes(service.page(animeUrl(slug)), slug)
+        val slug = seasonId.substringBefore('|').ifBlank { seasonId }
+        return episodes(page(animeUrl(normalizeSlug(slug))))
     }
 
     override suspend fun getGenre(id: String, page: Int): Genre {
+        val url = if (id.startsWith("http")) id else "$baseUrl/genero/${normalizeSlug(id)}"
+        val paged = url.toHttpUrl().newBuilder()
+            .addQueryParameter("p", page.coerceAtLeast(1).toString()).build().toString()
         return Genre(
-            id, GENRES.firstOrNull { it.id == id }?.name
-                ?: id.replace('-', ' ').replaceFirstChar { it.uppercase() },
-            parseDirectory(directoryPage(page, genre = id)).mapNotNull { it as? Show })
+            id, id.substringAfter("/genero/").ifBlank { id }
+                .replace('-', ' ').replaceFirstChar { it.uppercase() },
+            parseCards(page(paged)).mapNotNull { it as? Show }
+        )
     }
 
     override suspend fun getPeople(id: String, page: Int): People =
         throw UnsupportedOperationException("TioAnime does not expose people pages")
 
     override suspend fun getServers(id: String, videoType: Video.Type): List<Video.Server> {
-        val episodeUrl = if (id.contains("/ver/")) absolute(id) else {
-            val slug = normalizeSlug(id)
-            episodes(service.page(animeUrl(slug)), slug).firstOrNull()?.id ?: return emptyList()
+        var document = page(absolute(id))
+        if (document.select("a.play-video[data-player]").isEmpty()) {
+            val firstEpisode = document.selectFirst("a[href*='/ver/']")?.attr("abs:href")
+                ?: return emptyList()
+            document = page(firstEpisode)
         }
-        val document = service.page(episodeUrl)
-        val source = document.select("script").firstNotNullOfOrNull { script ->
-            extractArray(script.data().ifBlank { script.html() }, "var videos")
-        } ?: return emptyList()
-        val videos = runCatching { JSONArray(source) }.getOrNull() ?: return emptyList()
-        return buildList {
-            for (i in 0 until videos.length()) {
-                val video = videos.optJSONArray(i) ?: continue
-                val label = video.optString(0).trim()
-                val url = video.optString(1).trim()
-                if (url.isBlank() || SUPPORTED_SERVERS.none { it.equals(label, true) }) continue
-                add(Video.Server(url, label, url))
-            }
+        return document.select("a.play-video[data-player]").mapNotNull { a ->
+            val encoded = a.attr("data-player").trim()
+            if (encoded.isBlank()) return@mapNotNull null
+            val url = runCatching {
+                String(android.util.Base64.decode(encoded, android.util.Base64.DEFAULT))
+            }.getOrNull()?.trim().orEmpty()
+            if (url.isBlank() || !url.startsWith("http")) return@mapNotNull null
+            val label = a.text().trim().ifBlank { "Server" }
+            if (SUPPORTED_SERVERS.none { it.equals(label, true) }) return@mapNotNull null
+            Video.Server(url, label, url)
         }.distinctBy { it.id }
     }
 
-    override suspend fun getVideo(server: Video.Server): Video = Extractor.extract(server.id, server)
+    override suspend fun getVideo(server: Video.Server): Video =
+        Extractor.extract(server.src.ifBlank { server.id }, server)
 
-    private suspend fun directoryPage(
-        page: Int,
-        query: String? = null,
-        type: String? = null,
-        genre: String? = null
-    ): Document {
-        val url = "$baseUrl/directorio".toHttpUrl().newBuilder().apply {
-            query?.let { addQueryParameter("q", it) }
-            type?.let { addQueryParameter("type[]", it) }
-            genre?.let { addQueryParameter("genero[]", it) }
-            addQueryParameter("p", page.coerceAtLeast(1).toString())
-        }.build().toString()
-        return service.page(url)
+    // ---- catalog --------------------------------------------------------
+
+    private suspend fun directoryPage(page: Int): Document {
+        val url = "$baseUrl/animes".toHttpUrl().newBuilder()
+            .addQueryParameter("p", page.coerceAtLeast(1).toString()).build().toString()
+        return page(url)
     }
 
-    private fun parseDirectory(document: Document, movieOverride: Boolean? = null): List<AppAdapter.Item> =
-        document.select("main article.anime").mapNotNull { article ->
-            val link = article.selectFirst("a[href*='/anime/']") ?: return@mapNotNull null
-            val slug = normalizeSlug(link.attr("href"));
-            val title = article.selectFirst("h3.title")?.text()?.trim().orEmpty()
-            if (slug.isBlank() || title.isBlank()) return@mapNotNull null
-            val poster = image(article.selectFirst("img")?.attr("src"))
-            val isMovie =
-                movieOverride ?: article.selectFirst(".anime-type-peli")?.text()?.contains("Película", true) == true
-            if (isMovie)
-                Movie(slug, title, poster = poster) else TvShow(slug, title, poster = poster)
+    /** Anime cards: `a[href*='/anime/']` wrapping `.series`/`.tarjeta` + title + optional type tag. */
+    private fun parseCards(document: Document): List<AppAdapter.Item> =
+        document.select("a[href*='/anime/']").mapNotNull { a ->
+            val href = a.attr("abs:href")
+            if (href.isBlank() || isAsset(href)) return@mapNotNull null
+            val slug = slugFromAnime(href)
+            if (slug.isBlank()) return@mapNotNull null
+            val title = a.selectFirst("h2,h3")?.text()?.trim().orEmpty()
+            if (title.isBlank()) return@mapNotNull null
+            val poster = image(a.selectFirst("img")?.let {
+                it.attr("data-src").ifBlank { it.attr("src") }
+            })
+            val type = a.selectFirst("span.opacity-75, .info_cap span, .seriedetails span")?.text()
+            if (isMovieType(type)) Movie(slug, title, poster = poster)
+            else TvShow(slug, title, poster = poster)
         }.distinctBy {
             when (it) {
-                is Movie -> "m:${it.id}"; is TvShow -> "t:${it.id}"; else -> it.toString()
-            }
-        }
-
-    private fun parseHomeSection(document: Document, heading: String, movie: Boolean = false): List<AppAdapter.Item> {
-        val section = document.select("section").firstOrNull {
-            it.selectFirst(".header .title")?.text()?.trim()?.equals(heading, ignoreCase = true) == true
-        } ?: return emptyList()
-        return section.select("article.anime").mapNotNull { article ->
-            val link = article.selectFirst("a[href*='/anime/']") ?: return@mapNotNull null
-            val slug = normalizeSlug(link.attr("href"));
-            val title = article.selectFirst("h3.title")?.text()?.trim().orEmpty()
-            if (slug.isBlank() || title.isBlank()) return@mapNotNull null
-            val poster = image(article.selectFirst("img")?.attr("src"))
-            if (movie) Movie(slug, title, poster = poster) else TvShow(slug, title, poster = poster)
-        }.distinctBy {
-            when (it) {
-                is Movie -> "movie:${it.id}"
-                is TvShow -> "tv:${it.id}"
+                is Movie -> "m:${it.id}"
+                is TvShow -> "t:${it.id}"
                 else -> it.toString()
             }
-        }.take(24)
-    }
+        }
 
-    private fun parseHomeEpisodes(document: Document): List<TvShow> =
-        document.select(".episodes article.episode").mapNotNull { article ->
-            val link = article.selectFirst("a[href*='/ver/']") ?: return@mapNotNull null
-            val epSlug = normalizeSlug(link.attr("href")).substringAfter("ver/")
-            val slug = epSlug.replace(Regex("-\\d+$"), "")
-            if (slug.isBlank()) return@mapNotNull null
-            val poster = article.selectFirst("img")?.attr("src")
-                ?.replace("/uploads/thumbs/", "/uploads/portadas/")
-            TvShow(
-                slug,
-                article.selectFirst("h3.title")?.text()?.trim().orEmpty(),
-                poster = image(poster)
-            )
+    private fun isMovieType(type: String?): Boolean =
+        type?.contains("pelicul", ignoreCase = true) == true
+
+    /** Homepage "Añadidos recientemente" — latest episode cards linking to /ver/. */
+    private fun homeEpisodes(document: Document): List<TvShow> =
+        document.select("a[href*='/ver/']").mapNotNull { a ->
+            val href = a.attr("abs:href")
+            val slug = slugFromVer(href) ?: return@mapNotNull null
+            val title = a.selectFirst("h3")?.text()?.trim()
+                ?.takeIf { it.isNotBlank() }
+                ?: a.selectFirst("img")?.attr("alt")?.trim()
+            TvShow(slug, title.orEmpty(), poster = image(posterSrc(a)))
         }.distinctBy { it.id }.take(24)
 
+    /** Homepage "Series recientes" — anime cards linking to /anime/. */
+    private fun homeSeries(document: Document): List<TvShow> =
+        parseCards(document).filterIsInstance<TvShow>().take(24)
+
+    private fun posterSrc(a: Element): String? =
+        a.selectFirst("img")?.let { it.attr("data-src").ifBlank { it.attr("src") } }
+
+    // ---- details ---------------------------------------------------------
+
     private fun details(document: Document, slug: String): Details {
-        val article = document.selectFirst("article.anime-single") ?: error("TioAnime detail not found: $slug")
-        val numericId =
-            Regex("""var\s+anime_info\s*=\s*\[\s*[\"'](\d+)""").find(document.html())?.groupValues?.get(1) ?: slug
-        return Details(
-            numericId, article.selectFirst("h1.title")?.text()?.trim().orEmpty(),
-            article.selectFirst("p.sinopsis")?.text()?.trim()?.takeIf { it.isNotBlank() },
-            image(article.selectFirst(".thumb img")?.attr("src")),
-            article.select("p.genres a[href*='genero=']")
-                .map { Genre(it.attr("href").substringAfter("genero="), it.text().trim()) },
-            emptyList()
-        )
+        val article = document.selectFirst("article.row")
+            ?: document.selectFirst("article")
+            ?: error("TioAnime detail not found: $slug")
+        val title = article.selectFirst("h1")?.text()?.trim().orEmpty()
+        val poster = image(article.selectFirst(".serieimgficha img, .thumb img, .series2 img")
+            ?.attr("src"))
+        val overview = sinopsisOf(article)
+        val genres = article.select("a[href*='/genero/']").map { a ->
+            Genre(
+                a.attr("abs:href").ifBlank { a.attr("href") },
+                a.text().trim().ifBlank { a.selectFirst("span")?.text().orEmpty() }
+            )
+        }.filter { it.name.isNotBlank() }.distinctBy { it.id }
+        return Details(slug, title, overview, poster, genres, emptyList())
     }
 
-    private fun episodes(document: Document, slug: String): List<Episode> {
-        val script =
-            document.select("script").firstOrNull { (it.data().ifBlank { it.html() }).contains("var episodes") }
-                ?: return emptyList()
-        val array = extractArray(script.data().ifBlank { script.html() }, "var episodes") ?: return emptyList()
-        val numbers = runCatching { JSONArray(array) }.getOrNull() ?: return emptyList()
-        return buildList {
-            for (i in 0 until numbers.length()) {
-                val number = numbers.optInt(i); if (number <= 0) continue
-                add(Episode("$baseUrl/ver/$slug-$number", number, "$slug - Episodio $number"))
-            }
-        }.sortedBy { it.number }
-    }
-
-    private fun extractArray(source: String, marker: String): String? {
-        val start = source.indexOf('[', source.indexOf(marker).takeIf { it >= 0 } ?: return null)
-        if (start < 0) return null
-        var depth = 0;
-        var quoted = false;
-        var escaped = false
-        for (i in start until source.length) {
-            when (val c = source[i]) {
-                '"' -> if (!escaped) quoted = !quoted
-                '\\' -> if (quoted) escaped = !escaped
-                else -> {
-                    escaped = false; if (!quoted && c == '[') depth++; if (!quoted && c == ']') {
-                        depth--; if (depth == 0) return source.substring(start, i + 1)
-                    }
-                }
-            }
+    private fun sinopsisOf(article: Element): String? {
+        val heading = article.select("h2").firstOrNull {
+            it.text().contains("sinopsis", ignoreCase = true)
         }
-        return null
+        heading?.nextElementSibling()?.takeIf { it.tagName() == "p" }
+            ?.text()?.trim()?.takeIf { it.isNotBlank() }?.let { return it }
+        return article.selectFirst("p.my-2.opacity-75, p.opacity-75")
+            ?.text()?.trim()?.takeIf { it.isNotBlank() }
+    }
+
+    private fun episodes(document: Document): List<Episode> =
+        document.select("a[href*='/ver/']").mapNotNull { a ->
+            val href = a.attr("abs:href")
+            if (href.isBlank()) return@mapNotNull null
+            val number = Regex("""-episodio-(\d+)""", RegexOption.IGNORE_CASE)
+                .find(href)?.groupValues?.get(1)?.toIntOrNull()
+                ?: Regex("""/(\d+)x(\d+)""").find(href)?.groupValues?.get(2)?.toIntOrNull()
+            Episode(
+                id = href,
+                title = a.selectFirst("h3,h2")?.text()?.trim()
+                    ?: "Episodio ${number ?: 0}",
+                number = number ?: 0,
+                poster = image(posterSrc(a))
+            )
+        }.distinctBy { it.id }
+            .sortedBy { it.number.takeIf { n -> n > 0 } ?: Int.MAX_VALUE }
+
+    // ---- helpers ---------------------------------------------------------
+
+    private fun isAsset(url: String): Boolean =
+        url.contains(".css") || url.contains(".js") ||
+            url.matches(Regex(""".*\.(png|jpe?g|webp|gif|svg|ico|woff2?|mp4)(\?.*)?$""", RegexOption.IGNORE_CASE))
+
+    private fun slugFromAnime(href: String): String {
+        var v = href.trim().substringBefore('?')
+        v = v.replace(Regex("""^https?://[^/]+"""), "")
+        v = v.trim('/').removePrefix("anime/")
+        return v.replace(Regex("""-episodio-\d+$"""), "")
+    }
+
+    private fun slugFromVer(href: String): String? {
+        val m = Regex("""/ver/([^/?#]+)""").find(href) ?: return null
+        val slug = m.groupValues[1]
+            .replace(Regex("""-episodio-\d+$""", RegexOption.IGNORE_CASE), "")
+            .trim()
+        return slug.ifBlank { null }
     }
 
     private fun normalizeSlug(value: String): String =
-        value.trim().substringAfter("tioanime.com/", value.trim()).substringBefore('?').trim('/').removePrefix("anime/")
+        slugFromAnime(value).ifBlank { value.trim().substringAfterLast('/') }
 
     private fun animeUrl(slug: String) = "$baseUrl/anime/${normalizeSlug(slug)}"
-    private fun absolute(value: String) =
+
+    private fun absolute(value: String): String =
         if (value.startsWith("http", true)) value else "$baseUrl/${value.trimStart('/')}"
 
-    private fun image(value: String?): String? = value?.trim()?.takeIf { it.isNotBlank() }?.let(::absolute)
+    private fun image(value: String?): String? =
+        value?.trim()?.takeIf { it.isNotBlank() && it.startsWith("http", true) }
+            ?: value?.trim()?.takeIf { it.isNotBlank() }?.let { "$baseUrl/${it.trimStart('/')}" }
 
     private data class Details(
         val numericId: String,
@@ -257,7 +259,10 @@ object TioAnimeProvider : Provider, ProviderConfigUrl {
         val recommendations: List<Show>
     )
 
-    private val SUPPORTED_SERVERS = setOf("Voe", "YourUpload")
+    private val SUPPORTED_SERVERS = setOf(
+        "filemoon", "voe", "uqload", "lulu", "mxdrop", "listeamed",
+        "dsvplay", "mega", "mp4upload"
+    )
     private val GENRES = listOf(
         "accion" to "Acción",
         "aventura" to "Aventuras",

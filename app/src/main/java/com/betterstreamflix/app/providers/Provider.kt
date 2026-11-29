@@ -182,8 +182,8 @@ interface Provider {
             CfGenericProvider(
                 name = "WeCima",
                 language = "ar",
-                baseUrl = "https://wecima.cx",
-                host = "wecima.cx",
+                baseUrl = "https://wecima.tips",
+                host = "wecima.tips",
             ) to ProviderSupport(movies = true, tvShows = true),
             CfGenericProvider(
                 name = "Cartoony",

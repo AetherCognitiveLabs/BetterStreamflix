@@ -73,7 +73,7 @@ object UserPreferences {
     const val PROVIDER_AUTH_USERNAME = "AUTH_USERNAME"
     const val PROVIDER_AUTH_PASSWORD = "AUTH_PASSWORD"
 
-    lateinit var providerCache: JSONObject
+    var providerCache: JSONObject = JSONObject()
 
     private inline fun debugLog(message: () -> String) {
         if (BuildConfig.DEBUG) {

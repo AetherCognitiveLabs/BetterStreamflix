@@ -52,7 +52,7 @@ object UnJourUnFilmProvider : Provider, ProviderPortalUrl, ProviderConfigUrl {
                 ?: field
         }
 
-    override val defaultBaseUrl: String = "https://1jour1film0826b.website/"
+    override val defaultBaseUrl: String = "https://1jour1film1126b.shop/"
     override val baseUrl: String = defaultBaseUrl
         get() {
             val cacheURL = UserPreferences.getProviderCache(this, UserPreferences.PROVIDER_URL)
