@@ -15,6 +15,7 @@ import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import okhttp3.OkHttpClient
+import okhttp3.Request
 import org.jsoup.nodes.Document
 import retrofit2.HttpException
 import retrofit2.Retrofit
@@ -916,6 +917,33 @@ object FrenchStreamProvider : Provider, ProviderPortalUrl, ProviderConfigUrl {
     private interface Service {
 
         companion object {
+            private val chalClient = OkHttpClient.Builder()
+                .dns(DnsResolver.doh)
+                .build()
+            private val chalCookieCache = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+            /** The mirrors gate every route behind a JS "Verification" interstitial
+             *  that sets `document.cookie="fsschal=<token>"` and reloads. The token
+             *  is a per-deployment secret embedded in that page — fetch it once
+             *  per host instead of hardcoding a value that rotates. */
+            private fun chalCookie(host: String): String {
+                chalCookieCache[host]?.let { return it }
+                val token = runCatching {
+                    val request = Request.Builder()
+                        .url("https://$host/")
+                        .header(
+                            "User-Agent",
+                            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
+                        )
+                        .build()
+                    chalClient.newCall(request).execute().use { response ->
+                        response.body?.string()
+                            ?.let { Regex("fsschal=([a-zA-Z0-9]+)").find(it)?.groupValues?.get(1) }
+                    }
+                }.getOrNull() ?: "k7x2m9q4v3b8"
+                return "fsschal=$token".also { chalCookieCache[host] = it }
+            }
+
             private val client = OkHttpClient.Builder()
                 .readTimeout(30, TimeUnit.SECONDS)
                 .connectTimeout(30, TimeUnit.SECONDS)
@@ -923,13 +951,9 @@ object FrenchStreamProvider : Provider, ProviderPortalUrl, ProviderConfigUrl {
                 .addInterceptor { chain ->
                     val original = chain.request()
                     val cookie = original.header("Cookie")
-                    val requestBuilder = original.newBuilder()
-                    if (cookie != null) {
-                        requestBuilder.header("Cookie", "$cookie; fsschal=1")
-                    } else {
-                        requestBuilder.header("Cookie", "fsschal=1")
-                    }
-                    chain.proceed(requestBuilder.build())
+                    val chal = chalCookie(original.url.host)
+                    val merged = if (cookie.isNullOrEmpty()) chal else "$cookie; $chal"
+                    chain.proceed(original.newBuilder().header("Cookie", merged).build())
                 }
                 .build()
 
