@@ -138,6 +138,7 @@ abstract class Extractor {
             VideoappExtractor(),
             TurbovioExtractor(),
             AbyssExtractor(),
+            EmbedbanditExtractor(),
             VidnestTmdbResolver()
         )
 

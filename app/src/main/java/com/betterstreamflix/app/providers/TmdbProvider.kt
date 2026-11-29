@@ -3,6 +3,7 @@ package com.betterstreamflix.app.providers
 import com.betterstreamflix.app.BuildConfig
 import com.betterstreamflix.app.adapters.AppAdapter
 import com.betterstreamflix.app.extractors.AfterDarkExtractor
+import com.betterstreamflix.app.extractors.EmbedbanditExtractor
 import com.betterstreamflix.app.extractors.Extractor
 import com.betterstreamflix.app.extractors.MoflixExtractor
 import com.betterstreamflix.app.extractors.VidzeeExtractor
@@ -1121,6 +1122,7 @@ class TmdbProvider private constructor(override val language: String) : Provider
                 if (language == "en") {
                     servers.addAll(VideasyExtractor().servers(videoType, language))
                     servers.addAll(VidnestTmdbResolver().servers(videoType))
+                    servers.addAll(EmbedbanditExtractor().servers(videoType))
                 }
                 // Optional last-resort embed that resolves without WebView.
                 servers.add(VixSrcExtractor().server(videoType))

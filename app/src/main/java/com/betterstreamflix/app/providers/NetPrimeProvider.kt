@@ -1,6 +1,7 @@
 package com.betterstreamflix.app.providers
 
 import com.betterstreamflix.app.adapters.AppAdapter
+import com.betterstreamflix.app.extractors.EmbedbanditExtractor
 import com.betterstreamflix.app.extractors.Extractor
 import com.betterstreamflix.app.extractors.PrimeSrcExtractor
 import com.betterstreamflix.app.extractors.TwoEmbedExtractor
@@ -157,6 +158,14 @@ object NetPrimeProvider : Provider {
             }.getOrDefault(emptyList())
         }
 
+        val embedbanditDeferred = async(Dispatchers.IO) {
+            runCatching {
+                EmbedbanditExtractor()
+                    .servers(videoType)
+                    .map { it.asNetPrime(it.name) }
+            }.getOrDefault(emptyList())
+        }
+
         val servers = mutableListOf<Video.Server>()
 
         /*
@@ -169,6 +178,7 @@ object NetPrimeProvider : Provider {
         servers += vidrockDeferred.await()
         servers += videasyDeferred.await()
         servers += vidnestDeferred.await()
+        servers += embedbanditDeferred.await()
 
         servers += VidLinkExtractor()
             .server(videoType)
