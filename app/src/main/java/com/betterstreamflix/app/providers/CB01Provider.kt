@@ -18,6 +18,7 @@ import com.betterstreamflix.app.models.Video
 import com.betterstreamflix.app.extractors.Extractor
 import com.betterstreamflix.app.utils.DnsResolver
 import com.betterstreamflix.app.utils.TmdbUtils
+import com.betterstreamflix.app.utils.UprotResolver
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import retrofit2.Retrofit
@@ -664,8 +665,9 @@ object CB01Provider : Provider, ProviderConfigUrl {
         // 1. Links from stayonline.pro or containing /msfi/
         if (isStayOnline || url.contains("/msfi/", ignoreCase = true)) {
             val uprotId = Regex("""/ms[a-zA-Z]+/([A-Za-z0-9+/=]+)""").find(url)?.groupValues?.getOrNull(1)
-                ?: return null
-            return callUprotApi(uprotId, "msi")
+                ?: return UprotResolver.resolve(url, isStayOnline = isStayOnline, allowInteractive = false)
+            callUprotApi(uprotId, "msi")?.let { return it }
+            return UprotResolver.resolve(url, isStayOnline = isStayOnline, allowInteractive = false)
         }
 
         // 2. Direct uprot.net links (/mse/): Try HTML base64 decoding first
@@ -688,8 +690,11 @@ object CB01Provider : Provider, ProviderConfigUrl {
         // 3. Fallback for direct uprot.net links when base64 fails
         val uprotId = Regex("""/ms[a-zA-Z]+/([A-Za-z0-9+/=]+)""").find(url)?.groupValues?.getOrNull(1)
             ?: return null
-        return callUprotApi(uprotId, "ms")
+        callUprotApi(uprotId, "ms")?.let { return it }
 
+        // 4. Upstream UprotResolver: remote config-driven API, non-interactive
+        // (no captcha dialog while building the server list).
+        return UprotResolver.resolve(url, isStayOnline = isStayOnline, allowInteractive = false)
     }
 
 
@@ -851,18 +856,16 @@ object CB01Provider : Provider, ProviderConfigUrl {
                                             addServer(stayUrl)
                                         } else if (lowerName.contains("maxstream")) {
                                             val finalMaxstream = resolveMaxstreamUrl(stayUrl, isStayOnline = true)
-                                            if (!finalMaxstream.isNullOrBlank()) {
-                                                addServer(finalMaxstream)
-                                            }
+                                            // Keep the raw uprot link as fallback — UprotResolver
+                                            // resolves it (with captcha if needed) at playback.
+                                            addServer(finalMaxstream ?: stayUrl)
                                         }
                                     }
                                 } catch (_: Exception) { }
                             }
                         } else if (normalized.contains("uprot.net", ignoreCase = true)) {
                             val finalMaxstream = resolveMaxstreamUrl(normalized, isStayOnline = false)
-                            if (!finalMaxstream.isNullOrBlank()) {
-                                addServer(finalMaxstream)
-                            }
+                            addServer(finalMaxstream ?: normalized)
                         } else {
                             addServer(normalized)
                         }
@@ -879,6 +882,7 @@ object CB01Provider : Provider, ProviderConfigUrl {
                     if (!finalMaxstream.isNullOrBlank()) {
                         servers.add(Video.Server(id = finalMaxstream, name = "Maxstream", src = finalMaxstream))
                     } else {
+                        // Raw uprot/stayonline link — resolved at playback via UprotResolver.
                         servers.add(Video.Server(id = watchUrl, name = "Maxstream", src = watchUrl))
                     }
                     return servers
@@ -931,18 +935,22 @@ object CB01Provider : Provider, ProviderConfigUrl {
                                         servers.add(Video.Server(id = targetUrl, name = "Mixdrop", src = targetUrl))
                                     } else if (name.contains("maxstream")) {
                                         val finalMaxstream = resolveMaxstreamUrl(targetUrl, isStayOnline = true)
-                                        if (!finalMaxstream.isNullOrBlank()) {
-                                            servers.add(Video.Server(id = finalMaxstream, name = "Maxstream", src = finalMaxstream))
-                                        }
+                                        servers.add(Video.Server(
+                                            id = finalMaxstream ?: targetUrl,
+                                            name = "Maxstream",
+                                            src = finalMaxstream ?: targetUrl
+                                        ))
                                     }
                                 }
                             } catch (_: Exception) { }
                         }
                     } else if (name.contains("maxstream") || href.contains("uprot.net", ignoreCase = true)) {
                         val finalMaxstream = resolveMaxstreamUrl(href, isStayOnline = false)
-                        if (!finalMaxstream.isNullOrBlank()) {
-                            servers.add(Video.Server(id = finalMaxstream, name = "Maxstream", src = finalMaxstream))
-                        }
+                        servers.add(Video.Server(
+                            id = finalMaxstream ?: href,
+                            name = "Maxstream",
+                            src = finalMaxstream ?: href
+                        ))
                     } else {
                         servers.add(Video.Server(id = href, name = if (name.contains("mixdrop")) "Mixdrop" else "Server", src = href))
                     }
@@ -954,6 +962,12 @@ object CB01Provider : Provider, ProviderConfigUrl {
     }
 
     override suspend fun getVideo(server: Video.Server): Video {
-        return Extractor.extract(server.src, server)
+        val targetUrl = if (UprotResolver.canHandle(server.src)) {
+            UprotResolver.resolve(server.src)
+                ?: throw Exception("Uprot resolution cancelled or failed")
+        } else {
+            server.src
+        }
+        return Extractor.extract(targetUrl, server.copy(src = targetUrl))
     }
 }

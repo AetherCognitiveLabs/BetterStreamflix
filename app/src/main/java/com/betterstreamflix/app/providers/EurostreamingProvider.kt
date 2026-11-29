@@ -13,7 +13,9 @@ import com.betterstreamflix.app.models.Show
 import com.betterstreamflix.app.models.TvShow
 import com.betterstreamflix.app.models.Video
 import com.betterstreamflix.app.utils.DnsResolver
+import com.betterstreamflix.app.utils.SafegoResolver
 import com.betterstreamflix.app.utils.TmdbUtils
+import com.betterstreamflix.app.utils.UprotResolver
 import com.betterstreamflix.app.utils.UserPreferences
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -373,6 +375,16 @@ object EurostreamingProvider : Provider, ProviderConfigUrl {
     }
 
     override suspend fun getVideo(server: Video.Server): Video {
-        return Extractor.extract(server.src.ifBlank { server.id }, server)
+        val src = server.src.ifBlank { server.id }
+        val target = when {
+            SafegoResolver.canHandle(src) ->
+                SafegoResolver.resolve(src)
+                    ?: throw Exception("Safego resolution cancelled or failed")
+            UprotResolver.canHandle(src) ->
+                UprotResolver.resolve(src)
+                    ?: throw Exception("Uprot resolution cancelled or failed")
+            else -> src
+        }
+        return Extractor.extract(target, server.copy(src = target))
     }
 }

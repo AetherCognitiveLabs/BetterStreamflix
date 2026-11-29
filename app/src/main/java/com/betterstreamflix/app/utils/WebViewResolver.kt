@@ -34,6 +34,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONTokener
+import java.io.ByteArrayInputStream
 import kotlin.coroutines.resume
 
 class WebViewResolver(context: Context) {
@@ -45,6 +46,85 @@ class WebViewResolver(context: Context) {
     private companion object {
         private const val INITIAL_SCALE = 85
         private const val PAGE_ZOOM = "0.85"
+
+        private val popupHosts = setOf(
+            "watchcolleague.com",
+            "kettledroopingcontinuation.com",
+            "portalfluently.com",
+            "flushpersist.com",
+            "cdn.show-sb.com",
+            "cdn.redgarto.com",
+            "workdeadlinededicate.com",
+            "pyppo.com",
+            "monetag.com",
+            "highperformancecpmgate.com",
+            "alwingulla.com",
+            "deloplen.com",
+            "propu.sh",
+            "onclickprediction.com",
+            "creativecdn.com",
+            "al5sm.com",
+            "nap5k.com",
+            "trade-llama.com",
+            "susanexpectcare.com",
+        )
+
+        // Ported from upstream streamflix WebViewResolver: neuters window.open,
+        // denies Notification prompts, swallows _blank ad clicks and removes
+        // floating ad/popunder overlays (incl. MutationObserver for late DOM).
+        private const val POPUP_BLOCKER_SCRIPT = """
+            (function() {
+              if (window.__streamflixPopupBlockerInstalled) return;
+              window.__streamflixPopupBlockerInstalled = true;
+              window.open = function() { return null; };
+              try {
+                window.Notification = {
+                  permission: 'denied',
+                  requestPermission: function() { return Promise.resolve('denied'); }
+                };
+              } catch (e) {}
+              document.addEventListener('click', function(event) {
+                var link = event.target && event.target.closest
+                  ? event.target.closest('a, area') : null;
+                if (link && (link.target === '_blank' || link.target === '_new')) {
+                  event.preventDefault();
+                  event.stopImmediatePropagation();
+                }
+              }, true);
+              function removeAdPopups(root) {
+                var nodes = (root || document).querySelectorAll
+                  ? (root || document).querySelectorAll('*') : [];
+                for (var i = 0; i < nodes.length; i++) {
+                  var el = nodes[i];
+                  if (el.id === 'playerPrepareModal' || el.closest('#playerPrepareModal')) continue;
+                  var text = ((el.id || '') + ' ' + (el.className || '') + ' ' +
+                    (el.getAttribute('aria-label') || '')).toLowerCase();
+                  var isAd = /(popup|popunder|pop-up|interstitial|advertisement|ad-overlay|partner-ad)/.test(text);
+                  var style = window.getComputedStyle(el);
+                  var isFloating = (style.position === 'fixed' || style.position === 'absolute') &&
+                      parseInt(style.zIndex || '0', 10) >= 10;
+                  if (isFloating) {
+                    var content = (el.innerText || '').toLowerCase();
+                    if (isAd || content.includes('download is ready') || content.includes('download in attesa') ||
+                        content.includes('check the installation') || content.includes('reminder (1)')) {
+                      el.remove();
+                    }
+                  } else if (isAd) {
+                    el.remove();
+                  }
+                }
+              }
+              removeAdPopups(document);
+              new MutationObserver(function(records) {
+                for (var i = 0; i < records.length; i++) {
+                  for (var j = 0; j < records[i].addedNodes.length; j++) {
+                    var node = records[i].addedNodes[j];
+                    if (node.nodeType === 1) removeAdPopups(node);
+                  }
+                }
+              }).observe(document.documentElement || document, { childList: true, subtree: true });
+            })();
+        """
     }
 
     data class Result(
@@ -204,6 +284,10 @@ class WebViewResolver(context: Context) {
                     val targetUrl = request?.url?.toString().orEmpty()
                     val isMainFrame = request?.isForMainFrame ?: true
                     if (targetUrl.isBlank()) return false
+                    if (isPopupRequest(targetUrl)) {
+                        Log.d(TAG, "[WebView] Blocked popup navigation: $targetUrl")
+                        return true
+                    }
                     val allowed = shouldAllowNavigation?.invoke(targetUrl, isMainFrame) ?: true
                     if (!allowed) {
                         Log.d(TAG, "[WebView] Blocked navigation: $targetUrl (mainFrame=$isMainFrame)")
@@ -211,8 +295,26 @@ class WebViewResolver(context: Context) {
                     return !allowed
                 }
 
+                override fun shouldInterceptRequest(
+                    view: WebView?,
+                    request: WebResourceRequest?,
+                ): WebResourceResponse? {
+                    val requestUrl = request?.url?.toString().orEmpty()
+                    val lowerUrl = requestUrl.lowercase()
+                    if (lowerUrl.startsWith("intent:") || lowerUrl.contains("#intent;")) {
+                        Log.d(TAG, "[WebView] Blocked intent resource: $requestUrl")
+                        return emptyBlockedResponse()
+                    }
+                    if (isPopupRequest(requestUrl)) {
+                        Log.d(TAG, "[WebView] Blocked popup resource: $requestUrl")
+                        return emptyBlockedResponse()
+                    }
+                    return null
+                }
+
                 override fun onPageFinished(view: WebView?, currentUrl: String?) {
                     Log.d(TAG, "[WebView] onPageFinished: $currentUrl")
+                    view?.evaluateJavascript(POPUP_BLOCKER_SCRIPT, null)
                     applyMobilePageZoomOnce(view, currentUrl)
                     mainHandler.postDelayed({
                         if (webView != null) {
@@ -690,6 +792,23 @@ class WebViewResolver(context: Context) {
                 Log.d(TAG, "[WebView] Simulated Mouse Click at ($relX, $relY)")
             }, 200)
         }
+    }
+
+    private fun isPopupRequest(url: String): Boolean {
+        val lower = url.lowercase()
+        if (lower.contains("/tag.min.js") || lower.contains("/tag.js")) return true
+        val host = runCatching {
+            android.net.Uri.parse(url).host.orEmpty().lowercase()
+        }.getOrDefault("")
+        return popupHosts.any { host == it || host.endsWith(".$it") }
+    }
+
+    private fun emptyBlockedResponse(): WebResourceResponse {
+        return WebResourceResponse(
+            "text/plain",
+            "UTF-8",
+            ByteArrayInputStream(ByteArray(0))
+        )
     }
 
     private fun cleanup() {
