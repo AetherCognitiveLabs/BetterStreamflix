@@ -21,9 +21,6 @@ import retrofit2.http.Headers
 import retrofit2.http.Url
 import java.io.File
 import java.util.concurrent.TimeUnit
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
-
 object CineCalidadProvider : Provider, ProviderConfigUrl {
 
     override val name = "CineCalidad"
@@ -95,52 +92,48 @@ object CineCalidadProvider : Provider, ProviderConfigUrl {
 
     override suspend fun getHome(): List<Category> {
         return try {
-            coroutineScope {
-                val mainPageDeferred = async { service.getPage(baseUrl) }
-                val actionPageDeferred = async { service.getPage("$baseUrl/genero-de-la-pelicula/accion/") }
-                val comedyPageDeferred = async { service.getPage("$baseUrl/genero-de-la-pelicula/comedia/") }
+            // Sequential on purpose: the host rate-limits bursts, and three
+            // parallel page loads intermittently come back empty/403.
+            val mainDocument = service.getPage(baseUrl)
+            val actionDocument = service.getPage("$baseUrl/genero-de-la-pelicula/accion/")
+            val comedyDocument = service.getPage("$baseUrl/genero-de-la-pelicula/comedia/")
 
-                val mainDocument = mainPageDeferred.await()
-                val actionDocument = actionPageDeferred.await()
-                val comedyDocument = comedyPageDeferred.await()
+            val categories = mutableListOf<Category>()
 
-                val categories = mutableListOf<Category>()
+            val featuredShows = mainDocument.select("aside#dtw_content_featured-3 li").mapNotNull {
+                val a = it.selectFirst("a") ?: return@mapNotNull null
+                val href = a.attr("href")
+                val title = a.attr("title")
+                val imageUrl = a.selectFirst("img")?.attr("data-src")
 
-                val featuredShows = mainDocument.select("aside#dtw_content_featured-3 li").mapNotNull {
-                    val a = it.selectFirst("a") ?: return@mapNotNull null
-                    val href = a.attr("href")
-                    val title = a.attr("title")
-                    val imageUrl = a.selectFirst("img")?.attr("data-src")
-
-                    if (href.contains("/ver-pelicula/")) {
-                        Movie(id = href, title = title, banner = imageUrl)
-                    } else if (href.contains("/ver-serie/")) {
-                        TvShow(id = href, title = title, banner = imageUrl)
-                    } else {
-                        null
-                    }
+                if (href.contains("/ver-pelicula/")) {
+                    Movie(id = href, title = title, banner = imageUrl)
+                } else if (href.contains("/ver-serie/")) {
+                    TvShow(id = href, title = title, banner = imageUrl)
+                } else {
+                    null
                 }
-                if (featuredShows.isNotEmpty()) {
-                    categories.add(Category(Category.FEATURED, featuredShows))
-                }
-
-                val latestReleases = parseShows(mainDocument.select("article.item[id^=post-]"))
-                if (latestReleases.isNotEmpty()) {
-                    categories.add(Category("Últimos Estrenos", latestReleases))
-                }
-
-                val actionShows = parseShows(actionDocument.select("article.item[id^=post-]"))
-                if (actionShows.isNotEmpty()) {
-                    categories.add(Category("Acción", actionShows))
-                }
-
-                val comedyShows = parseShows(comedyDocument.select("article.item[id^=post-]"))
-                if (comedyShows.isNotEmpty()) {
-                    categories.add(Category("Comedia", comedyShows))
-                }
-
-                categories
             }
+            if (featuredShows.isNotEmpty()) {
+                categories.add(Category(Category.FEATURED, featuredShows))
+            }
+
+            val latestReleases = parseShows(mainDocument.select("article.item[id^=post-]"))
+            if (latestReleases.isNotEmpty()) {
+                categories.add(Category("Últimos Estrenos", latestReleases))
+            }
+
+            val actionShows = parseShows(actionDocument.select("article.item[id^=post-]"))
+            if (actionShows.isNotEmpty()) {
+                categories.add(Category("Acción", actionShows))
+            }
+
+            val comedyShows = parseShows(comedyDocument.select("article.item[id^=post-]"))
+            if (comedyShows.isNotEmpty()) {
+                categories.add(Category("Comedia", comedyShows))
+            }
+
+            categories
         } catch (e: java.util.concurrent.CancellationException) {
             throw e
         } catch (e: Exception) {
