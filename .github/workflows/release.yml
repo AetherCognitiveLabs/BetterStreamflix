@@ -30,8 +30,82 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  validate:
+    name: Strings + Unit tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup JDK environment
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/') }}
+
+      - name: Access optional secrets
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          RABBITSTREAM_SOURCE_API: ${{ secrets.RABBITSTREAM_SOURCE_API }}
+          TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
+          TRAKT_CLIENT_SECRET: ${{ secrets.TRAKT_CLIENT_SECRET }}
+          SIMKL_CLIENT_ID: ${{ secrets.SIMKL_CLIENT_ID }}
+        run: |
+          touch local.properties
+          if [ -n "$TMDB_API_KEY" ]; then
+            echo "TMDB_API_KEY=$TMDB_API_KEY" >> local.properties
+          fi
+          if [ -n "$RABBITSTREAM_SOURCE_API" ]; then
+            echo "RABBITSTREAM_SOURCE_API=$RABBITSTREAM_SOURCE_API" >> local.properties
+          fi
+          if [ -n "$TRAKT_CLIENT_ID" ]; then
+            echo "TRAKT_CLIENT_ID=$TRAKT_CLIENT_ID" >> local.properties
+          fi
+          if [ -n "$SIMKL_CLIENT_ID" ]; then
+            echo "SIMKL_CLIENT_ID=$SIMKL_CLIENT_ID" >> local.properties
+          fi
+          if [ -n "${{ secrets.GOOGLE_DRIVE_API_KEY }}" ]; then
+            echo "GOOGLE_DRIVE_API_KEY=${{ secrets.GOOGLE_DRIVE_API_KEY }}" >> local.properties
+          fi
+
+      - name: Generate native-lib.cpp from template
+        env:
+          UPROT_API_BASE: ${{ secrets.UPROT_API_BASE }}
+          UPROT_SIGN_KEY: ${{ secrets.UPROT_SIGN_KEY }}
+          UPROT_DIRECT_API_BASE: ${{ secrets.UPROT_DIRECT_API_BASE }}
+          UPROT_DIRECT_KEY: ${{ secrets.UPROT_DIRECT_KEY }}
+        run: |
+          if [ -n "$UPROT_DIRECT_KEY" ] || [ -n "$UPROT_API_BASE" ]; then
+            sed -e "s|{{UPROT_API_BASE}}|$UPROT_API_BASE|g" \
+                -e "s|{{UPROT_SIGN_KEY}}|$UPROT_SIGN_KEY|g" \
+                -e "s|{{UPROT_DIRECT_API_BASE}}|$UPROT_DIRECT_API_BASE|g" \
+                -e "s|{{UPROT_DIRECT_KEY}}|$UPROT_DIRECT_KEY|g" \
+                app/src/main/cpp/native-lib.cpp.template > app/src/main/cpp/native-lib.cpp
+          elif [ -f app/src/main/cpp/native-lib.cpp.template ] && [ ! -f app/src/main/cpp/native-lib.cpp ]; then
+            cp app/src/main/cpp/native-lib.cpp.template app/src/main/cpp/native-lib.cpp
+          fi
+
+      - name: Make Gradle executable
+        run: chmod +x ./gradlew
+
+      - name: Check duplicate strings
+        run: |
+          chmod +x ./scripts/check_duplicate_strings.sh
+          ./scripts/check_duplicate_strings.sh
+
+      - name: Unit tests
+        run: ./gradlew :app:testDebugUnitTest --stacktrace
+
   build-and-release:
     name: Release APK (${{ matrix.name }})
+    needs: validate
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -118,9 +192,6 @@ jobs:
           else
             sed -i '/^APP_LAYOUT=/d' local.properties || true
           fi
-
-      - name: Unit tests before release assemble
-        run: ./gradlew :app:testDebugUnitTest --stacktrace
 
       - name: Build release APK
         env:
