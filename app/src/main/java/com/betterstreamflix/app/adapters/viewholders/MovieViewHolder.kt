@@ -887,7 +887,7 @@ class MovieViewHolder(
                 !status.isNullOrBlank() -> status
                 else -> context.getString(R.string.home_swiper_now_playing)
             }
-            visibility = if (text.isNullOrBlank()) View.GONE else View.VISIBLE
+            visibility = if (text.isNullOrBlank() || text.toString().equals("TV", true) || text.toString().equals("Movie", true)) View.GONE else View.VISIBLE
         }
 
         val openMovie = View.OnClickListener { view ->

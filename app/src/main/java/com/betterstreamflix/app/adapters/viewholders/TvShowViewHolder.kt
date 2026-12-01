@@ -770,7 +770,7 @@ class TvShowViewHolder(
                 !status.isNullOrBlank() -> status
                 else -> context.getString(R.string.home_swiper_all_episodes)
             }
-            visibility = if (text.isNullOrBlank()) View.GONE else View.VISIBLE
+            visibility = if (text.isNullOrBlank() || text.toString().equals("TV", true) || text.toString().equals("Movie", true)) View.GONE else View.VISIBLE
         }
 
         val openTvShow = View.OnClickListener {
