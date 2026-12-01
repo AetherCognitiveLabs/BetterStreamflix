@@ -70,8 +70,8 @@
       colorOnSurface* must still exist on the activity theme (see themes.xml).
     -->
     <style tools:targetApi="p" name="TextAppearance.CinemaInk.Hero" parent="TextAppearance.AppCompat.Large">
-        <item name="android:fontFamily">@font/syne_family</item>
-        <item name="fontFamily">@font/syne_family</item>
+        <item name="android:fontFamily">@font/outfit_family</item>
+        <item name="fontFamily">@font/outfit_family</item>
         <item name="android:fontVariationSettings">\"wght\" 800</item>
         <item name="android:textSize">34sp</item>
         <item name="android:textStyle">bold</item>
@@ -80,8 +80,8 @@
     </style>
 
     <style tools:targetApi="p" name="TextAppearance.CinemaInk.Brand" parent="TextAppearance.AppCompat.Large">
-        <item name="android:fontFamily">@font/syne_family</item>
-        <item name="fontFamily">@font/syne_family</item>
+        <item name="android:fontFamily">@font/outfit_family</item>
+        <item name="fontFamily">@font/outfit_family</item>
         <item name="android:fontVariationSettings">\"wght\" 800</item>
         <item name="android:textSize">28sp</item>
         <item name="android:textStyle">bold</item>
