@@ -248,7 +248,7 @@ class TmdbLogoPickerTest {
     }
 
     @Test
-    fun searchHitRequiresVotesOrPopularityAndTitleSimilarity() {
+    fun searchHitAcceptsExactNicheTitlesAndRejectsWeakMatches() {
         assertTrue(
             TmdbLogoPicker.isAcceptableSearchHit(
                 voteCount = 50,
@@ -267,11 +267,20 @@ class TmdbLogoPickerTest {
                 normalize = ::normalize,
             ),
         )
-        assertFalse(
+        assertTrue(
             TmdbLogoPicker.isAcceptableSearchHit(
                 voteCount = 10,
                 popularity = 5f,
                 queryTitle = "Fight Club",
+                candidateTitles = listOf("Fight Club"),
+                normalize = ::normalize,
+            ),
+        )
+        assertFalse(
+            TmdbLogoPicker.isAcceptableSearchHit(
+                voteCount = 10,
+                popularity = 5f,
+                queryTitle = "Fight Clb",
                 candidateTitles = listOf("Fight Club"),
                 normalize = ::normalize,
             ),

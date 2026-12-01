@@ -230,16 +230,26 @@ object TmdbLogoPicker {
         releaseYear: Int? = null,
         candidateYear: Int? = null,
     ): Boolean {
+        val query = normalize(queryTitle)
+        val candidates = candidateTitles
+            .asSequence()
+            .filterNotNull()
+            .map(normalize)
+            .filter { it.length >= LogoConstants.MIN_TITLE_MATCH_LENGTH }
+            .toList()
+        val strongTitleMatch = candidates.any { titlesMatch(query, it) }
         val popularEnough =
             voteCount >= LogoConstants.MIN_SEARCH_VOTE_COUNT ||
                 popularity >= LogoConstants.MIN_SEARCH_POPULARITY
-        if (!popularEnough) return false
+        // Niche broadcaster catalogues often have correct but low-vote TMDb entries.
+        // Do not reject an exact/prefix title hit merely because it is unpopular.
+        if (!strongTitleMatch && !popularEnough) return false
         if (releaseYear != null && candidateYear != null &&
             kotlin.math.abs(releaseYear - candidateYear) > 1
         ) {
             return false
         }
-        return titlesSimilarEnough(queryTitle, candidateTitles, normalize)
+        return strongTitleMatch || candidates.any { fuzzyCloseEnough(query, it) }
     }
 
     fun titlesSimilarEnough(

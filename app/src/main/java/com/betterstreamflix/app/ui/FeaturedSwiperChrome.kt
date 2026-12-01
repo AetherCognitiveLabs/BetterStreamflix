@@ -1,8 +1,6 @@
 package com.betterstreamflix.app.ui
 
 import android.content.Context
-import android.graphics.RenderEffect
-import android.graphics.Shader
 import android.os.Build
 import android.view.View
 import android.widget.TextView
@@ -47,17 +45,10 @@ object FeaturedSwiperChrome {
     private const val MAX_ARTWORK_WIDTH = 3840
     private const val MAX_ARTWORK_HEIGHT = 2560
 
-    /**
-     * Soft-focus the hero art: provider banners are often low-res and upscale
-     * into visible pixelation across a tall card. A light GPU blur reads as
-     * filmic depth instead. API 31+ only — older devices keep scrim-only art.
-     * Called unconditionally per bind so recycled views never keep a stale effect.
-     */
+    /** Clear stale render effects on recycled hero art; artwork itself stays sharp. */
     fun softFocusBackdrop(view: View) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            view.setRenderEffect(
-                RenderEffect.createBlurEffect(18f, 18f, Shader.TileMode.CLAMP),
-            )
+            view.setRenderEffect(null)
         }
     }
 
