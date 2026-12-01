@@ -39,7 +39,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:fontFamily="@font/syne_family"
+                android:fontFamily="@font/outfit_family"
                 android:text="@string/profile_create_title"
                 android:textAppearance="@style/TextAppearance.CinemaInk.Title"
                 android:textColor="@color/profile_text_primary"

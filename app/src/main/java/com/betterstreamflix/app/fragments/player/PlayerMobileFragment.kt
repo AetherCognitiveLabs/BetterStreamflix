@@ -4762,12 +4762,11 @@ class PlayerMobileFragment : Fragment(),
 
         runCatching {
             CastPlaybackHub.ensureCastContext(requireContext())
-            CastButtonFactory.setUpMediaRouteButton(requireContext(), routeButton)
             routeButton.isVisible = true
             // Unified cast sheet — DLNA/Tizen renderers, Smart-TV remote, mirroring.
             // The MediaRouteButton keeps its icon/state; tapping opens the sheet,
             // whose Chromecast row owns the actual Google route dialog.
-            routeButton.setOnClickListener {
+            com.betterstreamflix.app.ui.CastSheet.bindSheetOnlyRouteButton(routeButton) {
                 com.betterstreamflix.app.ui.CastSheet.show(
                     requireContext(),
                     castSheetCallbacks,

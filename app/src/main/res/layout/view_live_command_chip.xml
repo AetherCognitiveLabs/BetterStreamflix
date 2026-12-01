@@ -5,7 +5,7 @@
     android:layout_margin="4dp"
     android:background="@drawable/bg_download_filter_chip"
     android:ellipsize="end"
-    android:fontFamily="@font/manrope_family"
+    android:fontFamily="@font/outfit_family"
     android:foreground="@drawable/fg_tv_focus_ring"
     android:maxLines="1"
     android:minHeight="36dp"

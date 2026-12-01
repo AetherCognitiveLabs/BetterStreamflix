@@ -4542,10 +4542,9 @@ class PlayerTvFragment : Fragment(),
                     androidx.appcompat.R.style.Theme_AppCompat,
                 )
                 CastPlaybackHub.ensureCastContext(requireContext())
-                CastButtonFactory.setUpMediaRouteButton(castContext, routeButton)
                 routeButton.isVisible = true
                 // Unified cast sheet — DLNA/Tizen renderers, Smart-TV remote, mirroring.
-                routeButton.setOnClickListener {
+                com.betterstreamflix.app.ui.CastSheet.bindSheetOnlyRouteButton(routeButton) {
                     com.betterstreamflix.app.ui.CastSheet.show(castContext, castSheetCallbacks)
                 }
 

@@ -51,7 +51,7 @@
             android:layout_gravity="top|start"
             android:layout_margin="8dp"
             android:background="@drawable/bg_detail_trailer_official_badge"
-            android:fontFamily="@font/manrope_family"
+            android:fontFamily="@font/outfit_family"
             android:paddingStart="8dp"
             android:paddingTop="3dp"
             android:paddingEnd="8dp"

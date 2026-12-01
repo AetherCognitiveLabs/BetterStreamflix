@@ -12,7 +12,7 @@
         android:id="@+id/tv_favorite_section_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/manrope_family"
+        android:fontFamily="@font/outfit_family"
         android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
         android:textColor="?android:attr/textColorPrimary"
         android:textStyle="bold"

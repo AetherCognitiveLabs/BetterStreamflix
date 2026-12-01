@@ -27,6 +27,9 @@ interface TvShowDao {
     @Query("UPDATE tv_shows SET banner = :banner WHERE id = :id")
     fun updateBanner(id: String, banner: String?)
 
+    @Query("UPDATE tv_shows SET poster = :poster WHERE id = :id")
+    fun updatePoster(id: String, poster: String?)
+
     @Query("SELECT * FROM tv_shows WHERE id = :id")
     fun getByIdAsFlow(id: String): Flow<TvShow?>
 

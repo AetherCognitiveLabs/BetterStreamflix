@@ -24,7 +24,7 @@
             android:id="@+id/tv_offline_studio_controls_intro"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/manrope_family"
+            android:fontFamily="@font/outfit_family"
             android:paddingStart="4dp"
             android:paddingEnd="4dp"
             android:paddingBottom="10dp"
@@ -44,7 +44,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/manrope_family"
+                android:fontFamily="@font/outfit_family"
                 android:text="@string/offline_studio_smart_title"
                 android:textColor="#FFFFFFFF"
                 android:textSize="16sp"
@@ -72,7 +72,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:fontFamily="@font/manrope_family"
+                android:fontFamily="@font/outfit_family"
                 android:textColor="#99FFFFFF"
                 android:textSize="12sp"
                 tools:text="Quota load · 4 across 2 series · max 3 each" />
@@ -88,7 +88,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:fontFamily="@font/manrope_family"
+                    android:fontFamily="@font/outfit_family"
                     android:text="@string/settings_download_smart_lookahead"
                     android:textColor="#E6FFFFFF"
                     android:textSize="14sp" />
@@ -139,7 +139,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:fontFamily="@font/manrope_family"
+                    android:fontFamily="@font/outfit_family"
                     android:text="@string/offline_studio_series_quota"
                     android:textColor="#E6FFFFFF"
                     android:textSize="14sp" />
@@ -208,7 +208,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/manrope_family"
+                android:fontFamily="@font/outfit_family"
                 android:text="@string/offline_studio_storage_title"
                 android:textColor="#FFFFFFFF"
                 android:textSize="16sp"
@@ -219,7 +219,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:fontFamily="@font/manrope_family"
+                android:fontFamily="@font/outfit_family"
                 android:textColor="#CCFFFFFF"
                 android:textSize="13sp"
                 tools:text="Soft limit 20 GB · up to 2 parallel" />
@@ -245,7 +245,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:fontFamily="@font/manrope_family"
+                android:fontFamily="@font/outfit_family"
                 android:textColor="#99FFFFFF"
                 android:textSize="12sp"
                 tools:text="Wi‑Fi window off" />
@@ -261,7 +261,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:fontFamily="@font/manrope_family"
+                    android:fontFamily="@font/outfit_family"
                     android:text="@string/settings_download_soft_limit"
                     android:textColor="#E6FFFFFF"
                     android:textSize="14sp" />
@@ -315,7 +315,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:fontFamily="@font/manrope_family"
+                    android:fontFamily="@font/outfit_family"
                     android:text="@string/offline_studio_max_concurrent"
                     android:textColor="#E6FFFFFF"
                     android:textSize="14sp" />
@@ -368,7 +368,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/manrope_family"
+                android:fontFamily="@font/outfit_family"
                 android:text="@string/offline_studio_packs_title"
                 android:textColor="#FFFFFFFF"
                 android:textSize="16sp"
@@ -379,7 +379,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:fontFamily="@font/manrope_family"
+                android:fontFamily="@font/outfit_family"
                 android:textColor="#CCFFFFFF"
                 android:textSize="13sp"
                 tools:text="2 season packs ready to share" />

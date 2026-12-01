@@ -27,6 +27,9 @@ interface MovieDao {
     @Query("UPDATE movies SET banner = :banner WHERE id = :id")
     fun updateBanner(id: String, banner: String?)
 
+    @Query("UPDATE movies SET poster = :poster WHERE id = :id")
+    fun updatePoster(id: String, poster: String?)
+
     @Query("SELECT * FROM movies WHERE id = :id")
     fun getByIdAsFlow(id: String): Flow<Movie?>
 

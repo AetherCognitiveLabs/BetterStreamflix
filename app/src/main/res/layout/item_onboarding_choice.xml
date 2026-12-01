@@ -4,7 +4,7 @@
     android:layout_height="wrap_content"
     android:background="@drawable/bg_onboarding_choice"
     android:focusable="true"
-    android:fontFamily="@font/manrope_family"
+    android:fontFamily="@font/outfit_family"
     android:gravity="center_vertical"
     android:minHeight="48dp"
     android:paddingHorizontal="16dp"

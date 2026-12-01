@@ -1,6 +1,7 @@
 package com.betterstreamflix.app.cast
 
 import android.content.Context
+import android.net.wifi.WifiManager
 import android.util.Base64
 import android.util.Log
 import androidx.core.content.edit
@@ -19,6 +20,10 @@ import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
 import org.json.JSONObject
+import java.net.DatagramPacket
+import java.net.DatagramSocket
+import java.net.InetAddress
+import java.net.URL
 import java.security.SecureRandom
 import java.security.cert.X509Certificate
 import java.util.concurrent.ConcurrentHashMap
@@ -51,7 +56,8 @@ class SmartTvBridge private constructor(context: Context) {
         enum class Kind { TIZEN, WEBOS }
     }
 
-    private val prefs = context.applicationContext
+    private val appContext = context.applicationContext
+    private val prefs = appContext
         .getSharedPreferences("smart-tv-bridge", Context.MODE_PRIVATE)
     private val sockets = ConcurrentHashMap<String, WebSocket>()
     private val pendingCommands = ConcurrentHashMap<String, Int>()
@@ -109,6 +115,71 @@ class SmartTvBridge private constructor(context: Context) {
 
     private fun setStatus(id: String, s: String) {
         _status.value = _status.value + (id to s)
+    }
+
+
+    /** Show a discovered TV without opening its pairing socket or remembering it yet. */
+    fun registerDiscovered(device: TvDevice) {
+        if (_devices.value.any { it.id == device.id || it.host == device.host }) return
+        _devices.value = _devices.value + device
+        setStatus(device.id, "found — tap to connect")
+    }
+
+    /** Persist only after the user explicitly connects/pairs a discovered TV. */
+    fun rememberDevice(device: TvDevice) {
+        val list = _devices.value.filter { it.id != device.id && it.host != device.host } + device
+        _devices.value = list
+        persist(list)
+    }
+
+    /**
+     * Samsung exposes its Tizen remote-control receiver through SSDP as
+     * urn:samsung.com:device:RemoteControlReceiver:1. The generic DLNA search
+     * misses many newer sets, so probe that target explicitly.
+     */
+    suspend fun discoverTizen(timeoutMs: Long = 3200): List<TvDevice> = withContext(Dispatchers.IO) {
+        val wifi = appContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+        val lock = wifi?.createMulticastLock("bsf-tizen-ssdp")?.apply {
+            setReferenceCounted(true)
+            acquire()
+        }
+        try {
+            val msg = (
+                "M-SEARCH * HTTP/1.1\r\n" +
+                    "HOST: 239.255.255.250:1900\r\n" +
+                    "MAN: \"ssdp:discover\"\r\n" +
+                    "MX: 2\r\n" +
+                    "ST: urn:samsung.com:device:RemoteControlReceiver:1\r\n\r\n"
+                ).toByteArray()
+            val responses = mutableListOf<String>()
+            DatagramSocket().use { sock ->
+                sock.soTimeout = 350
+                sock.send(DatagramPacket(msg, msg.size, InetAddress.getByName("239.255.255.250"), 1900))
+                val deadline = System.currentTimeMillis() + timeoutMs
+                val buf = ByteArray(4096)
+                while (System.currentTimeMillis() < deadline) {
+                    try {
+                        val pkt = DatagramPacket(buf, buf.size)
+                        sock.receive(pkt)
+                        responses += String(pkt.data, 0, pkt.length)
+                    } catch (_: java.net.SocketTimeoutException) {
+                    }
+                }
+            }
+            responses.mapNotNull { text ->
+                val location = Regex("""LOCATION:\s*(\S+)""", RegexOption.IGNORE_CASE)
+                    .find(text)?.groupValues?.get(1)?.trim() ?: return@mapNotNull null
+                val host = runCatching { URL(location).host }.getOrNull() ?: return@mapNotNull null
+                val name = Regex("""(?:X-AV-Client-Info|SERVER):\s*([^\r\n]+)""", RegexOption.IGNORE_CASE)
+                    .find(text)?.groupValues?.get(1)?.substringAfter("modelname=")
+                    ?.substringBefore('/')?.trim()?.takeIf { it.isNotEmpty() } ?: "Samsung TV"
+                TvDevice("tizen:$host", name, host, TvDevice.Kind.TIZEN)
+            }.distinctBy { it.host }
+        } catch (_: Exception) {
+            emptyList()
+        } finally {
+            runCatching { lock?.release() }
+        }
     }
 
     /** Add + connect a TV by IP. Pairing prompt shows on the TV the first time. */

@@ -293,7 +293,7 @@ class DownloadsMobileFragment : Fragment() {
                 else -> studioController?.modeTitleRes(mode) ?: R.string.offline_studio_title
             },
         )
-        binding.llOfflineLibraryBadge.isVisible = library
+        binding.llOfflineLibraryBadge.isVisible = false
         binding.clOfflineLibrarySearch.isVisible = library
         binding.hsvDownloadsFilters.isVisible = queue
         binding.rvDownloads.isVisible = library || queue

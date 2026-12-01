@@ -411,7 +411,7 @@
         android:id="@+id/tv_downloads_empty"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/manrope_family"
+        android:fontFamily="@font/outfit_family"
         android:gravity="center"
         android:padding="48dp"
         android:text="@string/downloads_empty"

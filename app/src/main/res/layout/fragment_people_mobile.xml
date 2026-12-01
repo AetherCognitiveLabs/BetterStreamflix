@@ -43,7 +43,7 @@
         android:id="@+id/tv_people_filmography_empty"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/manrope_family"
+        android:fontFamily="@font/outfit_family"
         android:gravity="center"
         android:padding="32dp"
         android:text="@string/people_filmography_empty"

@@ -53,13 +53,12 @@ object DetailHeaderController {
                 androidx.appcompat.R.style.Theme_AppCompat,
             )
             com.betterstreamflix.app.cast.CastPlaybackHub.ensureCastContext(ctx)
-            com.google.android.gms.cast.framework.CastButtonFactory.setUpMediaRouteButton(
-                ctx,
-                button,
-            )
+            // Do not attach Google's route listener here: this button is only the
+            // entry point to the unified sheet. Attaching it makes one tap open
+            // both the system chooser and the sheet.
             // Unified cast sheet — DLNA/Tizen renderers, Smart-TV remote, mirroring.
             // No live stream on the detail page; the sheet explains that on pick.
-            button.setOnClickListener {
+            CastSheet.bindSheetOnlyRouteButton(button) {
                 CastSheet.show(ctx, DetailCastCallbacks)
             }
             button.visibility = View.VISIBLE

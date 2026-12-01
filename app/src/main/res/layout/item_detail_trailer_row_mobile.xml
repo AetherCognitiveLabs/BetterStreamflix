@@ -101,7 +101,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:ellipsize="end"
-            android:fontFamily="@font/manrope_family"
+            android:fontFamily="@font/outfit_family"
             android:maxLines="2"
             android:textColor="@color/cinema_text_faint"
             android:textSize="12sp"

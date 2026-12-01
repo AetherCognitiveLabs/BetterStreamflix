@@ -51,8 +51,7 @@ object ProviderLogoLoader {
                 .`as`(PictureDrawable::class.java)
                 .load(effective)
                 .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
-                .error(R.drawable.ic_provider_default_logo)
-                .listener(SvgListener(providerKey, effective))
+                .listener(SvgListener(imageView, providerKey, effective, name))
                 .into(imageView)
         } else {
             imageView.setLayerType(View.LAYER_TYPE_NONE, null)
@@ -60,8 +59,7 @@ object ProviderLogoLoader {
                 .load(effective)
                 .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
                 .fitCenter()
-                .error(R.drawable.ic_provider_default_logo)
-                .listener(BitmapListener(imageView, providerKey, effective))
+                .listener(BitmapListener(imageView, providerKey, effective, name))
                 .into(imageView)
         }
     }
@@ -104,13 +102,15 @@ object ProviderLogoLoader {
         private val imageView: ImageView,
         private val providerKey: String,
         private val url: String,
+        private val name: String,
     ) : RequestListener<Drawable> {
         override fun onLoadFailed(
             e: GlideException?, model: Any?, target: Target<Drawable>, isFirstResource: Boolean,
         ): Boolean {
             ProviderLogoStore.recordFailure(url)
             imageView.clearColorFilter()
-            return false // let .error() drawable show
+            imageView.post { bindLettermark(imageView, name) }
+            return true
         }
 
         override fun onResourceReady(
@@ -124,14 +124,17 @@ object ProviderLogoLoader {
     }
 
     private class SvgListener(
+        private val imageView: ImageView,
         private val providerKey: String,
         private val url: String,
+        private val name: String,
     ) : RequestListener<PictureDrawable> {
         override fun onLoadFailed(
             e: GlideException?, model: Any?, target: Target<PictureDrawable>, isFirstResource: Boolean,
         ): Boolean {
             ProviderLogoStore.recordFailure(url)
-            return false
+            imageView.post { bindLettermark(imageView, name) }
+            return true
         }
 
         override fun onResourceReady(

@@ -1,7 +1,5 @@
 package com.betterstreamflix.app.ui
 
-import android.graphics.RenderEffect
-import android.graphics.Shader
 import android.os.Build
 import android.view.View
 import android.widget.ImageView
@@ -59,16 +57,10 @@ object DetailCoverAtmosphere {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             soft.visibility = View.VISIBLE
             // Keep the soft wash faint — stacked with the veil it used to read as a black slab.
-            soft.alpha = 0.10f
+            soft.alpha = 0.04f
             if (soft.getTag(R.id.detail_cover_url_tag) != softUrlKey) {
                 soft.setTag(R.id.detail_cover_url_tag, softUrlKey)
                 load(soft)
-            }
-            if (soft.getTag(R.id.detail_cover_blur_tag) != true) {
-                soft.setRenderEffect(
-                    RenderEffect.createBlurEffect(22f, 22f, Shader.TileMode.CLAMP),
-                )
-                soft.setTag(R.id.detail_cover_blur_tag, true)
             }
         } else {
             // Skip the second decode; veil alone handles the fade into tabs.

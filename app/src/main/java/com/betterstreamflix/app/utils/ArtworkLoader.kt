@@ -91,6 +91,107 @@ private object ArtworkRepairCoordinator {
     }
 }
 
+
+private object TmdbPosterUpgradeCoordinator {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val inFlight = ConcurrentHashMap.newKeySet<String>()
+    private val misses = ConcurrentHashMap<String, Long>()
+
+    private fun key(isTv: Boolean, id: String, title: String): String =
+        "${if (isTv) "tv" else "movie"}|$id|${title.lowercase()}"
+
+    private fun eligible(poster: String?): Boolean {
+        if (UserPreferences.dataSaverMode || !UserPreferences.enableTmdb) return false
+        return poster.isNullOrBlank() || !ArtworkUrls.isTmdbArtwork(poster)
+    }
+
+    fun upgradeMovie(imageView: ImageView, movie: Movie, ticket: Int) {
+        if (!eligible(movie.poster)) return
+        val key = key(false, movie.id, movie.title)
+        val missedAt = misses[key]
+        if (missedAt != null && System.currentTimeMillis() - missedAt < 6 * 60 * 60 * 1000L) return
+        if (!inFlight.add(key)) return
+        scope.launch {
+            try {
+                val lang = UserPreferences.currentProvider?.language
+                val tmdb = movie.tmdbId?.toIntOrNull()?.let { TmdbUtils.getMovieById(it, lang) }
+                    ?: movie.imdbId?.takeIf { it.isNotBlank() }
+                        ?.let { TmdbUtils.getMovieByImdbId(it, lang) }
+                    ?: TmdbUtils.getMovie(
+                        movie.title,
+                        year = movie.released?.format("yyyy")?.toIntOrNull(),
+                        language = lang,
+                    )
+                val poster = tmdb?.poster?.takeIf { it.isNotBlank() }
+                if (poster == null) {
+                    misses[key] = System.currentTimeMillis()
+                    return@launch
+                }
+                imageView.post {
+                    if (imageView.getTag(R.id.artwork_load_generation) != ticket) return@post
+                    movie.poster = poster
+                    if (movie.tmdbId.isNullOrBlank()) movie.tmdbId = tmdb.tmdbId
+                    if (movie.imdbId.isNullOrBlank()) movie.imdbId = tmdb.imdbId
+                    imageView.loadMoviePoster(movie)
+                    scope.launch {
+                        runCatching {
+                            val db = AppDatabase.getInstanceOrNull(imageView.context) ?: return@launch
+                            if (db.movieDao().getById(movie.id) != null) {
+                                db.movieDao().updatePoster(movie.id, poster)
+                            }
+                        }
+                    }
+                }
+            } finally {
+                inFlight.remove(key)
+            }
+        }
+    }
+
+    fun upgradeTvShow(imageView: ImageView, tvShow: TvShow, ticket: Int) {
+        if (!eligible(tvShow.poster)) return
+        val key = key(true, tvShow.id, tvShow.title)
+        val missedAt = misses[key]
+        if (missedAt != null && System.currentTimeMillis() - missedAt < 6 * 60 * 60 * 1000L) return
+        if (!inFlight.add(key)) return
+        scope.launch {
+            try {
+                val lang = UserPreferences.currentProvider?.language
+                val tmdb = tvShow.tmdbId?.toIntOrNull()?.let { TmdbUtils.getTvShowById(it, lang) }
+                    ?: tvShow.imdbId?.takeIf { it.isNotBlank() }
+                        ?.let { TmdbUtils.getTvShowByImdbId(it, lang) }
+                    ?: TmdbUtils.getTvShow(
+                        tvShow.title,
+                        year = tvShow.released?.format("yyyy")?.toIntOrNull(),
+                        language = lang,
+                    )
+                val poster = tmdb?.poster?.takeIf { it.isNotBlank() }
+                if (poster == null) {
+                    misses[key] = System.currentTimeMillis()
+                    return@launch
+                }
+                imageView.post {
+                    if (imageView.getTag(R.id.artwork_load_generation) != ticket) return@post
+                    tvShow.poster = poster
+                    if (tvShow.tmdbId.isNullOrBlank()) tvShow.tmdbId = tmdb.tmdbId
+                    if (tvShow.imdbId.isNullOrBlank()) tvShow.imdbId = tmdb.imdbId
+                    imageView.loadTvShowPoster(tvShow)
+                    scope.launch {
+                        runCatching {
+                            val db = AppDatabase.getInstanceOrNull(imageView.context) ?: return@launch
+                            if (db.tvShowDao().getById(tvShow.id) != null) {
+                                db.tvShowDao().updatePoster(tvShow.id, poster)
+                            }
+                        }
+                    }
+                }
+            } finally {
+                inFlight.remove(key)
+            }
+        }
+    }
+}
+
 private fun ImageView.bumpArtworkTicket(): Int {
     val next = ((getTag(R.id.artwork_load_generation) as? Int) ?: 0) + 1
     setTag(R.id.artwork_load_generation, next)
@@ -186,6 +287,8 @@ fun ImageView.loadMoviePoster(
             }
         }
     }
+    val ticket = (getTag(R.id.artwork_load_generation) as? Int) ?: return
+    TmdbPosterUpgradeCoordinator.upgradeMovie(this, movie, ticket)
 }
 
 /**
@@ -238,6 +341,8 @@ fun ImageView.loadTvShowPoster(
             }
         }
     }
+    val ticket = (getTag(R.id.artwork_load_generation) as? Int) ?: return
+    TmdbPosterUpgradeCoordinator.upgradeTvShow(this, tvShow, ticket)
 }
 
 fun ImageView.loadTvShowBanner(

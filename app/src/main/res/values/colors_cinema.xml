@@ -23,7 +23,7 @@
     <color name="cinema_stroke">#40FFFFFF</color>
     <!-- Lightened track so mid-progress remains distinguishable (AA-friendly). -->
     <color name="cinema_progress_track">#CC8A8A92</color>
-    <color name="cinema_accent">#FF5B8CFF</color>
+    <color name="cinema_accent">#FFE50914</color>
     <color name="cinema_tmdb">#FF01B4E4</color>
     <color name="cinema_rating_gold">#FFF5C518</color>
     <color name="cinema_player_btn_focus">#80808080</color>

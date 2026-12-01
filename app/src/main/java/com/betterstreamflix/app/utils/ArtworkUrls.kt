@@ -28,11 +28,11 @@ object ArtworkUrls {
 
     /** Full-bleed Featured / TV home background — never upsample a tiny bitmap. */
     fun preferFeatured(url: String?): String? =
-        replaceSize(url, if (dataSaver()) "w780" else "original")
+        replaceSize(url, if (dataSaver()) "w780" else "w1280")
 
     /** Original / max quality when the surface can show it (detail banner). */
     fun preferOriginal(url: String?): String? =
-        replaceSize(url, if (dataSaver()) "w1280" else "original")
+        replaceSize(url, if (dataSaver()) "w780" else "w1280")
 
     /** Shelf / grid posters — sharp on xxhdpi without pulling full original. */
     fun preferPoster(url: String?): String? =
@@ -44,8 +44,8 @@ object ArtworkUrls {
     fun preferW300(url: String?): String? =
         replaceSize(url, if (dataSaver()) "w185" else "w300")
 
-    /** Title logos: original first, w1280 only as a Glide retry fallback. */
-    fun preferLogo(url: String?): String? = preferOriginal(url) ?: preferHero(url)
+    /** Title logos: original first; logo CDN tiers differ from backdrops/posters. */
+    fun preferLogo(url: String?): String? = replaceSize(url, "original") ?: preferW500(url)
 
     /**
      * Ordered size ladder for logo Glide retries.
@@ -55,9 +55,10 @@ object ArtworkUrls {
     fun logoSizeLadder(url: String?): List<String> {
         val value = url?.trim().orEmpty()
         if (value.isEmpty()) return emptyList()
+        // TMDb logo assets do not publish the backdrop-only w1280 tier. Start
+        // at original (usually compact transparent PNG/SVG), then use real logo tiers.
         val ordered = listOfNotNull(
-            preferOriginal(value),
-            preferHero(value),
+            replaceSize(value, "original"),
             preferW500(value),
             preferW300(value),
         ).distinct()
@@ -79,6 +80,13 @@ object ArtworkUrls {
         val primary = preferFeatured(banner)
         if (!primary.isNullOrBlank()) return primary
         return preferFeatured(poster)
+    }
+
+
+    fun isTmdbArtwork(url: String?): Boolean {
+        val value = url?.trim().orEmpty()
+        return value.contains("image.tmdb.org", ignoreCase = true) ||
+            value.contains("themoviedb.org/t/p/", ignoreCase = true)
     }
 
     private fun replaceSize(url: String?, size: String): String? {

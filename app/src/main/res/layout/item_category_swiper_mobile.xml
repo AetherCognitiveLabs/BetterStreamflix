@@ -89,7 +89,7 @@
             android:id="@+id/tv_swiper_title"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:fontFamily="@font/syne_family"
+            android:fontFamily="@font/outfit_family"
             android:fontVariationSettings="&quot;wght&quot; 800"
             android:gravity="center"
             android:shadowColor="#F2000000"
@@ -198,7 +198,6 @@
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:text="@string/home_swiper_watch_now"
-            android:textAllCaps="true"
             android:textColor="@color/cinema_cta_ink"
             android:textSize="14sp"
             android:textStyle="bold" />

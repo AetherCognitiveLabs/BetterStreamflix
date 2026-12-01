@@ -58,6 +58,44 @@ object CastSheet {
         fun onSmartTvOpenUrl(deviceName: String) {}
     }
 
+
+    /**
+     * MediaRouteButton.performClick always opens Google's chooser even when an
+     * OnClickListener is installed. Consume touch before performClick so the
+     * player/detail affordance opens only the unified sheet; the sheet's inner
+     * route button remains the real Google Cast entry point.
+     */
+    fun bindSheetOnlyRouteButton(button: MediaRouteButton, onClick: () -> Unit) {
+        button.setOnKeyListener { _, keyCode, event ->
+            val confirm = keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER ||
+                keyCode == android.view.KeyEvent.KEYCODE_ENTER ||
+                keyCode == android.view.KeyEvent.KEYCODE_NUMPAD_ENTER
+            if (!confirm) return@setOnKeyListener false
+            if (event.action == android.view.KeyEvent.ACTION_UP) onClick()
+            true
+        }
+        button.setOnTouchListener { v, event ->
+            when (event.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> {
+                    v.isPressed = true
+                    true
+                }
+                android.view.MotionEvent.ACTION_CANCEL -> {
+                    v.isPressed = false
+                    true
+                }
+                android.view.MotionEvent.ACTION_UP -> {
+                    v.isPressed = false
+                    val inside = event.x >= 0f && event.y >= 0f &&
+                        event.x <= v.width.toFloat() && event.y <= v.height.toFloat()
+                    if (inside) onClick()
+                    true
+                }
+                else -> true
+            }
+        }
+    }
+
     fun show(context: Context, callbacks: Callbacks) {
         val dialog = BottomSheetDialog(context)
         val view = LayoutInflater.from(context).inflate(R.layout.dialog_cast_sheet, null)
@@ -144,7 +182,7 @@ object CastSheet {
                 val row = LinearLayout(context).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = android.view.Gravity.CENTER_VERTICAL
-                    setBackgroundResource(R.drawable.bg_detail_season_chip)
+                    setBackgroundResource(R.drawable.bg_cast_card)
                     val p = (14 * density).toInt()
                     setPadding(p, (10 * density).toInt(), p, (10 * density).toInt())
                 }
@@ -290,9 +328,13 @@ object CastSheet {
                     renderTvRows(context, listContainer, devices, status, bridge, scope, callbacks)
                 }
         }
-        // Reconnect remembered TVs in the background.
+        // Reconnect remembered TVs and surface Samsung Tizen receivers that
+        // do not answer the generic DLNA renderer search.
         scope.launch {
             bridge.devices.value.forEach { d -> if (!d.connected) bridge.connect(d) }
+        }
+        scope.launch {
+            bridge.discoverTizen().forEach(bridge::registerDiscovered)
         }
     }
 
@@ -310,7 +352,7 @@ object CastSheet {
         devices.forEach { tv ->
             val card = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
-                setBackgroundResource(R.drawable.bg_detail_season_chip)
+                setBackgroundResource(R.drawable.bg_cast_card)
                 val p = (12 * density).toInt()
                 setPadding(p, p, p, p)
             }
@@ -371,6 +413,14 @@ object CastSheet {
             top.addView(texts)
             top.addView(forget)
             card.addView(top)
+            if (!tv.connected) {
+                card.isClickable = true
+                card.setOnClickListener {
+                    scope.launch {
+                        if (bridge.connect(tv)) bridge.rememberDevice(tv)
+                    }
+                }
+            }
 
             if (tv.connected) {
                 val keys = LinearLayout(context).apply {
@@ -387,7 +437,7 @@ object CastSheet {
                         setTextColor(context.getColor(R.color.cinema_text))
                         textSize = 13f
                         gravity = android.view.Gravity.CENTER
-                        setBackgroundResource(R.drawable.bg_detail_season_chip)
+                        setBackgroundResource(R.drawable.bg_cast_card)
                         backgroundTintList = android.content.res.ColorStateList.valueOf(
                             context.getColor(R.color.cinema_glass),
                         )
@@ -395,15 +445,15 @@ object CastSheet {
                     t.setOnClickListener { action() }
                     keys.addView(
                         t,
-                        LinearLayout.LayoutParams((38 * density).toInt(), (38 * density).toInt())
+                        LinearLayout.LayoutParams((44 * density).toInt(), (38 * density).toInt())
                             .apply { marginEnd = (4 * density).toInt() },
                     )
                 }
-                key("⏮") { bridge.key(tv.id, "REWIND") }
-                key("⏯") { bridge.key(tv.id, "PLAY"); bridge.key(tv.id, "PAUSE") }
-                key("⏭") { bridge.key(tv.id, "FASTFORWARD") }
-                key("🔉") { bridge.volume(tv.id, false) }
-                key("🔊") { bridge.volume(tv.id, true) }
+                key("REW") { bridge.key(tv.id, "REWIND") }
+                key("PLAY") { bridge.key(tv.id, "PLAY"); bridge.key(tv.id, "PAUSE") }
+                key("FF") { bridge.key(tv.id, "FASTFORWARD") }
+                key("VOL−") { bridge.volume(tv.id, false) }
+                key("VOL+") { bridge.volume(tv.id, true) }
 
                 keys.addView(
                     android.widget.Space(context),
@@ -415,7 +465,7 @@ object CastSheet {
                     textSize = 11f
                     isAllCaps = true
                     setTypeface(typeface, android.graphics.Typeface.BOLD)
-                    setBackgroundResource(R.drawable.bg_detail_season_chip)
+                    setBackgroundResource(R.drawable.bg_cast_card)
                     backgroundTintList = android.content.res.ColorStateList.valueOf(
                         context.getColor(R.color.cinema_glass_strong),
                     )

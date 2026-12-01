@@ -15,7 +15,7 @@
         android:text="@string/movie_cast"
         android:textColor="@color/cinema_text"
         android:textSize="22sp"
-        android:fontFamily="@font/syne_family"
+        android:fontFamily="@font/outfit_family"
         android:textStyle="bold"
         android:accessibilityHeading="true"
         app:layout_constraintEnd_toEndOf="parent"

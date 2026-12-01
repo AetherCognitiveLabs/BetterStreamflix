@@ -47,7 +47,7 @@
         android:id="@+id/tv_movie_recommendations_empty"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/manrope_family"
+        android:fontFamily="@font/outfit_family"
         android:gravity="center"
         android:padding="28dp"
         android:text="@string/detail_similar_empty"

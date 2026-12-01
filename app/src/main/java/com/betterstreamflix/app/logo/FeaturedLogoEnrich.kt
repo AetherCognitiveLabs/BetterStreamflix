@@ -208,12 +208,15 @@ object FeaturedLogoEnrich {
         }
     }
 
-    /** Poster copied into banner, or no banner at all → TMDb backdrop worth fetching. */
+    /** Missing, poster-derived, low-res, or provider-only art → use a real TMDb backdrop. */
     private fun needsBackdropUpgrade(banner: String?, poster: String?): Boolean {
         val b = banner?.trim().orEmpty()
         if (b.isEmpty()) return true
         val p = poster?.trim().orEmpty()
-        return p.isNotEmpty() && b == p
+        if (p.isNotEmpty() && b == p) return true
+        val lower = b.lowercase()
+        if (lower.contains("image.tmdb.org") || lower.contains("themoviedb.org/t/p/")) return false
+        return true
     }
 
     private val backdropJobs = java.util.WeakHashMap<View, MutableMap<String, Job>>()
