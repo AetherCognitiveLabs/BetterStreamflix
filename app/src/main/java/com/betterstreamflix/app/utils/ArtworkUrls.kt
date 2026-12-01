@@ -30,7 +30,7 @@ object ArtworkUrls {
     fun preferFeatured(url: String?): String? =
         replaceSize(url, if (dataSaver()) "w780" else "w1280")
 
-    /** Original / max quality when the surface can show it (detail banner). */
+    /** Sharp wide artwork for detail banners without pulling oversized originals. */
     fun preferOriginal(url: String?): String? =
         replaceSize(url, if (dataSaver()) "w780" else "w1280")
 
@@ -66,8 +66,7 @@ object ArtworkUrls {
     }
 
     /**
-     * @param hero when true, uses w1280 (soft / secondary washes).
-     *   Featured and detail covers should pass `hero = false` for original.
+     * @param hero when true, uses the same sharp w1280 tier as detail covers.
      */
     fun bannerOrPoster(banner: String?, poster: String?, hero: Boolean = true): String? {
         val primary = if (hero) preferHero(banner) else preferOriginal(banner)
@@ -75,13 +74,30 @@ object ArtworkUrls {
         return if (hero) preferHero(poster) else preferOriginal(poster)
     }
 
-    /** Featured swiper / TV home backdrop — always original when TMDb. */
+    /** Featured swiper / TV home backdrop — sharp TMDb wide artwork. */
     fun featuredBannerOrPoster(banner: String?, poster: String?): String? {
         val primary = preferFeatured(banner)
         if (!primary.isNullOrBlank()) return primary
         return preferFeatured(poster)
     }
 
+
+
+    /** True when freshly scraped artwork should replace stale cached artwork. */
+    fun shouldReplaceArtwork(current: String?, incoming: String?): Boolean {
+        val next = incoming?.trim().orEmpty()
+        if (next.isEmpty()) return false
+        val old = current?.trim().orEmpty()
+        if (old.isEmpty()) return true
+        val oldTmdb = isTmdbArtwork(old)
+        val nextTmdb = isTmdbArtwork(next)
+        if (oldTmdb && !nextTmdb) return false
+        if (!oldTmdb && nextTmdb) return true
+        if (!old.startsWith("http://", ignoreCase = true) &&
+            !old.startsWith("https://", ignoreCase = true)
+        ) return true
+        return next != old
+    }
 
     fun isTmdbArtwork(url: String?): Boolean {
         val value = url?.trim().orEmpty()

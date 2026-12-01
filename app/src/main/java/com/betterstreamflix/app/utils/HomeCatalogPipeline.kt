@@ -191,12 +191,6 @@ object HomeCatalogPipeline {
                 }
         } ?: return categories
 
-        warnings.add(
-            appString(
-                com.betterstreamflix.app.R.string.home_featured_restored_from,
-                donor.name.ifBlank { "catalog" },
-            ),
-        )
         val featuredItems = cloneShowItems(
             donor.list.filter { item ->
                 (item is Movie || item is TvShow) && !isPluginTipItem(item)

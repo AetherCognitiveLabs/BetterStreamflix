@@ -99,6 +99,12 @@ class Movie(
         this.watchedDate = movie.watchedDate
         this.watchHistory = movie.watchHistory
         this.lastPlayedAtMillis = movie.lastPlayedAtMillis
+        if (com.betterstreamflix.app.utils.ArtworkUrls.shouldReplaceArtwork(poster, movie.poster)) {
+            poster = movie.poster
+        }
+        if (com.betterstreamflix.app.utils.ArtworkUrls.shouldReplaceArtwork(banner, movie.banner)) {
+            banner = movie.banner
+        }
         adoptLogoFrom(movie)
         return this
     }

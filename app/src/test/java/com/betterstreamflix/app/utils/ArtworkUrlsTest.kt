@@ -16,13 +16,13 @@ class ArtworkUrlsTest {
     }
 
     @Test
-    fun preferFeaturedUsesOriginal() {
+    fun preferFeaturedUsesSharpWideSize() {
         assertEquals(
-            "https://image.tmdb.org/t/p/original/abc.jpg",
+            "https://image.tmdb.org/t/p/w1280/abc.jpg",
             ArtworkUrls.preferFeatured("https://image.tmdb.org/t/p/w300/abc.jpg"),
         )
         assertEquals(
-            "https://image.tmdb.org/t/p/original/abc.jpg",
+            "https://image.tmdb.org/t/p/w1280/abc.jpg",
             ArtworkUrls.preferFeatured("https://image.tmdb.org/t/p/w1280/abc.jpg"),
         )
     }
@@ -30,7 +30,7 @@ class ArtworkUrlsTest {
     @Test
     fun preferFeaturedUpgradesLegacyBestv2Size() {
         assertEquals(
-            "https://image.tmdb.org/t/p/original/abc.jpg",
+            "https://image.tmdb.org/t/p/w1280/abc.jpg",
             ArtworkUrls.preferFeatured(
                 "https://image.tmdb.org/t/p/w185_and_h278_bestv2/abc.jpg",
             ),
@@ -52,16 +52,16 @@ class ArtworkUrlsTest {
     }
 
     @Test
-    fun featuredBannerOrPosterPrefersOriginalBanner() {
+    fun featuredBannerOrPosterPrefersSharpWideBanner() {
         assertEquals(
-            "https://image.tmdb.org/t/p/original/banner.jpg",
+            "https://image.tmdb.org/t/p/w1280/banner.jpg",
             ArtworkUrls.featuredBannerOrPoster(
                 banner = "https://image.tmdb.org/t/p/w500/banner.jpg",
                 poster = "https://image.tmdb.org/t/p/w500/poster.jpg",
             ),
         )
         assertEquals(
-            "https://image.tmdb.org/t/p/original/poster.jpg",
+            "https://image.tmdb.org/t/p/w1280/poster.jpg",
             ArtworkUrls.featuredBannerOrPoster(
                 banner = null,
                 poster = "https://image.tmdb.org/t/p/w342/poster.jpg",
@@ -70,9 +70,9 @@ class ArtworkUrlsTest {
     }
 
     @Test
-    fun preferOriginalUpgradesThumbnailSizes() {
+    fun preferOriginalUsesSharpWideSize() {
         assertEquals(
-            "https://image.tmdb.org/t/p/original/abc.jpg",
+            "https://image.tmdb.org/t/p/w1280/abc.jpg",
             ArtworkUrls.preferOriginal("https://image.tmdb.org/t/p/w780/abc.jpg"),
         )
     }
@@ -141,7 +141,6 @@ class ArtworkUrlsTest {
         assertEquals(
             listOf(
                 "https://image.tmdb.org/t/p/original/logo.png",
-                "https://image.tmdb.org/t/p/w1280/logo.png",
                 "https://image.tmdb.org/t/p/w500/logo.png",
                 "https://image.tmdb.org/t/p/w300/logo.png",
             ),

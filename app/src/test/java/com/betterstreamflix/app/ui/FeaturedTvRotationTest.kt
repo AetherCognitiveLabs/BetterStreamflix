@@ -43,7 +43,7 @@ class FeaturedTvRotationTest {
     }
 
     @Test
-    fun bannerOfUpgradesTmdbSizesToOriginal() {
+    fun bannerOfUpgradesTmdbSizesToSharpWide() {
         val movie = Movie(
             id = "m1",
             title = "Movie",
@@ -51,7 +51,7 @@ class FeaturedTvRotationTest {
             poster = "https://image.tmdb.org/t/p/w185/poster.jpg",
         )
         assertEquals(
-            "https://image.tmdb.org/t/p/original/banner.jpg",
+            "https://image.tmdb.org/t/p/w1280/banner.jpg",
             FeaturedTvRotation.bannerOf(movie),
         )
         val posterOnly = TvShow(
@@ -60,7 +60,7 @@ class FeaturedTvRotationTest {
             poster = "https://image.tmdb.org/t/p/w342/poster.jpg",
         )
         assertEquals(
-            "https://image.tmdb.org/t/p/original/poster.jpg",
+            "https://image.tmdb.org/t/p/w1280/poster.jpg",
             FeaturedTvRotation.bannerOf(posterOnly),
         )
     }

@@ -70,11 +70,14 @@ open class ZdfApiProvider(
         }
     }
 
-    /** teaserImageRef → best available layout URL. */
+    /** teaserImageRef → best available rendered image URL. */
     private fun imageOf(obj: JSONObject?): String? {
         val ref = obj?.optJSONObject("teaserImageRef") ?: return null
-        ref.optString("canonical").takeIf { it.isNotBlank() }?.let { return it }
         val layouts = ref.optJSONObject("layouts") ?: return null
+        for (key in listOf("1280x720", "1920x1080", "1280xauto", "1500x800", "2400x1350")) {
+            val url = layouts.optString(key)
+            if (url.isNotBlank()) return url
+        }
         val keys = layouts.keys()
         while (keys.hasNext()) {
             val url = layouts.optString(keys.next())

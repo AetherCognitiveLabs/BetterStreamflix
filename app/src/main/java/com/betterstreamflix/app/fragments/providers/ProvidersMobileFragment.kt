@@ -18,7 +18,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.betterstreamflix.app.R
 import com.betterstreamflix.app.adapters.AppAdapter
@@ -188,12 +188,12 @@ class ProvidersMobileFragment : Fragment() {
         }
 
         binding.rvProviders.apply {
-            layoutManager = GridLayoutManager(requireContext(), 3)
+            layoutManager = LinearLayoutManager(requireContext())
             adapter = appAdapter.apply {
                 stateRestorationPolicy = RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
             }
             addItemDecoration(
-                SpacingItemDecoration(18.dp(requireContext()))
+                SpacingItemDecoration(10.dp(requireContext()))
             )
         }
     }

@@ -89,7 +89,7 @@ class ProviderViewHolder(
             val wasVisible = selected.isVisible
             selected.visibility = if (isCurrent) View.VISIBLE else View.GONE
             if (isCurrent) {
-                selected.setBackgroundResource(R.drawable.bg_detail_icon_chip)
+                selected.setBackgroundResource(R.drawable.bg_provider_selected_check)
                 if (!wasVisible) ExpMotion.popIn(selected)
             } else if (!isCurrent) {
                 selected.background = null

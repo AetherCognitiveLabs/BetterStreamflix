@@ -141,6 +141,12 @@ class TvShow(
         this.lastPlayedAtMillis = tvShow.lastPlayedAtMillis
         this.lastPlayedEpisodeId = tvShow.lastPlayedEpisodeId
         this.lastPlayedEpisode = tvShow.lastPlayedEpisode
+        if (com.betterstreamflix.app.utils.ArtworkUrls.shouldReplaceArtwork(poster, tvShow.poster)) {
+            poster = tvShow.poster
+        }
+        if (com.betterstreamflix.app.utils.ArtworkUrls.shouldReplaceArtwork(banner, tvShow.banner)) {
+            banner = tvShow.banner
+        }
         adoptLogoFrom(tvShow)
         return this
     }

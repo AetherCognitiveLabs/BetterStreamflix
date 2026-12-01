@@ -78,17 +78,19 @@ object ExpMotion {
     /** Small scale-pop used when badges/ribbons appear on cards. */
     fun popIn(view: View) {
         if (!view.motionAllowed()) return
-        view.animate().cancel()
-        view.scaleX = 0.55f
-        view.scaleY = 0.55f
-        view.alpha = 0f
-        view.animate()
-            .scaleX(1f)
-            .scaleY(1f)
-            .alpha(1f)
-            .setDuration(180)
-            .setInterpolator(OvershootInterpolator(2.4f))
-            .start()
+        view.post {
+            view.animate().cancel()
+            view.scaleX = 0.55f
+            view.scaleY = 0.55f
+            view.alpha = 0f
+            view.animate()
+                .scaleX(1f)
+                .scaleY(1f)
+                .alpha(1f)
+                .setDuration(180)
+                .setInterpolator(OvershootInterpolator(2.4f))
+                .start()
+        }
     }
 
     /** Toggle feedback that stays inside the view bounds, unlike [popIn]'s overshoot. */
