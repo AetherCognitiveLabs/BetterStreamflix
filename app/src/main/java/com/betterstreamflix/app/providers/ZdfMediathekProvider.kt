@@ -104,10 +104,10 @@ open class ZdfApiProvider(
 
     private fun titleOf(result: JSONObject): String {
         val target = result.optJSONObject(relTarget)
-        return target?.optString("teaserHeadline").orEmpty().ifBlank {
+        return target?.optString("title").orEmpty().ifBlank {
             result.optString("title")
         }.ifBlank {
-            target?.optString("title").orEmpty()
+            target?.optString("teaserHeadline").orEmpty()
         }
     }
 
