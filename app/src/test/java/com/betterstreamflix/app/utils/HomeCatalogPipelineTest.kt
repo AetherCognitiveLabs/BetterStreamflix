@@ -53,7 +53,7 @@ class HomeCatalogPipelineTest {
         assertEquals("TestProvider", stamped.providerName)
         assertEquals("https://example.com/img/a.jpg", stamped.poster)
         assertEquals("https://cdn.example.com/b.jpg", stamped.banner)
-        assertTrue(result.warnings.any { it.contains("Featured") })
+        assertTrue(result.warnings.isEmpty())
     }
 
     @Test
